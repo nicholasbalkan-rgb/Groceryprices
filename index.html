@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Prices</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6ee;color:#153e32;font:16px system-ui}
+main{max-width:850px;margin:7vh auto;padding:0 18px}
+header{display:flex;align-items:center;justify-content:space-between}
+strong{font-size:13px;letter-spacing:2px}
+small{background:#ffdf93;padding:6px 12px;border-radius:20px}
+h1{font:normal clamp(40px,8vw,76px) Georgia;margin:36px 0 8px;letter-spacing:-2px}
+p{margin:0 0 28px;line-height:1.5}
+input,select{font:inherit;color:inherit;background:white;border:1px solid #cccfc4;border-radius:12px;padding:13px;min-width:0}
+input{flex:1}
+section{display:flex;gap:10px;margin-bottom:18px}
+table{width:100%;background:white;border-radius:16px;border-spacing:0;overflow:hidden;text-align:right}
+th,td{padding:16px;border-bottom:1px solid #eee}
+th:first-child{text-align:left}
+thead{background:#164c39;color:white;font-size:14px}
+span{display:block;font-size:13px;color:#65776d;font-weight:400}
+b{background:#cef1c7;padding:5px;border-radius:6px}
+@media(max-width:550px){th,td{padding:14px 5px;font-size:13px}section{flex-direction:column}}
+</style>
+<main>
+<header><strong>MARKET NOTES</strong><small>Sample prices · USD</small></header>
+<h1>Grocery Prices</h1>
+<p>Compare three stores side by side. Green marks the lowest price for each item.</p>
+<section>
+<input type="search" placeholder="Search groceries" aria-label="Search groceries">
+<select aria-label="Sort groceries"><option>Item name</option><option>Lowest price</option><option>Biggest savings</option></select>
+</section>
+<table aria-label="Grocery price comparison">
+<thead><tr><th>Grocery</th><th>Oak Mart</th><th>Fresh Co.</th><th>Valley</th></tr></thead>
+<tbody></tbody>
+</table>
+</main>
+<script>
+const groceries = [
+  ['Apples','1 lb',179,149,199],
+  ['Bananas','1 lb',59,69,65],
+  ['Bread','20 oz',349,329,279],
+  ['Eggs','12 large',389,459,425],
+  ['Milk','1 gallon',399,369,419],
+  ['Rice','2 lb',299,349,259],
+  ['Tomatoes','1 lb',229,189,209]
+];
+const search = document.querySelector('input');
+const sort = document.querySelector('select');
+function render() {
+  const items = groceries.filter(([name]) =>
+    name.toLowerCase().includes(search.value.trim().toLowerCase())
+  );
+  function score([name, unit, ...prices]) {
+    const low = Math.min(...prices);
+    return sort.selectedIndex === 1 ? low : low - Math.max(...prices);
+  }
+  if (sort.selectedIndex) items.sort((a,b) => score(a)-score(b));
+  const body = document.querySelector('tbody');
+  body.replaceChildren();
+  for (const [name, unit, ...prices] of items) {
+    const row = body.insertRow();
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = name;
+    label.appendChild(document.createElement('span')).textContent = unit;
+    row.append(label);
+    for (const price of prices) {
+      const cell = row.insertCell();
+      const value = '$' + (price/100).toFixed(2);
+      if (price === Math.min(...prices)) {
+        const best = document.createElement('b');
+        best.textContent = value;
+        cell.append(best);
+      } else cell.textContent = value;
+    }
+  }
+  if (!items.length) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = 4;
+    cell.textContent = 'No matching groceries';
+  }
+}
+search.oninput = sort.onchange = render;
+render();
+</script>
+</html>
