@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Market List · Grocery search</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:#183e35;font:15px/1.42 system-ui}main{max-width:1130px;margin:auto;padding:20px}header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:10px 0 20px}header b{font: bold 27px Georgia;letter-spacing:-1px}small,.sub{font-size:13px;color:#526860;display:block}h1,h2,p{margin:0 0 10px}h2{font: bold 23px Georgia}h1{font:40px Georgia}button,select,input{border:1px solid #cdd7cd;border-radius:9px;padding:9px;background:white;color:inherit;font:inherit;max-width:100%;min-width:0}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#16805e}button.on,.primary{color:white;background:#115742}input[type=checkbox]{accent-color:#14684e}section,details.panel{background:#fff;border-radius:17px;padding:19px;border:1px solid #dbe1d7;margin:14px 0}.hero{background:#103e33;color:white;padding:24px;border-radius:19px}.hero small{color:#d2e9de}.hero b{color:#c7f599;font-size:17px}.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:start}.line{border-top:1px solid #e1e8df;padding:13px 0}.row{margin:7px 0}.bar{justify-content:flex-start}.grow{flex:1}.tag{background:#e4f3cc;border-radius:6px;padding:4px 8px;font-size:12px}.money{font-weight:bold;font-variant-numeric:tabular-nums}.warning{color:#944321}.tiny{font-size:13px;padding:6px}.pill{display:inline-block;margin:4px 4px 4px 0;font-size:13px}summary{padding:5px 0}.scroll{max-height:410px;overflow:auto}.list{max-height:280px;overflow:auto}.price{text-align:right}label{display:inline-block}#stores{columns:2}a{color:#14654b} @media(max-width:760px){.grid{display:block}main{padding:12px}section,details.panel{padding:14px}#stores{columns:1}h1{font-size:34px}input,select{font-size:16px}}
-[hidden]{display:none!important}#find{min-width:190px;font-size:17px;padding:13px}#finder{border:1px solid #85b1a3}#results{max-height:380px;overflow:auto}#feedback{color:#176142;margin:5px 0}.hit{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;gap:12px;margin:5px 0;padding:12px}.hit:hover,.compare{background:#eaf6dd}.hit .price{flex-shrink:0}.hit span:first-child,.grow{overflow-wrap:anywhere}textarea{width:100%;padding:10px;font:inherit;border:1px solid #adc8bb;border-radius:10px}#quick{margin:8px 0}#finder h2{margin:0}#chain,#area{font-size:14px}#list .line,#extras .line{overflow-wrap:anywhere}#results button:focus{outline:2px solid #136852;outline-offset:-3px}#recipes summary{font-size:18px}#backRecipe{margin-top:8px}#sizePanel{padding:7px 10px;background:#f1f6ed;border-radius:10px;margin:9px 0}#sizeControls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}#sizeControls label{font-size:13px;flex:1;min-width:142px}#sizeControls select,#sizeControls input{display:block;width:100%;margin-top:5px}#sizeControls input[hidden]{display:none}#limitChips{margin-top:5px}#sizeMessage{margin-top:6px}</style>
+[hidden]{display:none!important}#find{min-width:190px;font-size:17px;padding:13px}#finder{border:1px solid #85b1a3}#results{max-height:380px;overflow:auto}#feedback{color:#176142;margin:5px 0}.hit{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;gap:12px;margin:5px 0;padding:12px}.hit:hover,.compare{background:#eaf6dd}.hit .price{flex-shrink:0}.hit span:first-child,.grow{overflow-wrap:anywhere}textarea{width:100%;padding:10px;font:inherit;border:1px solid #adc8bb;border-radius:10px}#quick{margin:8px 0}#finder h2{margin:0}#chain,#area{font-size:14px}#list .line,#extras .line{overflow-wrap:anywhere}#results button:focus{outline:2px solid #136852;outline-offset:-3px}#recipes summary{font-size:18px}#backRecipe{margin-top:8px}#sizePanel{padding:7px 10px;background:#f1f6ed;border-radius:10px;margin:9px 0}#sizeControls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}#sizeControls label{font-size:13px;flex:1;min-width:142px}#sizeControls select,#sizeControls input{display:block;width:100%;margin-top:5px}#sizeControls input[hidden]{display:none}#limitChips{margin-top:5px}#sizeMessage{margin-top:6px}.discount{font-weight:700;color:#216341}#priceURL{min-width:0;max-width:100%}#priceResult{overflow-wrap:anywhere}</style>
 <main>
 <header><b>Market List</b><span id=stamp></span></header>
 <section id=finder>
@@ -10,6 +10,12 @@
 <div class=bar><input type=search class=grow id=find placeholder="Search for eggs, apples, Pepsi…" autocomplete=off aria-label="Search groceries"><select id=chain aria-label="Store"></select></div>
 <button id=refreshFlyers hidden>Load latest local flyers</button>
 <div class=bar id=quick></div>
+<details><summary>Check regular &amp; sale prices</summary>
+<p class=sub>Paste a product link from Walmart Canada, Superstore, No Frills or Save-On-Foods. Online prices may vary by location. Savings appear only when the retailer lists a regular price.</p>
+<form id=priceCheck class=bar><input class=grow id=priceURL type=url required placeholder="https://…" aria-label="Retailer product URL"><button id=checkPrice>Check price</button></form>
+<p id=priceResult role=status></p><button id=usePrice hidden>Confirm package and add</button>
+<button type=button onclick="reviewing=-1;$('edit').reset();$('editor').open=true;$('shop').focus()">Enter shelf price</button>
+</details>
 <details id=sizePanel><summary id=limitTitle>Maximum package sizes</summary>
 <details id=customSection><summary>Add another category</summary><div class=bar><input id=newName placeholder="e.g. Yogurt" maxlength=70><select id=newUnit aria-label="Category unit"><option>g</option><option>mL</option><option>each</option></select><button id=newLimit>Use category</button></div></details>
 <form id=limitForm><label>Category <select id=sizeCategory></select></label><div id=sizeControls></div>
@@ -48,6 +54,7 @@
 <input required id=shop placeholder="Store or branch"><input required id=product placeholder="Brand and package">
 <input required id=amount type=number min=1 max=100000 placeholder="Total quantity"><select id=measure><option>g</option><option>mL</option><option>each</option></select>
 <input id=containers type=number min=1 max=100000 value=1 aria-label="Containers per offer" title="Containers per offer"><small>Containers per offer. Use 1 for one egg carton.</small><input required id=cost type=number min=.01 step=.01 max=10000 placeholder="Total CAD">
+<label>Regular total (CAD, optional) <input id=regular type=number step=.01 min=.01 max=10000 placeholder="Same quantity"></label><small id=saving role=status></small>
 <select id=brand><option value=unknown>Unclassified</option><option value=name>Name brand</option><option value=store>Store brand</option></select>
 <input id=terms placeholder="Offer terms, e.g. member"><input id=attrs placeholder="Verified tags, comma separated"><button class=primary>Save and add to list</button></div>
 <small>Enter the full amount and total price for one purchase, including any required multi-buy. Use a distinct group for different product types. Use prices from the snapshot date. Keep pack names and conditions consistent. Only add offers you qualify for. Tags can include Organic, Free run, Halal or your own requirements.</small></form></details></section>
@@ -194,16 +201,64 @@ function rank(){
  const item=$('unitItem').value,c=cart.find(x=>x.item===item)||{item,rule:'Default',term:'',tags:[]}
  const a=eligible(c).sort((a,b)=>a.cents*b.size-b.cents*a.size)
  $('unitInfo').textContent=a.length+' eligible packages · price per unit, regardless of quantity needed'
- $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small></div>').join('')||'No eligible offers.'
+ $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small>'+priceLine(x.cents,x.regular)+'</div>').join('')||'No eligible offers.'
 }
+function comparison(current,regular){
+ if(!Number.isSafeInteger(regular)||regular<=0||!Number.isSafeInteger(current)||current<=0)return ''
+ const delta=regular-current
+ if(delta===0)return 'Regular '+money(regular)
+ if(delta<0)return 'Regular '+money(regular)+' · '+money(-delta)+' above regular'
+ return 'Regular '+money(regular)+' · Save '+money(delta)+' ('+Math.round(delta*100/regular)+'%)'
+}
+function priceLine(current,regular){
+ const label=comparison(current,regular)
+ return label?'<small class="discount">'+label+'</small>':''
+}
+$('priceCheck').onsubmit=async e=>{
+ e.preventDefault()
+ const output=$('priceResult')
+ output.textContent='Checking the retailer…'
+ $('checkPrice').disabled=true
+ $('usePrice').hidden=true
+ const area=market
+ try{
+  const r=await fetch(apiBase+'/price',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({url:$('priceURL').value.trim()})})
+  if(!r.ok)throw Error()
+  const x=await r.json()
+  if(area!==market||!Number.isSafeInteger(x.current)||x.current<=0)throw Error()
+  output.textContent=x.store+' · '+x.name+' · Online '+money(x.current)+' · '+
+    (comparison(x.current,x.regular)||'Regular price unavailable')+' · Checked '+new Date(x.at).toLocaleString()
+  $('usePrice').hidden=false
+  $('usePrice').onclick=()=>{
+   reviewing=-1
+   $('edit').reset()
+   $('shop').value=x.store
+   $('product').value=x.name
+   $('cost').value=x.current/100
+   $('regular').value=x.regular?x.regular/100:''
+   previewSavings()
+   $('terms').value='Online · '+x.at.slice(0,10)
+   $('editor').open=true
+   $('group').focus()
+  }
+ }catch{output.textContent='Could not verify a single CAD price. Check the product link or enter a shelf price below.'}
+ finally{$('checkPrice').disabled=false}
+}
+$('priceURL').oninput=()=>{$('usePrice').hidden=true;$('priceResult').textContent=''}
+function previewSavings(){
+ $('saving').textContent=comparison(Math.round($('cost').value*100),Math.round($('regular').value*100))
+}
+$('edit').oninput=previewSavings
+$('edit').onreset=()=>{$('saving').textContent=''}
 function browse(){
  const match=productMatcher($('search').value)
  const matches=market.offers.concat(market.upcoming||[]).map((x,i)=>({x,i})).filter(({x,i})=>($('filter').selectedIndex===0||$('filter').value===x[0])&&match(flyerIndex[i])&&rawFits(flyerIndex[i]))
- $('found').innerHTML='<small>'+matches.length+' matches · showing up to 100</small>'+matches.slice(0,100).map(({x,i})=>'<div class="line row"><div class=grow><b>'+esc(x[0])+'</b> · '+esc(x[1])+'<small>Ad field '+esc(x[2])+' · ends '+esc(x[3].slice(0,10))+' · <a target=_blank rel=noopener href="https://flipp.com/en-ca/flyer/'+Number(x[4])+'">Flyer</a></small></div>'+(x[5]?'<span class=tag>Starts '+esc(x[5].slice(0,10))+'</span>':'<button class=tiny onclick="review('+i+')">Review</button>')+'</div>').join('')
+ $('found').innerHTML='<small>'+matches.length+' matches · showing up to 100</small>'+matches.slice(0,100).map(({x,i})=>'<div class="line row"><div class=grow><b>'+esc(x[0])+'</b> · '+esc(x[1])+'<small>Ad field '+esc(x[2])+' · ends '+esc(x[3].slice(0,10))+' · <a target=_blank rel=noopener href="https://flipp.com/en-ca/flyer/'+Number(x[4])+'">Flyer</a></small>'+priceLine(Math.round(x[2]*100),x[6])+'</div>'+(x[5]?'<span class=tag>Starts '+esc(x[5].slice(0,10))+'</span>':'<button class=tiny onclick="review('+i+')">Review</button>')+'</div>').join('')
 }
 function review(i){
  reviewing=i
- const x=market.offers[i];$('edit').reset();$('editor').open=true;$('shop').value=x[0];$('product').value=x[1];$('cost').value=Number(x[2])||'';const group=sizeGroups().filter(g=>limitFor(sizeGroup(g))&&productMatcher(g)(flyerIndex[i])).sort((a,b)=>b.length-a.length)[0]
+ const x=market.offers[i];$('edit').reset();$('editor').open=true;$('shop').value=x[0];$('product').value=x[1];$('cost').value=Number(x[2])||'';$('regular').value=x[6]?x[6]/100:'';previewSavings();const group=sizeGroups().filter(g=>limitFor(sizeGroup(g))&&productMatcher(g)(flyerIndex[i])).sort((a,b)=>b.length-a.length)[0]
  $('group').value=group||x[1];$('amount').value=group?'':1;$('measure').value=group?sizeGroup(group).unit:'each';$('group').focus()
 }
 $('edit').onsubmit=e=>{
@@ -216,7 +271,7 @@ $('edit').onsubmit=e=>{
  if(+val('amount')%containers)return alert('Enter a total quantity divisible by the number of containers.')
  const container=+val('amount')/containers
  if(!fits({item,unit,container,size:+val('amount')}))return alert('This package exceeds the category limit. Choose a smaller one or adjust the limit.')
- rows.push({item,unit,container,store:val('shop'),name:val('product'),size:+val('amount'),cents:Math.round(+val('cost')*100),kind:val('brand'),tags:val('attrs'),note:'User confirmed '+val('terms')})
+ rows.push({item,unit,container,store:val('shop'),name:val('product'),size:+val('amount'),regular:Math.round(+val('regular')*100),cents:Math.round(+val('cost')*100),kind:val('brand'),tags:val('attrs'),note:'User confirmed '+val('terms')})
  unpriced=unpriced.filter(i=>i!==reviewing);reviewing=-1
  put(item,+val('amount'));$('edit').reset();$('editor').open=false;setup();$('unitItem').value=item;rank();scrollTo(0,0)
 }
@@ -269,10 +324,10 @@ function rebuild(){
  rows.forEach((x,i)=>add({...x,index:i,ready:true,price:x.cents,online:x.note.includes('Online')}))
  market.offers.forEach(([store,name,p,until],i)=>{
   if(rows.some(x=>x.name===name&&x.store===store&&x.cents===Math.round(Number(p)*100)))return
-  add({store,name,index:i,price:Math.round(+p*100),note:'Flyer · check quantity · ends '+until.slice(5,10)})
+  add({store,name,index:i,regular:market.offers[i][6],price:Math.round(+p*100),note:'Flyer · check quantity · ends '+until.slice(5,10)})
  })
- ;(market.upcoming||[]).forEach(([store,name,p,until,id,from])=>{
-  add({store,name,preview:true,price:Math.round(+p*100),note:'Upcoming · starts '+from.slice(0,10)+' · check terms'})
+ ;(market.upcoming||[]).forEach(([store,name,p,until,id,from,regular])=>{
+  add({store,name,regular,preview:true,price:Math.round(+p*100),note:'Upcoming · starts '+from.slice(0,10)+' · check terms'})
  })
  flyerIndex=market.offers.concat(market.upcoming||[]).map(([store,name])=>{const x={store,name,first:norm(name)};indexProduct(x);return x})
  vocabulary=new Set(catalog.flatMap(x=>[...x.keys]))
@@ -306,7 +361,7 @@ function lookup(){
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
   const el=document.createElement('button')
   el.className='hit'
-  el.innerHTML='<span><b>'+esc(x.name)+'</b><small>'+esc(x.store+where)+'</small><small>'+esc((x.ready?packText(x)+' · ':'')+x.note)+'</small></span><span class=price><b>'+price+'</b><small>+ Add</small></span>'
+  el.innerHTML='<span><b>'+esc(x.name)+'</b><small>'+esc(x.store+where)+'</small><small>'+esc((x.ready?packText(x)+' · ':'')+x.note)+'</small>'+priceLine(x.price,x.regular)+'</span><span class=price><b>'+price+'</b><small>+ Add</small></span>'
   if(x.preview){el.disabled=true;el.querySelector('.price small').textContent='Preview';el.style.background='#faf7ed'}
   else el.onclick=()=>selectHit(i)
   host.append(el)
@@ -342,6 +397,7 @@ function extras(){
  $('extras').innerHTML=unpriced.map(i=>{const [s,n,p]=market.offers[i];return '<div class=line><b>'+esc(n)+'</b><small>'+esc(s)+' · ad field '+esc(p)+'</small><div class=bar><button onclick="review('+i+')">Confirm package</button><button onclick="unpriced=unpriced.filter(k=>k!=='+i+');draw()">Remove</button></div></div>'}).join('')
 }
 function setArea(m){
+ $('usePrice').hidden=true;$('priceResult').textContent=''
  snapshots[m.postal]=m
  market=m
  rows=m.postal==='T2G0G1'&&m.at===originalTime?initial.slice():m.live?[]:stocked.slice()

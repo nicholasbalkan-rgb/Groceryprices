@@ -79,8 +79,8 @@ export async function flyers(postal) {
           const price = Number(item.current_price)
           if (!item.name || !(price>0 && price<100000) || !(end>=Date.parse(at))) continue
           const row = [store,String(item.name).slice(0,180),price,new Date(end).toISOString(),Number(f.id)]
-          if (start>Date.parse(at)) upcoming.push([...row,new Date(start).toISOString()])
-          else offers.push(row)
+          if (start>Date.parse(at)) upcoming.push([...row,new Date(start).toISOString(),regular(item)])
+          else offers.push([...row,null,regular(item)])
           banners.add(store)
           if (offers.length+upcoming.length>=6000) { selected.length=0; break }
         }
@@ -90,4 +90,51 @@ export async function flyers(postal) {
   await Promise.all(Array.from({length:4},load))
   if (!offers.length) throw Error('No current prices')
   return {postal,at,offers,upcoming,banners:[...banners].sort(),failed,live:true}
+}
+
+const retailers = new Map([
+  ['walmart.ca','Walmart'], ['nofrills.ca','No Frills'],
+  ['realcanadiansuperstore.ca','Real Canadian Superstore'], ['saveonfoods.com','Save-On-Foods']
+])
+
+function cents(value) {
+  const text = String(value).trim().replace(/^\$\s*/, '')
+  const n = Math.round(Number(text)*100)
+  return /^\d+(\.\d{1,2})?$/.test(text) && n>0 && n<=1000000 ? n : null
+}
+
+// Only accept a regular price explicitly attached to this exact offer.
+function regular(offer) {
+  const specs = [offer.priceSpecification].flat()
+  const marked = specs.find(s=>s?.priceType?.toString().split('/').pop()==='RegularPrice'
+    && (!s.priceCurrency || s.priceCurrency==='CAD'))
+  return cents(offer.regular_price ?? offer.regularPrice ?? marked?.price)
+}
+
+export async function productPrice(input) {
+  const url = new URL(input)
+  const store = retailers.get(url.hostname.replace(/^www\./,''))
+  if (!store || url.protocol!=='https:' || url.port || url.username || url.password ||
+      !/\/(ip|p|product|products)\//i.test(url.pathname)) throw Error('Unsupported product')
+  url.search = url.hash = ''
+  const response = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(8000)})
+  const html = await read(response,6000000)
+  const prices = []
+  for (const [,body] of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+    let data
+    try { data=JSON.parse(body) } catch { continue }
+    for (const root of [data].flat()) {
+      for (const product of [root?.['@graph'] ?? root].flat()) {
+        if (![product?.['@type']].flat().includes('Product') || !product.name) continue
+        for (const offer of [product.offers].flat()) {
+          if (offer?.priceCurrency!=='CAD' || !cents(offer.price)) continue
+          if (offer.priceValidUntil && String(offer.priceValidUntil).slice(0,10)<new Date().toISOString().slice(0,10)) continue
+          prices.push({store,name:String(product.name).slice(0,180),current:cents(offer.price),
+            regular:regular(offer),at:new Date().toISOString()})
+        }
+      }
+    }
+  }
+  if (prices.length!==1) throw Error('No unambiguous CAD offer')
+  return prices[0]
 }

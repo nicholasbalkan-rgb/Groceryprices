@@ -1,5 +1,5 @@
 import page from '../index.html'
-import {recipe, flyers} from './feed.mjs'
+import {recipe, flyers, productPrice} from './feed.mjs'
 
 const pages = 'https://nicholasbalkan-rgb.github.io'
 const areas = ['T2G0G1','V1Y1A1']
@@ -51,6 +51,7 @@ export default {
     const input = await request.json().catch(()=>null)
     if (!input) return reply({},400)
     try {
+      if (url.pathname==='/price' && typeof input.url==='string') return reply(await productPrice(input.url))
       if (url.pathname==='/recipe' && typeof input.url==='string') return reply(await recipe(input.url))
       const postal = String(input.postal).toUpperCase().replace(/\s/g,'')
       if (!/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/.test(postal)) return reply({},400)
