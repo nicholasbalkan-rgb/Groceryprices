@@ -90,3 +90,18 @@ and import it into Market List on your chosen device. Branch labels and items
 stay in local extension storage, your exported file and the importing browser.
 Clear imported data separately on each device. Rebuild the download with
 `zip -j market-list-chrome.zip extension/*` after editing the extension.
+
+## Shopping and owner updates
+
+Shop online uses public product search links. Customers choose an item,
+then add it to the retailer's cart and check out there. Copy list includes
+basket quantities, unconfirmed flyers and outstanding recipe ingredients.
+
+Shoppers do not need the extension. The collector can start a 30-minute
+session on the active Walmart Canada or Superstore page. Scroll to load
+more items, stop before changing branches and restart on each new page.
+Exports and imports stay private by default. To share a snapshot, review
+the complete export for price accuracy and personal information, then upload
+it as market-list-prices.json at the repository root on main. This replaces
+the public snapshot and remains in Git history. Shoppers see it under
+Regular prices after refresh. Only publish data you can share.

@@ -25,11 +25,9 @@ el('scan').onclick=async()=>{
     if(!/^https:\/\/(www\.)?(walmart\.ca|realcanadiansuperstore\.ca)\//.test(tab.url||''))return statusText('Open Walmart Canada or Superstore first.')
     const [{result}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:collectPrices})
     if(!result?.length)return render('No clear prices found. Try a different search or product page.')
-    const map=new Map()
-    for(const x of [...rows,...result.map(x=>({...x,area}))])map.set(JSON.stringify([x.store,x.area,x.sku]),x)
-    const updated=[...map.values()]
-    await chrome.storage.local.set({rows:updated,area})
-    rows=updated
+    const saved=await chrome.runtime.sendMessage({action:'save',rows:result,area})
+    if(!saved?.ok)throw Error()
+    rows=(await chrome.storage.local.get('rows')).rows||[]
     render(result.length+' read. Check prices before use.')
   }catch{statusText('Could not capture this page. Reload it and try again.')}
 }
@@ -42,8 +40,32 @@ el('save').onclick=()=>{
 }
 el('clear').onclick=async()=>{
   if(!confirm('Clear saved prices from this extension?'))return
-  await chrome.storage.local.clear()
+  if(watching)await changeWatch('stop')
+  await chrome.runtime.sendMessage({action:'clear'})
   rows=[]
   el('area').value=''
   render()
 }
+let watching=false
+async function changeWatch(action){
+  const [tab]=await chrome.tabs.query({active:true,currentWindow:true})
+  if(!/^https:\/\/(www\.)?(walmart\.ca|realcanadiansuperstore\.ca)\//.test(tab.url||''))return
+  await chrome.scripting.executeScript({target:{tabId:tab.id},files:['collect.js','watch.js']})
+  const [{result}]=await chrome.scripting.executeScript({
+    target:{tabId:tab.id},func:(action,area)=>watchPrices(action,area),
+    args:[action,el('area').value.trim()]
+  })
+  watching=Boolean(result)
+  if(watching)el('area').value=result
+  el('area').disabled=watching
+  el('watch').textContent=watching?'Stop collecting on this page':'Start collecting as I scroll'
+  el('watch').disabled=false
+}
+el('watch').onclick=()=>{
+  if(!el('area').value.trim())return statusText('Enter the selected branch first.')
+  changeWatch(watching?'stop':'start').catch(()=>statusText('Reload this page and try again.'))
+}
+chrome.storage.onChanged.addListener((changes,scope)=>{
+  if(scope==='local' && changes.rows){rows=changes.rows.newValue||[];render()}
+})
+changeWatch('status').catch(()=>statusText('Open a store page to start collecting.'))

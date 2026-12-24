@@ -6,12 +6,16 @@ button{cursor:pointer;font-weight:bold}#scan{background:#165841;color:white}
 #list{max-height:185px;overflow:auto}p{margin:6px 0}a{color:#165841}
 </style>
 <h2>Market List</h2>
-<p>Choose a store on Walmart.ca or Real Canadian Superstore. Scroll to load products, then capture each page.</p>
+<p>Choose a store on Walmart.ca or Real Canadian Superstore. Start on a category page and scroll. Stop before switching branches. Collection ends on navigation or after 30 minutes.</p>
 <label>Store area or branch<input maxlength="60" id="area" placeholder="e.g. Calgary West"></label>
 <button id="scan">Capture loaded prices</button>
+<button id="watch" disabled>Start collecting as I scroll</button>
 <p id="status" role="status"></p>
 <div id="list"></div>
 <button id="save">Download price file</button>
-<a href="https://nicholasbalkan-rgb.github.io/Groceryprices/" target="_blank" rel="noopener">Open Market List → Import prices</a>
+<a href="https://nicholasbalkan-rgb.github.io/Groceryprices/" target="_blank" rel="noopener">Open Market List → Regular prices</a>
+<details><summary>Publish prices for shoppers</summary>
+<p>Review the full downloaded file first. All entries and branch labels will become public. Use store names or areas only. Upload market-list-prices.json to the repository root and commit to main. This replaces the previous shared list.</p>
+<a href="https://github.com/nicholasbalkan-rgb/Groceryprices/upload/main" target="_blank" rel="noopener">Upload reviewed file on GitHub</a></details>
 <button id="clear">Clear saved products</button>
 <script src="collect.js"></script><script src="popup.js"></script>
