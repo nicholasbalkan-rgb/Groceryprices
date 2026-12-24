@@ -10,6 +10,18 @@
 <div class=bar><input type=search class=grow id=find placeholder="Search for eggs, apples, Pepsi…" autocomplete=off aria-label="Search groceries"><select id=chain aria-label="Store"></select></div>
 <button id=refreshFlyers hidden>Load latest local flyers</button>
 <div class=bar id=quick></div>
+<details id=references>
+<summary>Regular prices · Import prices or browse BC</summary>
+<p>Search non-flyer prices from your computer or the free BC price book. Confirm the branch, package and price before adding to your basket.</p>
+<div class=bar><button id=nearBook>Nearby prices</button><button id=bcBook>Load BC prices</button><button id=importButton>Import prices</button>
+<input hidden type=file id=priceFile accept=".json,application/json"><button id=forgetPrices hidden>Clear imports</button></div>
+<small><a href="https://github.com/ameerhamzagh3-png/weekday-fork-prices" target=_blank rel=noopener>Weekday Fork</a> · <a href="https://prices.openfoodfacts.org/" target=_blank rel=noopener>Open Prices (ODbL)</a> · Nearby checks up to 100 reports within 25 km of Calgary or Kelowna in the past 90 days. · BC reference prices may differ from your store. Imported prices stay on this device.</small>
+<details><summary>Collect prices with desktop Chrome</summary>
+<p><a href="https://nicholasbalkan-rgb.github.io/Groceryprices/market-list-chrome.zip" id=extensionZip download>Download the extension ZIP</a> and unzip it. Open chrome://extensions, turn on Developer mode, choose Load unpacked and select the extracted folder.</p>
+<p>Choose a branch on Walmart.ca or RealCanadianSuperstore.ca. Open a product or category, scroll to load items, open the extension and capture prices. Repeat for other pages. Download the price file, then use Import prices here. Only prices explicitly marked regular are labeled regular.</p></details>
+<div class=bar><input class=grow id=refQuery type=search placeholder="Search collected prices" aria-label="Search collected prices"><select id=refStore aria-label="Filter collected prices by store"></select></div>
+<small id=refStatus role=status></small><div id=refList class=scroll></div>
+</details>
 <details><summary>Check regular &amp; sale prices</summary>
 <p class=sub>Paste a product link from Walmart Canada, Superstore, No Frills or Save-On-Foods. Online prices may vary by location. Savings appear only when the retailer lists a regular price.</p>
 <form id=priceCheck class=bar><input class=grow id=priceURL type=url required placeholder="https://…" aria-label="Retailer product URL"><button id=checkPrice>Check price</button></form>
@@ -202,6 +214,146 @@ function rank(){
  const a=eligible(c).sort((a,b)=>a.cents*b.size-b.cents*a.size)
  $('unitInfo').textContent=a.length+' eligible packages · price per unit, regardless of quantity needed'
  $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small>'+priceLine(x.cents,x.regular)+'</div>').join('')||'No eligible offers.'
+}
+const priceKey='marketList.captures.v1'
+let nearbyPrices=[],captures=[],bcPrices=[],refLimit=30
+try{captures=JSON.parse(localStorage.getItem(priceKey)||'[]')}catch{}
+function showPrices(message=''){
+ const all=[...nearbyPrices,...captures,...bcPrices]
+ const store=$('refStore').value
+ const stores=[...new Set(all.map(x=>x.store))].sort()
+ $('refStore').replaceChildren(new Option('All stores',''),...stores.map(s=>new Option(s,s)))
+ if(stores.includes(store))$('refStore').value=store
+ const words=norm($('refQuery').value).split(' ')
+ const hits=all.filter(x=>(!$('refStore').value||x.store===$('refStore').value)&&
+   words.every(w=>norm([x.name,x.group,x.store,x.area,x.sku].join(' ')).includes(w)))
+ $('refStatus').textContent=message+' '+hits.length+' matches · '+nearbyPrices.length+' nearby · '+captures.length+' imported · '+bcPrices.length+' BC entries'
+ $('forgetPrices').hidden=!captures.length
+ const list=$('refList')
+ list.replaceChildren()
+ for(const x of hits.slice(0,refLimit)){
+  const button=document.createElement('button')
+  button.className='hit'
+  const info=document.createElement('span')
+  const title=document.createElement('b')
+  title.textContent=x.name
+  const meta=document.createElement('small')
+  meta.textContent=[x.store,x.area,x.size,x.at.slice(0,10)].filter(Boolean).join(' · ')
+  const price=document.createElement('span')
+  price.className='price'
+  price.textContent=money(x.current)
+  const label=document.createElement('small')
+  label.textContent=x.nearby?'Reported regular':x.bc?'BC regular':comparison(x.current,x.regular)||'Online · regular unknown'
+  const action=document.createElement('small')
+  action.textContent='Review →'
+  info.append(title,meta,label)
+  price.append(action)
+  button.append(info,price)
+  button.onclick=()=>{
+   reviewing=-1
+   $('edit').reset()
+   $('shop').value=x.store+' · '+x.area
+   $('product').value=x.name
+   $('cost').value=x.current/100
+   $('regular').value=x.regular?x.regular/100:''
+   $('terms').value='Online · '+x.at.slice(0,10)+(x.size?' · '+x.size:'')
+   $('group').value=groups().find(g=>norm(g)===norm(x.group||''))||''
+   previewSavings()
+   $('editor').open=true
+   $('group').focus()
+   $('editor').scrollIntoView()
+  }
+  list.append(button)
+ }
+ if(hits.length>refLimit){
+  const more=document.createElement('button')
+  more.textContent='Show more prices'
+  more.onclick=()=>{refLimit+=50;showPrices()}
+  list.append(more)
+ }
+}
+$('refQuery').oninput=$('refStore').onchange=()=>{refLimit=30;showPrices()}
+$('references').ontoggle=()=>{
+ if($('references').open){$('refQuery').value=$('find').value;showPrices()}
+}
+$('importButton').onclick=()=>$('priceFile').click()
+$('priceFile').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ e.target.value=''
+ try{
+  if(file.size>6000000)throw Error()
+  const data=JSON.parse(await file.text())
+  if(data.marketList!==1||!Array.isArray(data.rows)||!data.rows.length)throw Error()
+  const byId=new Map()
+  for(const x of [...captures,...data.rows]){
+   if(!['Walmart','Real Canadian Superstore'].includes(x.store)||
+      ![x.name,x.sku,x.at,x.area].every(s=>typeof s==='string'&&s.trim()&&s.length<=200)||
+      !Number.isFinite(Date.parse(x.at))||![x.current,x.regular??1].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000000))throw Error()
+   const key=JSON.stringify([x.store,x.area,x.sku])
+   if(!byId.has(key)||byId.get(key).at<=x.at){
+    const {store,area,name,sku,at,current,regular}=x
+    byId.set(key,{store,area,name,sku,at,current,regular})
+   }
+  }
+  const updated=[...byId.values()]
+  localStorage.setItem(priceKey,JSON.stringify(updated))
+  captures=updated
+  $('refStore').value=''
+  showPrices('Prices imported.')
+ }catch{showPrices('Could not save this file. Choose a Market List extension export and check device storage.')}
+}
+$('forgetPrices').onclick=()=>{
+ if(confirm('Clear all imported prices on this device?')){
+  localStorage.removeItem(priceKey);captures=[];showPrices()
+ }
+}
+$('nearBook').onclick=async()=>{
+ const postal=market.postal
+ if(!['T2G0G1','V1Y1A1'].includes(postal))return showPrices('Choose Calgary or Kelowna first.')
+ $('nearBook').disabled=true
+ $('refStatus').textContent='Checking community reports…'
+ try{
+  const r=await fetch(apiBase+'/community',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({postal}),signal:AbortSignal.timeout(15000)})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(postal!==market.postal)return
+  nearbyPrices=data.map(x=>({...x,nearby:true}))
+  showPrices(data.length?'Open Prices loaded.':'No recent community prices found here.')
+ }catch{showPrices('Community reports unavailable. Try BC prices or import a file.')}
+ finally{$('nearBook').disabled=false}
+}
+$('bcBook').onclick=async()=>{
+ $('bcBook').disabled=true
+ $('refStatus').textContent='Loading BC prices…'
+ try{
+  const base='https://raw.githubusercontent.com/ameerhamzagh3-png/weekday-fork-prices/main/'
+  const [book,branches,ingredients]=await Promise.all(['public/v2/book.json','catalog/stores.json','catalog/ingredients.json'].map(async path=>{
+   const r=await fetch(base+path,{credentials:'omit',signal:AbortSignal.timeout(15000)})
+   if(!r.ok)throw Error()
+   return r.json()
+  }))
+  const names=new Map(branches.map(x=>[x.id,x]))
+  const groups=new Map(ingredients.map(x=>[x.id,x]))
+  const prices=[]
+  for(const [key,entry] of Object.entries(book.ingredients)){
+   for(const [id,offer] of Object.entries(entry.stores||{})){
+    const branch=names.get(id),group=groups.get(key)
+    if(!branch||!group)continue
+    for(const p of offer.packs||[]){
+     if(!Number.isSafeInteger(p.c)||p.c<=0||!p.name||!p.at)continue
+     const size=p.l||((p.per?'Approx. ':'')+p.q+' '+group.unit)
+     prices.push({bc:true,store:branch.name,area:branch.city+', BC',name:p.name,group:group.name,
+       sku:p.sku,size,at:p.at,current:p.c,regular:p.c})
+    }
+   }
+  }
+  if(!prices.length)throw Error()
+  bcPrices=prices
+  showPrices('Book dated '+book.asOf.slice(0,10)+'.')
+ }catch{showPrices('BC price book unavailable. Try again later.')}
+ finally{$('bcBook').disabled=false}
 }
 function comparison(current,regular){
  if(!Number.isSafeInteger(regular)||regular<=0||!Number.isSafeInteger(current)||current<=0)return ''
@@ -397,6 +549,7 @@ function extras(){
  $('extras').innerHTML=unpriced.map(i=>{const [s,n,p]=market.offers[i];return '<div class=line><b>'+esc(n)+'</b><small>'+esc(s)+' · ad field '+esc(p)+'</small><div class=bar><button onclick="review('+i+')">Confirm package</button><button onclick="unpriced=unpriced.filter(k=>k!=='+i+');draw()">Remove</button></div></div>'}).join('')
 }
 function setArea(m){
+ nearbyPrices=[];showPrices()
  $('usePrice').hidden=true;$('priceResult').textContent=''
  snapshots[m.postal]=m
  market=m
@@ -699,5 +852,6 @@ function rawFits(x){
 }
 
 setup()
+showPrices()
 checkWorker()
 </script></html>

@@ -52,3 +52,18 @@ test('product lookup preserves explicit CAD regular price, never assumes one',as
   product.offers.push(offer)
   await assert.rejects(productPrice(url))
 })
+test('nearby prices exclude discounts, unidentified locations and non-CAD reports',async t=>{
+  const {communityPrices}=await import('../backend/feed.mjs')
+  const x={product_name:'Milk',price:'4.29',currency:'CAD',date:new Date().toISOString().slice(0,10),
+    price_is_discounted:false,location:{osm_name:'Example'},price_per:'LITER'}
+  const fn=t.mock.method(globalThis,'fetch',async url=>{
+    assert.ok(url.includes('radius_km=25'))
+    return Response.json({items:[x,{...x,price_is_discounted:true},{...x,currency:'USD'},{...x,location:null}]})
+  })
+  await assert.rejects(communityPrices('Z1Z1Z1'))
+  assert.equal(fn.mock.callCount(),0)
+  const results=await communityPrices('T2G0G1')
+  assert.equal(results.length,1)
+  assert.equal(results[0].current,429)
+  assert.equal(results[0].size,'per litre')
+})

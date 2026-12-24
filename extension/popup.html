@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8">
+<style>
+body{width:320px;margin:18px;color:#153e32;font:14px/1.5 system-ui}
+button,input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #adc6bf;border-radius:8px;margin:4px 0;background:white;color:inherit}
+button{cursor:pointer;font-weight:bold}#scan{background:#165841;color:white}
+#list{max-height:185px;overflow:auto}p{margin:6px 0}a{color:#165841}
+</style>
+<h2>Market List</h2>
+<p>Choose a store on Walmart.ca or Real Canadian Superstore. Scroll to load products, then capture each page.</p>
+<label>Store area or branch<input maxlength="60" id="area" placeholder="e.g. Calgary West"></label>
+<button id="scan">Capture loaded prices</button>
+<p id="status" role="status"></p>
+<div id="list"></div>
+<button id="save">Download price file</button>
+<a href="https://nicholasbalkan-rgb.github.io/Groceryprices/" target="_blank" rel="noopener">Open Market List → Import prices</a>
+<button id="clear">Clear saved products</button>
+<script src="collect.js"></script><script src="popup.js"></script>

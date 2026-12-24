@@ -70,3 +70,23 @@ Redirects, login walls, missing markup and ambiguous offers may prevent lookup.
 A regular price must be explicitly supplied. Flyer rows keep the first six
 fields unchanged and use index 6 for optional regular cents. Old snapshots
 do not contain these values. Compare totals for identical quantities.
+
+## Free non-flyer sources
+
+Open **Regular prices · Import prices or browse BC**. Load BC prices fetches
+[Weekday Fork's public v2 book](https://github.com/ameerhamzagh3-png/weekday-fork-prices)
+and store and ingredient metadata on demand. These are third-party reference
+prices from specific cities. Per-weight entries may use estimated quantities.
+Nearby prices queries [Open Prices](https://prices.openfoodfacts.org/) (ODbL)
+for up to 100 recent non-discounted CAD reports within 25 km of either city
+centre. Coverage depends on community contributions. Review dates and units.
+
+On desktop Chrome unzip market-list-chrome.zip, open chrome://extensions,
+enable Developer mode and load the extracted folder using Load unpacked.
+On a Canadian Walmart or Superstore shopping page select your branch, then
+use the extension to capture each loaded page. Check the output against the
+site. Dynamic pages may omit products or show ambiguous prices. Export JSON
+and import it into Market List on your chosen device. Branch labels and items
+stay in local extension storage, your exported file and the importing browser.
+Clear imported data separately on each device. Rebuild the download with
+`zip -j market-list-chrome.zip extension/*` after editing the extension.

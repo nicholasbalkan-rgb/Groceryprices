@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Market List • Price Collector",
+  "version": "1.0.0",
+  "description": "Save displayed Walmart Canada and Real Canadian Superstore prices to a local Market List file.",
+  "permissions": ["activeTab","scripting","storage"],
+  "action": {"default_popup":"popup.html"}
+}

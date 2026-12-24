@@ -138,3 +138,26 @@ export async function productPrice(input) {
   if (prices.length!==1) throw Error('No unambiguous CAD offer')
   return prices[0]
 }
+
+// City centres only. No shopper coordinates or postal codes leave the Worker.
+export async function communityPrices(area) {
+  const center = new Map([['T2G0G1',[51.045,-114.057]],['V1Y1A1',[49.888,-119.496]]]).get(area)
+  if (!center) throw Error('Unsupported area')
+  const since = new Date(Date.now()-90*86400000).toISOString().slice(0,10)
+  const params = new URLSearchParams({lat:center[0],lon:center[1],radius_km:25,
+    currency:'CAD',price_is_discounted:'false',date__gte:since,ordering:'-date',size:100})
+  const response = await fetch('https://prices.openfoodfacts.org/api/v1/prices?'+params,{
+    signal:AbortSignal.timeout(10000),headers:{'User-Agent':'MarketList/1.0 (https://github.com/nicholasbalkan-rgb/Groceryprices)'}})
+  const {items}=JSON.parse(await read(response))
+  const prices=[]
+  for(const x of items){
+    const current=cents(x.price)
+    const name=x.product?.product_name || x.product_name
+    if(!current || !name || x.price_is_discounted!==false || x.currency!=='CAD' ||
+       !x.location?.osm_name || !x.date || x.date<since)continue
+    const size=x.price_per==='KILOGRAM'?'per kg':x.price_per==='LITER'?'per litre':x.product?.quantity||'Check unit'
+    prices.push({name,store:x.location.osm_name,area:x.location.osm_address_city||'Nearby',
+      current,regular:current,at:x.date,size})
+  }
+  return prices
+}
