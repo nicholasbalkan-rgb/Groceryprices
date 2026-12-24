@@ -1,0 +1,16 @@
+name = "market-list-groceries"
+main = "backend/worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "market-list-flyers"
+
+[triggers]
+crons = ["15 13 * * *", "45 13 * * *"]
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
