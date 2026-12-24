@@ -126,3 +126,22 @@ the past 90 days. Refresh Market List on other devices to pick up changes.
 Shop online opens a product search. Customers add products and complete
 checkout on the retailer site. Copy list includes basket quantities,
 unconfirmed flyers and outstanding recipe ingredients.
+
+## Automatic price checks
+
+The Worker checks one of 96 public Canadian product links every 15 minutes
+at minutes 07, 22, 37 and 52 UTC. Each day covers 24 staple categories at
+Walmart, Superstore, No Frills and Save-On-Foods. Product URLs were selected
+from [Weekday Fork's product index](https://github.com/ameerhamzagh3-png/weekday-fork-prices/blob/main/muse/known-products.csv).
+To replace a discontinued product, update its entry in backend/staples.json,
+keeping 96 slots and one chain per quarter-hour within each group.
+
+Open Prices checks Calgary at 11:10 UTC and Kelowna at 12:10 UTC. The existing
+flyer schedules run at 13:15 and 13:45 UTC. All four schedules use the existing
+Market List D1 binding. No extension or publishing key is needed for these jobs.
+D1 keeps roughly 90 days of results. GET /catalogue exposes the past 24 hours.
+Regular prices shows the number checked and the number of usable CAD prices.
+A scheduled attempt can fail because a retailer blocks access, requires a
+chosen branch, redirects, or omits structured prices. Online prices do not
+establish local shelf prices. The BC price book loads independently when
+Regular prices opens. Its dates and locations refer to the source observations.

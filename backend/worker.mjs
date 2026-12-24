@@ -1,9 +1,10 @@
+import {cities as areas,refresh,catalogue} from './schedule.mjs'
 import {collected} from './collected.mjs'
 import page from '../index.html'
 import {recipe, flyers, productPrice, communityPrices} from './feed.mjs'
 
 const pages = 'https://nicholasbalkan-rgb.github.io'
-const areas = ['T2G0G1','V1Y1A1']
+
 
 async function initialize(db) {
   await db.exec('CREATE TABLE IF NOT EXISTS snapshots (postal TEXT, day TEXT, data TEXT, PRIMARY KEY(postal,day))')
@@ -29,6 +30,11 @@ async function market(db, postal, refresh=false) {
 
 export default {
   scheduled(event,env,ctx) {
+    if(event.cron==='7,22,37,52 * * * *')return ctx.waitUntil(refresh(env.DB,event.scheduledTime))
+    if(event.cron==='10 11,12 * * *'){
+      const city=areas[new Date(event.scheduledTime).getUTCHours()-11]
+      return ctx.waitUntil(refresh(env.DB,event.scheduledTime,city))
+    }
     ctx.waitUntil(market(env.DB,areas[event.cron.startsWith('15')?0:1],true))
   },
   async fetch(request,env) {
@@ -42,6 +48,7 @@ export default {
     const headers = {'Access-Control-Allow-Origin':origin || pages,'Vary':'Origin',
       'Access-Control-Allow-Methods':'GET, POST','Access-Control-Allow-Headers':'Content-Type, Authorization','Cache-Control':'no-store'}
     const reply = (body,status=200)=>Response.json(body,{headers,status})
+    if (url.pathname==='/catalogue' && request.method==='GET')return reply(await catalogue(env.DB))
     if (url.pathname==='/health' && request.method==='GET') {
       await initialize(env.DB)
       return reply({service:'market-list-groceries'})

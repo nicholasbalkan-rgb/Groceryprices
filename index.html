@@ -18,7 +18,9 @@
 <div class=bar id=quick></div>
 <details id=references>
 <summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
-<p>Browse shared prices here without installing anything. Imports are private to this browser. Confirm the branch, package and price before adding to your basket.</p>
+<p id=autoStatus role=status>Checking automatic updates…</p>
+<small id=cityStatus></small>
+<p class=sub>Online prices may differ from your branch. Check package sizes before adding items. Imported files stay private to your browser.</p>
 <div class=bar><button id=nearBook>Nearby prices</button><button id=bcBook>Load BC prices</button><button id=importButton>Import prices</button>
 <input hidden type=file id=priceFile accept=".json,application/json"><button id=forgetPrices hidden>Clear imports</button></div>
 <small><a href="https://github.com/ameerhamzagh3-png/weekday-fork-prices" target=_blank rel=noopener>Weekday Fork</a> · <a href="https://prices.openfoodfacts.org/" target=_blank rel=noopener>Open Prices (ODbL)</a> · Nearby checks up to 100 reports within 25 km of Calgary or Kelowna in the past 90 days. · BC reference prices may differ from your store. Imported prices stay on this device.</small>
@@ -281,11 +283,11 @@ function rank(){
  $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small>'+priceLine(x.cents,x.regular)+'</div>').join('')||'No eligible offers.'
 }
 const priceKey='marketList.captures.v1'
-let fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],refLimit=30
+let automatic=[],reports={},fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],refLimit=30
 try{captures=JSON.parse(localStorage.getItem(priceKey)||'[]')}catch{}
 function showPrices(message=''){
  const merged=validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published)
- const all=[...nearbyPrices,...merged,...bcPrices]
+ const all=[...automatic,...nearbyPrices,...merged,...bcPrices]
  const store=$('refStore').value
  const stores=[...new Set(all.map(x=>x.store))].sort()
  $('refStore').replaceChildren(new Option('All stores',''),...stores.map(s=>new Option(s,s)))
@@ -340,7 +342,28 @@ function showPrices(message=''){
 }
 $('refQuery').oninput=$('refStore').onchange=()=>{refLimit=30;showPrices()}
 $('references').ontoggle=()=>{
- if($('references').open){loadCollected();$('refQuery').value=$('find').value;showPrices()}
+ if($('references').open){loadCollected();if(!bcPrices.length&&!$('bcBook').disabled)$('bcBook').click();$('refQuery').value=$('find').value;showPrices()}
+}
+function useReports(){
+ const city=reports[market.postal]
+ nearbyPrices=(city?.rows||[]).map(x=>({...x,nearby:true}))
+ $('cityStatus').textContent=city?(city.rows===null?'Community lookup failed':nearbyPrices.length+' nearby reports')+
+   ' · Checked '+new Date(city.checked).toLocaleString():'No automatic community report for this area in the past day.'
+ showPrices()
+}
+async function loadCatalogue(){
+ try{
+  const r=await fetch(apiBase+'/catalogue',{credentials:'omit',signal:AbortSignal.timeout(12000)})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  automatic=data.rows
+  reports=data.nearby
+  const regular=automatic.filter(x=>x.regular!=null).length
+  $('autoStatus').textContent=data.last?
+    'Past 24 hours · '+data.checked+' of '+data.total+' products checked · '+automatic.length+' online prices · '+regular+' with regular prices. Last check '+new Date(data.last).toLocaleString():
+    'Waiting for the first automatic check. One product is checked every 15 minutes.'
+  useReports()
+ }catch{$('autoStatus').textContent='Automatic updates unavailable. Other price sources still work.'}
 }
 function validatedPrices(data,previous=[]){
   if(data.marketList!==1||!Array.isArray(data.rows))throw Error()
@@ -646,10 +669,11 @@ function extras(){
  $('extras').innerHTML=unpriced.map(i=>{const [s,n,p]=market.offers[i];return '<div class=line><b>'+esc(n)+'</b><small>'+esc(s)+' · ad field '+esc(p)+'</small><div class=bar><button onclick="review('+i+')">Confirm package</button><button onclick="unpriced=unpriced.filter(k=>k!=='+i+');draw()">Remove</button></div></div>'}).join('')
 }
 function setArea(m){
- nearbyPrices=[];showPrices()
+
  $('usePrice').hidden=true;$('priceResult').textContent=''
  snapshots[m.postal]=m
  market=m
+ useReports()
  rows=m.postal==='T2G0G1'&&m.at===originalTime?initial.slice():m.live?[]:stocked.slice()
  excluded.clear();cart=[];unpriced=[];reviewing=-1;which=-1;needs.forEach(x=>x.picked=false);renderNeeds()
  $('editor').open=false;$('edit').reset();$('search').value='';$('chain').selectedIndex=0
@@ -952,6 +976,7 @@ function rawFits(x){
 setup()
 showPrices()
 loadSharedPrices()
+loadCatalogue()
 loadCollected()
 checkWorker()
 </script></html>
