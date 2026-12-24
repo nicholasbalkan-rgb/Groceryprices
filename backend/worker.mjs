@@ -1,3 +1,4 @@
+import {collected} from './collected.mjs'
 import page from '../index.html'
 import {recipe, flyers, productPrice, communityPrices} from './feed.mjs'
 
@@ -36,15 +37,17 @@ export default {
       return new Response(page.replace(/const apiBase = '[^']*'/,"const apiBase = location.origin"),
         {headers:{'Content-Type':'text/html;charset=UTF-8'}})
     const origin = request.headers.get('Origin')
-    if (origin && origin!==pages && origin!==url.origin) return new Response(null,{status:403})
+    const extension=url.pathname==='/collected' && /^chrome-extension:\/\/[a-p]{32}$/.test(origin)
+    if (!extension && origin && origin!==pages && origin!==url.origin) return new Response(null,{status:403})
     const headers = {'Access-Control-Allow-Origin':origin || pages,'Vary':'Origin',
-      'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}
+      'Access-Control-Allow-Methods':'GET, POST','Access-Control-Allow-Headers':'Content-Type, Authorization','Cache-Control':'no-store'}
     const reply = (body,status=200)=>Response.json(body,{headers,status})
     if (url.pathname==='/health' && request.method==='GET') {
       await initialize(env.DB)
       return reply({service:'market-list-groceries'})
     }
     if (request.method==='OPTIONS') return new Response(null,{headers})
+    if (url.pathname==='/collected')return collected(request,env,reply)
     if (request.method!=='POST' || !request.headers.get('Content-Type')?.startsWith('application/json'))
       return reply({error:'Expected JSON POST'},400)
     if (!(Number(request.headers.get('content-length') ?? Infinity)<=4096)) return reply({},413)

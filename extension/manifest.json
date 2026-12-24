@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Market List \u2022 Price Collector",
-  "version": "1.1.0",
-  "description": "Save displayed Walmart Canada and Real Canadian Superstore prices to a local Market List file.",
+  "version": "2.0.0",
+  "description": "Collect displayed CAD grocery prices on the active page and sync to Market List.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -13,5 +13,19 @@
   },
   "background": {
     "service_worker": "background.js"
-  }
+  },
+  "host_permissions": [
+    "https://market-list-groceries.edmmerch.workers.dev/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://nicholasbalkan-rgb.github.io/Groceryprices/*",
+        "https://market-list-groceries.edmmerch.workers.dev/"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ]
 }

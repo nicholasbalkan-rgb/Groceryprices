@@ -17,7 +17,7 @@
 <button id=refreshFlyers hidden>Load latest local flyers</button>
 <div class=bar id=quick></div>
 <details id=references>
-<summary>Regular prices · Shared, nearby &amp; BC</summary>
+<summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
 <p>Browse shared prices here without installing anything. Imports are private to this browser. Confirm the branch, package and price before adding to your basket.</p>
 <div class=bar><button id=nearBook>Nearby prices</button><button id=bcBook>Load BC prices</button><button id=importButton>Import prices</button>
 <input hidden type=file id=priceFile accept=".json,application/json"><button id=forgetPrices hidden>Clear imports</button></div>
@@ -281,10 +281,10 @@ function rank(){
  $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small>'+priceLine(x.cents,x.regular)+'</div>').join('')||'No eligible offers.'
 }
 const priceKey='marketList.captures.v1'
-let published=[],nearbyPrices=[],captures=[],bcPrices=[],refLimit=30
+let fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],refLimit=30
 try{captures=JSON.parse(localStorage.getItem(priceKey)||'[]')}catch{}
 function showPrices(message=''){
- const merged=validatedPrices({marketList:1,rows:captures},published)
+ const merged=validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published)
  const all=[...nearbyPrices,...merged,...bcPrices]
  const store=$('refStore').value
  const stores=[...new Set(all.map(x=>x.store))].sort()
@@ -293,7 +293,7 @@ function showPrices(message=''){
  const words=norm($('refQuery').value).split(' ')
  const hits=all.filter(x=>(!$('refStore').value||x.store===$('refStore').value)&&
    words.every(w=>norm([x.name,x.group,x.store,x.area,x.sku].join(' ')).includes(w)))
- $('refStatus').textContent=message+' '+hits.length+' matches · '+published.length+' shared · '+nearbyPrices.length+' nearby · '+captures.length+' imported · '+bcPrices.length+' BC entries'
+ $('refStatus').textContent=message+' '+hits.length+' matches · '+published.length+' shared · '+fromCollector.length+' from Chrome · '+nearbyPrices.length+' nearby · '+captures.length+' imported · '+bcPrices.length+' BC entries'
  $('forgetPrices').hidden=!captures.length
  const list=$('refList')
  list.replaceChildren()
@@ -340,13 +340,13 @@ function showPrices(message=''){
 }
 $('refQuery').oninput=$('refStore').onchange=()=>{refLimit=30;showPrices()}
 $('references').ontoggle=()=>{
- if($('references').open){$('refQuery').value=$('find').value;showPrices()}
+ if($('references').open){loadCollected();$('refQuery').value=$('find').value;showPrices()}
 }
 function validatedPrices(data,previous=[]){
   if(data.marketList!==1||!Array.isArray(data.rows))throw Error()
   const byId=new Map()
   for(const x of [...previous,...data.rows]){
-   if(!['Walmart','Real Canadian Superstore'].includes(x.store)||
+   if(typeof x.store!=='string'||!x.store.trim()||x.store.length>70||
       ![x.name,x.sku,x.at,x.area].every(s=>typeof s==='string'&&s.trim()&&s.length<=200)||
       !Number.isFinite(Date.parse(x.at))||![x.current,x.regular??1].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000000))throw Error()
    const key=JSON.stringify([x.store,x.area,x.sku])
@@ -357,11 +357,30 @@ function validatedPrices(data,previous=[]){
   }
   return [...byId.values()]
 }
+document.addEventListener('market-list-local',event=>{
+ try{
+  fromCollector=validatedPrices(JSON.parse(event.detail))
+  showPrices()
+  $('collectorCount').textContent=fromCollector.length?' · '+fromCollector.length+' from Chrome':''
+ }catch{$('sharedStatus').textContent='Invalid collector data.'}
+})
+let lastCloudRead=0
+async function loadCollected(){
+ if(Date.now()-lastCloudRead<15000)return
+ lastCloudRead=Date.now()
+ try{
+  const r=await fetch(apiBase+'/collected',{credentials:'omit',signal:AbortSignal.timeout(10000)})
+  if(!r.ok)return
+  published=validatedPrices(await r.json(),published)
+  showPrices()
+ }catch{ /* Offline collection and the published file remain available. */ }
+}
+window.addEventListener('focus',loadCollected)
 async function loadSharedPrices(){
  try{
   const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/market-list-prices.json',{credentials:'omit',signal:AbortSignal.timeout(8000)})
   if(!r.ok)throw Error()
-  published=validatedPrices(await r.json())
+  published=validatedPrices(await r.json(),published)
   showPrices()
  }catch{$('sharedStatus').textContent='Shared prices unavailable. Other sources still work.'}
 }
@@ -933,5 +952,6 @@ function rawFits(x){
 setup()
 showPrices()
 loadSharedPrices()
+loadCollected()
 checkWorker()
 </script></html>

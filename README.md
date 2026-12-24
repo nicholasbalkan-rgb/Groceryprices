@@ -81,27 +81,48 @@ Nearby prices queries [Open Prices](https://prices.openfoodfacts.org/) (ODbL)
 for up to 100 recent non-discounted CAD reports within 25 km of either city
 centre. Coverage depends on community contributions. Review dates and units.
 
-On desktop Chrome unzip market-list-chrome.zip, open chrome://extensions,
-enable Developer mode and load the extracted folder using Load unpacked.
-On a Canadian Walmart or Superstore shopping page select your branch, then
-use the extension to capture each loaded page. Check the output against the
-site. Dynamic pages may omit products or show ambiguous prices. Export JSON
-and import it into Market List on your chosen device. Branch labels and items
-stay in local extension storage, your exported file and the importing browser.
-Clear imported data separately on each device. Rebuild the download with
-`zip -j market-list-chrome.zip extension/*` after editing the extension.
+## Chrome collector 2.0
 
-## Shopping and owner updates
+Unzip market-list-chrome.zip and load the folder from chrome://extensions
+with Developer mode enabled. To update an unpacked copy replace its files in
+place and press Reload. Reload any open Market List tabs. Rebuild the archive
+with `zip -j market-list-chrome.zip extension/*` after editing the source.
 
-Shop online uses public product search links. Customers choose an item,
-then add it to the retailer's cart and check out there. Copy list includes
-basket quantities, unconfirmed flyers and outstanding recipe ingredients.
+Choose your Canadian store on the retailer website and open the extension
+on a search, category or product page. Walmart.ca, Superstore, Save-On-Foods
+and No Frills start on open. The default label is Online Canada. Stop, set
+the branch label and restart for local prices. On other HTTPS stores first
+confirm CAD and the store name. Collection watches the current document for
+30 minutes or until navigation, tab close or Stop. Reopen on the next page.
+Product card layouts vary. Verify names, quantities and prices. Only explicitly
+marked regular prices are recorded as regular. The extension does not crawl
+the whole site, use account credentials or place orders.
 
-Shoppers do not need the extension. The collector can start a 30-minute
-session on the active Walmart Canada or Superstore page. Scroll to load
-more items, stop before changing branches and restart on each new page.
-Exports and imports stay private by default. To share a snapshot, review
-the complete export for price accuracy and personal information, then upload
-it as market-list-prices.json at the repository root on main. This replaces
-the public snapshot and remains in Git history. Shoppers see it under
-Regular prices after refresh. Only publish data you can share.
+Market List reads local rows directly from the extension on the production
+GitHub Pages and Worker pages in the same Chrome profile. Open Regular prices.
+No upload is required. Local rows persist until cleared. The optional JSON
+export and the manually published market-list-prices.json still work.
+
+## Optional public sync
+
+In Cloudflare open market-list-groceries → Settings → Variables and Secrets.
+Create a Secret named MARKET_LIST_PUBLISH_KEY using a unique random password
+of at least 32 characters, then deploy. In the extension open Publish
+automatically for everyone and enter the same key. Never put this secret in
+Git, chat, or the website. The extension keeps it in local Chrome storage
+restricted to trusted extension contexts. Disable public sync to remove the
+local key. Rotate or remove the Worker secret to revoke access.
+
+Only enable publishing for data you may share. Starting public sync captures
+the active page again. New name, SKU, price, regular price, store, branch label
+and timestamp records are public. Use a public store label, never a home
+address. Old private captures are not bulk uploaded. Failed uploads stay
+pending for retry. Disabling sync clears pending uploads. Already published
+records remain in D1. GET /collected returns up to 5,000 observations from
+the past 90 days. Refresh Market List on other devices to pick up changes.
+
+## Shopping
+
+Shop online opens a product search. Customers add products and complete
+checkout on the retailer site. Copy list includes basket quantities,
+unconfirmed flyers and outstanding recipe ingredients.

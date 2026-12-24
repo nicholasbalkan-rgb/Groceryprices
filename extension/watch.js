@@ -1,5 +1,5 @@
 // Runs in Chrome's isolated world on the page where collection was started.
-function watchPrices(action,area){
+function watchPrices(action,area,store){
   const key='marketListWatch'
   if(action==='status')return globalThis[key]?.area||''
   globalThis[key]?.stop()
@@ -19,7 +19,7 @@ function watchPrices(action,area){
     if(busy)return schedule()
     busy=true
     try{
-      const rows=(collectPrices()||[]).filter(x=>seen.get(x.sku)!==x.current+':'+x.regular)
+      const rows=(collectPrices(store)||[]).filter(x=>seen.get(x.sku)!==x.current+':'+x.regular)
       if(rows.length){
         const result=await chrome.runtime.sendMessage({action:'save',area,rows})
         if(!result?.ok)return stop()

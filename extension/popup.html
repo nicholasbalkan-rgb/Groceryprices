@@ -2,20 +2,26 @@
 <style>
 body{width:320px;margin:18px;color:#153e32;font:14px/1.5 system-ui}
 button,input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #adc6bf;border-radius:8px;margin:4px 0;background:white;color:inherit}
-button{cursor:pointer;font-weight:bold}#scan{background:#165841;color:white}
-#list{max-height:185px;overflow:auto}p{margin:6px 0}a{color:#165841}
+button{cursor:pointer;font-weight:bold}#watch{background:#165841;color:white}
+#list{max-height:145px;overflow:auto}p{margin:6px 0}a{color:#165841}details{margin-top:12px}
 </style>
 <h2>Market List</h2>
-<p>Choose a store on Walmart.ca or Real Canadian Superstore. Start on a category page and scroll. Stop before switching branches. Collection ends on navigation or after 30 minutes.</p>
-<label>Store area or branch<input maxlength="60" id="area" placeholder="e.g. Calgary West"></label>
-<button id="scan">Capture loaded prices</button>
-<button id="watch" disabled>Start collecting as I scroll</button>
+<p id="site"></p>
+<label>Store<input maxlength="70" id="store"></label>
+<label>Public branch label<input maxlength="60" id="area" placeholder="e.g. Calgary West"></label>
+<button id="watch" disabled>Confirm CAD &amp; start collecting</button>
 <p id="status" role="status"></p>
-<div id="list"></div>
-<button id="save">Download price file</button>
+<p id="sync" role="status"></p>
 <a href="https://nicholasbalkan-rgb.github.io/Groceryprices/" target="_blank" rel="noopener">Open Market List → Regular prices</a>
-<details><summary>Publish prices for shoppers</summary>
-<p>Review the full downloaded file first. All entries and branch labels will become public. Use store names or areas only. Upload market-list-prices.json to the repository root and commit to main. This replaces the previous shared list.</p>
-<a href="https://github.com/nicholasbalkan-rgb/Groceryprices/upload/main" target="_blank" rel="noopener">Upload reviewed file on GitHub</a></details>
-<button id="clear">Clear saved products</button>
-<script src="collect.js"></script><script src="popup.js"></script>
+<p id="count"></p><div id="list"></div>
+<details><summary>Publish automatically for everyone</summary>
+<p>Optional. New captures and branch labels will be public. Use a store label only. Set MARKET_LIST_PUBLISH_KEY in the Market List Worker first.</p>
+<input type=password id="key" autocomplete="off" placeholder="Private publishing key (32+ characters)">
+<button id="enable">Enable public sync</button>
+<button id="disable">Disable public sync</button>
+<button id="retry">Retry pending uploads</button>
+</details>
+<details><summary>Local data</summary>
+<button id="save">Download price file</button><button id="clear">Clear local prices</button>
+</details>
+<script src="popup.js"></script>
