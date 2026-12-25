@@ -38,6 +38,10 @@ test('products land in the right aisle and type',()=>{
   ['Great Value Hot Dog Buns','Bakery','Buns, rolls & bagels'],
   ['Eat Just Plant Egg 227g','Deli & prepared','Plant-based & tofu'],
   ['El Monterey Egg, Sausage & Cheese Frozen Breakfast Burrito','Frozen','Meals & entrees'],
+  ['pop','Drinks','Pop'],
+  ['Coca-Cola Mini Cans, 6X222 mL','Drinks','Pop'],
+  ['Canada Dry Ginger Ale 2 L','Drinks','Pop'],
+  ['Red Bull Energy Drink','Drinks','Energy & sports drinks'],
   ['zzyzx','Other','Unsorted']
  ])assert.deepEqual({...place(name)},{aisle,type},name)
 })
@@ -52,4 +56,9 @@ test('every rule uses a listed aisle and each type has one aisle',()=>{
   assert.equal(owner.get(type)??aisle,aisle,type)
   owner.set(type,aisle)
  }
+})
+test('every quick button names a real product type',()=>{
+ const labels=JSON.parse(html.match(/\$\('quick'\)\.innerHTML=(\[.*?\])/)[1].replaceAll("'",'"'))
+ assert.ok(labels.includes('Pop')&&!labels.includes('Pepsi')&&!labels.includes('No Frills'))
+ for(const label of labels)assert.notEqual(place(label).aisle,'Other',label)
 })

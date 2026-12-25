@@ -14,6 +14,7 @@
 .typeHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 4px}
 .typeHead h3{margin:0;font:bold 17px Georgia}
 #results.byAisle{max-height:620px}
+#quick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#quick button{flex-shrink:0;white-space:nowrap}
 </style>
 <main>
 <header><b>Market List</b><span id=stamp></span></header>
@@ -682,11 +683,7 @@ function rebuild(){
  $('chain').innerHTML=options(uniq(['All stores',...[...stores(),...catalog.map(x=>x.store)].sort()]),$('chain').value)
  flyerIndex=market.offers.concat(market.upcoming||[]).map(([store,name])=>{const x={store,name,first:norm(name)};indexProduct(x);return x})
  vocabulary=new Set(catalog.flatMap(x=>[...x.keys]))
- $('quick').innerHTML=['Eggs','Milk','Chicken','Pepsi','Bread','Rice'].map(x=>'<button class=tiny onclick="queryFor(this.textContent)">'+x+'</button>').join('')
- if(stores().includes('No Frills')){
- $('quick').insertAdjacentHTML('afterbegin','<button id=nf class="tiny primary">No Frills</button>')
- $('nf').onclick=()=>{$('chain').value='No Frills';queryFor('')}
- }
+ $('quick').innerHTML=['Fruit','Vegetables','Eggs','Milk','Cheese','Yogurt','Butter','Bread','Chicken','Beef','Pork','Fish','Bacon','Rice','Pasta','Cereal','Coffee','Tea','Juice','Pop','Water','Chips','Cookies','Chocolate','Ice cream','Frozen pizza','Toilet paper','Laundry','Diapers','Pet food'].map(x=>'<button class=tiny onclick="queryFor(this.textContent)">'+x+'</button>').join('')
 }
 function queryFor(q){
  aisle=type='';wideQuery=null;$('find').value=q;limit=35;lookup();$('finder').scrollIntoView({block:'start'})
@@ -695,7 +692,8 @@ function lookup(){
  const q=norm($('find').value),terms=tokens(q)
  const chain=$('chain').value
  const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!x.ref))
- const matched=available.filter(productMatcher(q)).filter(x=>x.ready?fits(x):rawFits(x))
+ const whole=wholeType.get(q)
+ const matched=available.filter(whole?x=>x.type===whole:productMatcher(q)).filter(x=>x.ready?fits(x):rawFits(x))
  // A search shows only the kind of product named. Everything else that mentions the word is one tap away.
  const meant=q?placeProduct($('find').value):null
  const exactKind=meant&&meant.aisle!=='Other'?matched.filter(x=>x.type===meant.type):[]
@@ -992,10 +990,19 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
+ ['Health & beauty','Vitamins & nutrition','emergen c|immune|\\d+ ?mg|gemmotherapy|herbalgem|amino|flavour drop|multivitamin'],
+ ['Health & beauty','Hair, skin & body','dabble|(?:body|shower|bath|hair) gel|liquid dye'],
+ ['Not groceries','Toys & games','penguin|book|reader|yarn|worsted|wecool|we cool'],
+ ['Drinks','Tea & hot chocolate','celebration herbal'],
+ ['Dairy & eggs','Plant-based milk','silk (?:\\w+ )?(?:almond|oat|soy|coconut|cashew) milk'],
+ ['Baby','Formula & baby food','baby formula|laboratoire modilac'],
+ ['Not groceries','Home & kitchen','mini fridge|(?:electric|mini|beverage) cooler|cooler warmer|fridge|soda maker|soda machine|feeder'],
+ ['Not groceries','Toys & games','costume|k pop|kpop|karaoke|bracelet'],
+ ['Snacks & sweets','Other snacks','quinoa pop|pop snack|flavou?red date'],
  ['Deli & prepared','Plant-based & tofu','plant egg|eat just|just egg|egg (?:substitute|replacer)'],
  ['Pantry','Pasta, rice & noodles','egg (?:pasta|noodle)'],
  ['Frozen','Meals & entrees','burrito|el monterey'],
- ['Pantry','Canned vegetables & beans','bread butter pick(?:le|el)'],
+ ['Pantry','Canned vegetables & beans','bread (?:and )?butter (?:pick(?:le|el)|chip)|bubby'],
  ['Health & beauty','Hair, skin & body','ampoule|exfoliating'],
  ['Household','Dishwashing','dish butter|dishwashing'],
  ['Drinks','Juice','(?:apple|orange|blackcurrant|fruit) concentrate'],
@@ -1022,7 +1029,7 @@ const aisleRules=[
  ['Snacks & sweets','Crackers','table water cracker'],
  ['Snacks & sweets','Chocolate','(?:dark|milk|white) chocolate (?:\\w+ )*(?:bar|sea salt|almond)|chocolate bar'],
  ['Snacks & sweets','Nuts & dried fruit','planter(?= .*(?:nut|cashew|almond|pecan|peanut|pistachio))'],
- ['Drinks','Pop & energy drinks','energy drink|sparkling energy'],
+ ['Drinks','Energy & sports drinks','energy drink|sparkling energy'],
  ['Pets','Pet food & supplies','(?:adult|senior|kitten|puppy) (?:dry|wet|cat|dog)|catit|nutro|fancy feast|cesar adult|omega paw|(?:dog|cat) (?:biscuit|bone|chow|pate)|caledon farm|cookie pal'],
  ['Dairy & eggs','Cheese','cracker barrel|(?:pizza|shredded) mozzarella|cottage cheese|broccoli and cheese'],
  ['Dairy & eggs','Eggs','(?:white|brown|large|free run|free range|grade a|omega 3) egg(?! noodle| roll)'],
@@ -1107,7 +1114,10 @@ const aisleRules=[
  ['Pantry','Canned fruit & coconut milk','(?:canned|dole canned) (?:fruit|pineapple|peach|pear)|canned fruit|fruit cup|fruit cocktail|coconut milk|coconut cream|cranberry sauce|pineapple (?:chunk|tidbit|slice|ring)|dole (?:pineapple|fruit)|jackfruit in|lychee in'],
  ['Drinks','Juice','juice(?! cleanser)|clamato|cocktail(?! sauce| shrimp| sausage)|lemonade|tropicana|simply (?:orange|cranberry|beverage|apple|lemonade|peach)|minute maid|oasis|del monte drink|sunrype|sun rype|sunny d|punch|five alive|v8|allen|kool aid|mio|crystal light|tang|nectar|fruitopia|nestea|booster shot|ginger shot|immunity shot|wellness shot|dose organic|smoothie|naked|bolthouse|beverage mix|drink (?:mix|box)|juicebox|capri sun|cider(?! vinegar)|mogu mogu|ribena|rooh'],
  ['Drinks','Water & sparkling','(?:spring|sparkling|mineral|distilled|coconut|flavou?red|purified|natural) (?:\\w+ )?water|water(?!melon|cress| chestnut| cracker| filter| roll)|perrier|san ?pellegrino|sanpellegrino|bubly|bubbly|la croix|montellier|aquafina|dasani|evian|fiji|soda stream|club soda|eska|naya|carbonated water|ciao'],
- ['Drinks','Pop & energy drinks','pepsi|coca cola|coke|soft drink|soda|sprite|7 ?up|ginger (?:ale|beer)|canada dry|dr pepper|root beer|a w (?:root|cream)|mountain dew|energy drink|red bull|monster|alani|gatorade|powerade|prime hydration|celsiu s?|celsius|rockstar|crush|fanta|barq|pop|tonic|mixer drink|iced tea|zoa|sport drink|biosteel|bodyarmor|poppi|olipop|jarrito|malt drink|non alcoholic|corona|heineken|budweiser|0 0|beer|wine|jumex|thumbs up|limca|calpico|ramune|bubble tea|milk tea|drink'],
+ ['Drinks','Energy & sports drinks','energy (?:drink|beverage)|red bull|monster|alani|gatorade|powerade|prime hydration|celsiu s?|celsius|rockstar|zoa|sport drink|biosteel|bodyarmor|electrolyte drink|guru|bang'],
+ ['Drinks','Other drinks','iced tea|malt drink|non alcoholic|alcoholized|corona|heineken|budweiser|0 0|beer(?<!root beer)(?<!ginger beer)|wine|jumex|calpico|bubble tea|milk tea|soy drink|drink mixer|mixer drink|chubby'],
+ ['Drinks','Pop','pepsi|pepsico|coca cola|coke|cola|soft drink|soda(?! biscuit| cracker| water)|sprite|7 ?up|ginger (?:ale|beer)|canada dry|dr pepper|root beer|cream soda|a w|mountain dew|(?:orange|grape|cream soda) crush|crush (?:orange|grape|soft|soda)|fanta|barq|pop|tonic water|tonic|poppi|olipop|jarrito|thumbs up|limca|ramune|schweppe|zevia|sodastream'],
+ ['Drinks','Other drinks','drink'],
  ['Dairy & eggs','Cream & coffee creamer','cream(?!ed| cheese| cracker| of|y| pie| puff| horn| cleaner| style)(?<!sour cream)|creamer|coffee (?:enhancer|whitener|mate)|international delight|half (?:and )?half|eggnog|egg nog|nog'],
  ['Dairy & eggs','Yogurt','yogh?ourt|yogh?urt|yoplait|activia|oiko|danone|liberte|siggi|skyr|kefir|yop|iogo|olympic|lassi|minigo|tubes|astro|dahi|chobani'],
  ['Dairy & eggs','Cheese','labneh|edam|cheese(?! ball mix| flavou?red| stick snack| cloth| grater| pearl)|cheddar|mozzarella|parmesan|brie|gouda|feta|havarti|boursin|babybel|cheestring|black diamond|cracker barrel|philadelphia|ricotta|mascarpone|castello|camembert|paneer|halloumi|swiss(?! chalet)|provolone|asiago|bocconcini|laughing cow|balderson|armstrong|curd|queso|emmental|gruyere|raclette|pecorino|kiri|oka|burrata|p tit|cottage|manchego|cow cheese|romano|tre stelle|saputo|fondue'],
@@ -1137,11 +1147,15 @@ const aisleRules=[
  // Vague leftovers.
  ['Snacks & sweets','Other snacks','snack|treat|sweet|halwa|mithai|dessert|jelly cup|chocolat'],
  ['Pantry','Other pantry','canned|kraft|heinz|knorr|bean|dry|cooking|marinated|condiment|instant'],
- ['Drinks','Pop & energy drinks','beverage|cola'],
+ ['Drinks','Other drinks','beverage'],
  ['Not groceries','Cards, wrap & seasonal','christmas|holiday|decor|toque|party|gift|card'],
 ].map(([aisle,type,words])=>({aisle,type,test:new RegExp('(?:^| )(?:'+words+')(?= |$)')}))
 const typeAisle=new Map(aisleRules.map(r=>[r.type,r.aisle]))
 const placed=new Map()
+// These words mean every product of the type, whatever its label says.
+const wholeType=new Map(['pop','soda','soda pop','soft drink','soft drinks','pops','sodas'].map(w=>[w,'Pop']))
+for(const [word,kind] of Object.entries({fruit:'Fruit',vegetables:'Vegetables',cheese:'Cheese',yogurt:'Yogurt',beef:'Beef',pork:'Pork',fish:'Fish & seafood',
+ cereal:'Cereal',coffee:'Coffee',tea:'Tea & hot chocolate',juice:'Juice',water:'Water & sparkling',cookies:'Cookies & biscuits',chocolate:'Chocolate',laundry:'Laundry','pet food':'Pet food & supplies'}))wholeType.set(word,kind)
 const petFood=/(?:^| )(?:(?:cat|dog|kitten|puppy|pet|feline|canine) (?:\S+ ){0,3}(?:food|treat|litter|kibble|chew|topper|pate|biscuit|snack)|(?:food|treat|topper|recipe) for (?:\S+ )?(?:cat|dog|puppy|kitten)|purina|whiska|friskie)(?= |$)/
 function placeProduct(name,hint=''){
  const key=name+'\n'+hint
