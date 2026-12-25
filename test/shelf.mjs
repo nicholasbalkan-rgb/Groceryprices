@@ -18,6 +18,10 @@ test('search keeps priced grocery listings and drops the rest',()=>{
   assert.equal(flyers[0].photo,null)
   assert.deepEqual(parseSearch({}),{online:[],flyers:[]})
 })
+test('a multi-buy flyer price keeps its quantity',()=>{
+  const deal=pre=>parseSearch({items:[{id:1,merchant_name:'Safeway',name:'Pepsi',current_price:16,pre_price_text:pre,valid_to:'2026-12-30'}]}).flyers[0].count
+  assert.deepEqual(['2/','3 for','2 FOR','only',null,'50% off'].map(deal),[2,3,2,1,1,1])
+})
 test('search reports refusals instead of empty results',async t=>{
   t.mock.method(globalThis,'fetch',async()=>new Response('',{status:403}))
   await assert.rejects(search('milk','T2G0G1'),/403/)

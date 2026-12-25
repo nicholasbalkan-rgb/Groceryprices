@@ -29,6 +29,13 @@ test('market separates upcoming offers and drops expired or unpriced items',asyn
   assert.equal(result.offers[0][6],450)
   assert.equal(result.upcoming[0][6],450)
 })
+test('market reads the price field Flipp uses today',async t=>{
+  t.mock.method(globalThis,'fetch',async url=>Response.json(url.includes('/9?')
+    ?{items:[{name:'Pepsi',price:'1.99',valid_to:'2099-09-01'},{name:'No price',price:'',valid_to:'2099-09-01'}]}
+    :{flyers:[{id:9,merchant:'Market',categories:['Groceries'],valid_to:'2099-09-01'}]}))
+  const result=await flyers('T2G0G1')
+  assert.deepEqual(result.offers.map(x=>[x[1],x[2]]),[['Pepsi',1.99]])
+})
 test('empty data never becomes a successful refresh',async t=>{
   t.mock.method(globalThis,'fetch',async()=>Response.json({flyers:[]}))
   await assert.rejects(flyers('V1Y1A1'))

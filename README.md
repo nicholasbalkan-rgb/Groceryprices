@@ -173,3 +173,11 @@ Three tabs. Shop has search, aisles and product cards. List holds what you added
 grouped by store, plus store links, recipes and the cheapest basket tool. More has
 nearby stores, price sources and raw flyers. The list is saved on the device.
 Ended flyer deals are hidden, and the page fetches new flyers when most have ended.
+
+## Brand-wide sales
+
+A flyer line that names a brand without a flavour is treated as covering its whole
+line in that size. Pepsi deals also answer searches for 7UP, Mountain Dew, Crush,
+Schweppes and Dr Pepper; Coca-Cola deals answer Sprite, Fanta, Canada Dry and A&W.
+Chip, sports drink, ice cream and yogurt brands cover all their flavours. Cards say
+"usually", because flyers rarely list every item. Edit `families` in `index.html`.

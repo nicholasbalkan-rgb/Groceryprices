@@ -28,3 +28,14 @@ test('comparable products use cents per gram or item and unknowns sort last',()=
  assert.equal(measure('Chicken 1-2 kg'),null)
  assert.equal(measure('Juice 500 mL or 1 L'),null)
 })
+test('liquids get a price per mL even when the label repeats the size',()=>{
+ const size=(name,total,one)=>{const m=measure(name);assert.deepEqual([m?.unit,m?.size,m?.container],['mL',total,one],name)}
+ size('Natrel Fine Filtered 2% Milk 4l 4 L',4000,4000)
+ size('Coca-Cola Cherry Cans, 355ml, 12 Pack 355 Ml',4260,355)
+ size('Pepsi Diet Cola 6 X 222ml, Mini Cans 6 X 222 Ml',1332,222)
+ size('Kiju Organic Juice Boxes 4 X 200 Ml 200 Ml',800,200)
+ size('Zevia Cola6x355ml 355 Ml',2130,355)
+ size('Grace Coconut Water, 1l Bottle 1 Litre',1000,1000)
+ assert.equal(measure('Juice 500 mL 1 L'),null)
+ assert.equal(measure('Water 6x500 mL 8x500 mL'),null)
+})

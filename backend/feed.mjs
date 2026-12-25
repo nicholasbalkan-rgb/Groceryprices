@@ -76,7 +76,8 @@ export async function flyers(postal) {
         for (const item of items) {
           const end = Date.parse(item.valid_to || f.valid_to)
           const start = Date.parse(item.valid_from || f.valid_from)
-          const price = Number(item.current_price)
+          // Flipp now calls this price; older flyers used current_price.
+          const price = Number(item.current_price ?? item.price)
           if (!item.name || !(price>0 && price<100000) || !(end>=Date.parse(at))) continue
           const row = [store,String(item.name).slice(0,180),price,new Date(end).toISOString(),Number(f.id)]
           if (start>Date.parse(at)) upcoming.push([...row,new Date(start).toISOString(),regular(item)])

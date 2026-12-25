@@ -66,7 +66,7 @@ test('every rule uses a listed aisle and each type has one aisle',()=>{
  }
 })
 test('every quick button names a real product type',()=>{
- const labels=JSON.parse(html.match(/\$\('quick'\)\.innerHTML=(\[.*?\])/)[1].replaceAll("'",'"'))
+ const labels=JSON.parse(html.match(/const popular=(\[.*?\])/)[1].replaceAll("'",'"'))
  assert.ok(labels.includes('Pop')&&!labels.includes('Pepsi')&&!labels.includes('No Frills'))
  for(const label of labels)assert.notEqual(place(label).aisle,'Other',label)
 })
