@@ -42,6 +42,14 @@ test('products land in the right aisle and type',()=>{
   ['Coca-Cola Mini Cans, 6X222 mL','Drinks','Pop'],
   ['Canada Dry Ginger Ale 2 L','Drinks','Pop'],
   ['Red Bull Energy Drink','Drinks','Energy & sports drinks'],
+  ['apple','Produce','Fruit'],
+  ['Barbican Apple Malt 330 Ml','Drinks','Malt drinks'],
+  ['Minute Maid apple juice','Drinks','Juice'],
+  ['Lactantia Ultrapur Chocolate Milk 1% 1.5l','Dairy & eggs','Milk'],
+  ['Lactantia Salted Butter 454 g','Dairy & eggs','Butter & margarine'],
+  ['Triple A Cheese Sour Cream 14% 454mL','Dairy & eggs','Sour cream'],
+  ['LACTANTIA LACTOSE FREE MILK, 2 L','Dairy & eggs','Milk'],
+  ['Valley Selections Cheddar Pasta With Vegetables','Pantry','Pasta, rice & noodles'],
   ['zzyzx','Other','Unsorted']
  ])assert.deepEqual({...place(name)},{aisle,type},name)
 })

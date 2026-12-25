@@ -143,7 +143,8 @@ Dairy & eggs → Cheese. The rules are `aisleRules` in index.html, first match w
 Put a specific rule above a general one, then add the product to test/aisles.mjs.
 Names that match nothing go to Other.
 A search shows only the type it names, so eggs lists eggs and egg whites lists egg
-whites. A button below the results shows other products that mention the words. The copied shopping list is grouped by aisle.
+whites. Photos load live from the Flipp feed while you search; their links expire, so
+none are saved, and products without one show an aisle icon. A button below the results shows other products that mention the words. The copied shopping list is grouped by aisle.
 
 ## Shopping
 
@@ -165,3 +166,10 @@ Search pages and duplicates are excluded. These links cover a subset of each cha
 GET /catalogue separates this month's attempts, usable prices and explicit regular
 prices. Dated older prices remain visible until rechecked. A blocked or ambiguous
 response counts as an attempt only. Online prices may differ from branch prices.
+
+## Page layout
+
+Three tabs. Shop has search, aisles and product cards. List holds what you added,
+grouped by store, plus store links, recipes and the cheapest basket tool. More has
+nearby stores, price sources and raw flyers. The list is saved on the device.
+Ended flyer deals are hidden, and the page fetches new flyers when most have ended.

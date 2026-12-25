@@ -15,21 +15,88 @@
 .typeHead h3{margin:0;font:bold 17px Georgia}
 #results.byAisle{max-height:620px}
 #quick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#quick button{flex-shrink:0;white-space:nowrap}
+.hit .photo{position:relative;flex:0 0 60px;height:60px;display:grid;place-items:center;border-radius:8px;background:#f0f4ee;font-size:26px;overflow:hidden}.hit .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}.hit .what{flex:1;min-width:0}
+body{padding-bottom:84px}main{padding-top:0}header{padding:12px 0 8px;flex-wrap:nowrap}header b{font-size:22px;white-space:nowrap}
+#finder{border:0}#finder h2{font-size:18px;margin:14px 0 8px}
+#searchBar{position:sticky;top:0;z-index:5;background:#f4f5ee;padding:6px 0 10px}#find{width:100%;border-radius:26px;padding:13px 18px;border:1px solid #85b1a3}
+.strip{display:flex!important;flex-wrap:nowrap!important;gap:8px;overflow-x:auto;padding:2px 0 8px!important;margin:0!important;background:none!important;scrollbar-width:none}.strip[hidden]{display:none!important}.strip::-webkit-scrollbar{display:none}.strip button{flex-shrink:0;white-space:nowrap;border-radius:18px;padding:8px 13px;font-size:14px}
+#aisles.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:0 0 12px}
+#aisles.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:98px;border-radius:14px;padding:10px 6px;font-size:13px;line-height:1.2;text-align:center}
+#aisles.tiles button i{font-style:normal;font-size:32px;line-height:1}#aisles.tiles button span{display:none}#aisles.strip button i{display:none}
+#where{justify-content:flex-start;margin:4px 0 8px}#where h2{margin:0}
+#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:4px 0 8px}#tools>select{flex:1 1 0;min-width:0;border-radius:18px;font-size:14px;padding:8px 10px}
+#filters>summary{list-style:none;border:1px solid #cdd7cd;background:#fff;border-radius:18px;padding:8px 13px;font-size:14px}#filters>summary::-webkit-details-marker{display:none}#filters[open]{flex-basis:100%;background:#fff;border:1px solid #dbe1d7;border-radius:14px;padding:10px}#filters[open]>summary{display:inline-block;margin-bottom:10px;background:#115742;color:#fff}
+#results,#results.byAisle{max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin:8px 0}#results>:not(.card){grid-column:1/-1}
+.card{display:flex;flex-direction:column;gap:3px;min-width:0;background:#fff;border:1px solid #e1e8df;border-radius:14px;padding:10px}
+.card .photo{position:relative;display:grid;place-items:center;height:120px;border-radius:10px;background:#f0f4ee;font-size:44px;overflow:hidden;margin-bottom:5px}.card .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.card .cost{font-size:19px;line-height:1.2}.card .name{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.card small{font-size:12px;line-height:1.3}.card .shop{font-weight:700;color:#183e35}.card .soon{margin-top:auto;padding-top:8px;color:#944321}
+.stepper{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px;gap:6px}.card .stepper button{flex:1}.stepper button{min-height:40px;min-width:40px;border-radius:20px;padding:6px 10px;color:#115742;border-color:#115742}.stepper.some button{flex:0 0 40px!important;padding:0;background:#115742;color:#fff}.stepper b{min-width:22px;text-align:center}
+#saved .row{flex-wrap:nowrap;margin:0}#saved .stepper{padding:0}
+nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-top:1px solid #dbe1d7;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}nav button{position:relative;flex:1;border:0;background:none;font-size:12px;padding:4px;color:#526860}nav button span{display:block;font-size:21px;line-height:1.25}nav button.on{background:none;color:#115742;font-weight:800;box-shadow:inset 0 3px #115742;border-radius:0}
+#badge{position:absolute;top:2px;left:calc(50% + 8px);background:#b3401c;color:#fff;border-radius:10px;min-width:19px;padding:1px 5px;font:700 12px/17px system-ui}
+#feedback{position:fixed;left:12px;right:12px;bottom:84px;z-index:8;margin:auto;max-width:480px;background:#103e33;color:#fff;border-radius:12px;padding:11px 14px;font-size:14px}#feedback:empty{display:none}
+.hit .photo{display:none}
+#browse .bar select,#references .bar select{flex:0 1 auto;max-width:50%}#browse #search{flex:1 1 140px}
 </style>
 <main>
-<header><b>Market List</b><span id=stamp></span></header>
-<section id=finder>
-<div class=row><h2>Find groceries</h2><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></div>
+<header><b>Market List</b><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></header>
+<div data-view=shop>
+<div id=finder>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
-<div class=bar><input type=search class=grow id=find placeholder="Search for eggs, apples, Pepsi…" autocomplete=off aria-label="Search groceries"><select id=chain aria-label="Store"></select><select id=priceKind aria-label="Price type"><option value="">All prices</option><option value=flyer>Flyers &amp; saved offers</option><option value=regular>Regular &amp; online</option></select></div>
-<div class=bar><label>Sort <select class=sortOffers id=findSort aria-label="Sort groceries"></select></label><button class=tiny onclick="openLimit('find')">Max container size</button></div>
-<small>Prices are grouped by mL, gram or item. Check sizes read from product labels.</small>
-<button id=refreshFlyers hidden>Load latest local flyers</button>
-<div class=bar id=quick></div>
+<div id=searchBar><input type=search id=find placeholder="Search groceries" autocomplete=off enterkeyhint=search aria-label="Search groceries"></div>
+<div id=home><h2>Popular</h2><div class=strip id=quick></div><h2>Shop by aisle</h2></div>
+<div class=row id=where hidden><button id=back class=tiny></button><h2 id=whereName></h2></div>
 <div id=aisles role=group aria-label="Aisles"></div>
-<div id=types role=group aria-label="Product types" hidden></div>
-<p id=feedback role=status></p><button hidden id=viewlist onclick="document.getElementById('summary').scrollIntoView()">View shopping list ↓</button><small id=count></small><button id=searchMore class=tiny hidden>Search more stores</button><div id=results></div><button id=widen class=tiny hidden></button><button id=backRecipe hidden onclick="document.getElementById('panel').open=true;document.getElementById('recipes').scrollIntoView()">Back to recipe</button>
-<details id=references>
+<div id=types class=strip role=group aria-label="Product types" hidden></div>
+<div id=tools><select id=chain aria-label="Store"></select><select class=sortOffers id=findSort aria-label="Sort groceries"></select>
+<details id=filters><summary>Filters</summary>
+<label>Price type <select id=priceKind aria-label="Price type"><option value="">All prices</option><option value=flyer>Flyer deals</option><option value=regular>Regular &amp; online</option></select></label>
+<button class=tiny onclick="openLimit('find')">Max container size</button> <button id=refreshFlyers class=tiny hidden>Load latest local flyers</button>
+<details id=sizePanel><summary id=limitTitle>Maximum package sizes</summary>
+<details id=customSection><summary>Add another category</summary><div class=bar><input id=newName placeholder="e.g. Yogurt" maxlength=70><select id=newUnit aria-label="Category unit"><option>g</option><option>mL</option><option>each</option></select><button id=newLimit>Use category</button></div></details>
+<form id=limitForm><label>Category <select id=sizeCategory></select></label><div id=sizeControls></div>
+<p class=sub>Choose one or more limits. A 6 × 710 mL offer contains six bottles and 4.26 L total. You can still buy multiple eligible packs.</p>
+<div class=bar><button class=primary>Apply limits</button><button type=button id=sizeReset>Clear category</button></div>
+<small role=status id=sizeMessage></small><small>Custom sizes use mL, grams or counts. Unclear flyer sizes are hidden for matched categories with limits.</small></form></details></details></div>
+<div class=bar id=limitChips></div>
+<small id=count></small><div id=results></div><div class=bar><button id=widen class=tiny hidden></button><button id=searchMore class=tiny hidden>Search more stores</button><button id=backRecipe class=tiny hidden onclick="$('panel').open=true;reveal('recipes')">Back to recipe</button></div>
+</div></div>
+<div data-view=list hidden>
+<section><div class=row><h2>My list</h2><b id=savedTotal></b></div><div id=saved></div></section>
+<section id=order>
+<div class=row><h2>Shop online</h2><button class=primary id=copyOrder>Copy list</button></div>
+<p class=sub>Choose an item to search at a store. Add items and check out on the store’s site.</p>
+<div class=bar><select id=orderItem aria-label="Shopping list item"></select><input class=grow type=search id=orderQuery aria-label="Search online stores" placeholder="Search for another product"></div>
+<div id=shops class=bar></div>
+<small id=orderStatus role=status></small>
+<details id=orderPreview><summary>Review shopping list</summary><textarea id=orderText readonly rows=6 aria-label="Shopping list to copy"></textarea></details>
+</section>
+<section id=recipes><details id=panel><summary>Import a recipe</summary>
+<p class=sub id=recipehelp></p>
+<textarea rows=4 id=recipe placeholder="Paste a recipe link or ingredients, one per line"></textarea>
+<div class=bar><button id=read class=primary>Make checklist</button><button id=sample>Try an example</button></div>
+<p id=message role=status></p><div id=pantry></div>
+</details></section>
+<details class=panel id=cheapest><summary>Find the cheapest basket</summary><p class=sub>Set how much you need of an item to see which store, or mix of stores, costs least.</p>
+<div class=hero id=summary></div>
+<section><div class=bar id=modes></div><div class="bar sub" style="margin-top:12px"><label><input id=private type=checkbox> Name brands only by default</label><label><input id=loyal type=checkbox> Scene+ member</label><label><input id=online type=checkbox checked> Include Walmart Canada online</label></div>
+<details><summary id=coverage></summary><div id=stores></div></details></section>
+<div class=grid><div><section><h2>Amounts to compare</h2><p class=sub>Choose the minimum amount you need. Combine requirements to narrow the matches.</p>
+<button onclick="reveal('find')">+ Find another item</button><div id=extras></div><div id=list></div>
+<small>Missing a product? Search the flyers below and confirm its package details.</small></section></div>
+<div><section><h2>Your shopping plan</h2><div id=plan></div></section>
+<section><div class=row><h2>Best unit price</h2><select id=unitItem></select></div><p class=sub id=unitInfo></p><div id=ranking class=scroll></div></section></div></div></details>
+</div>
+<div data-view=more hidden>
+<section><h2>Stores near you</h2><details><summary>Nearby stores and postal code</summary>
+<div class=bar id=locform><input id=postcode maxlength=7 placeholder="Canadian postal code"><button id=getarea>Find local flyers</button></div>
+<small id=localhelp></small>
+<div id=historyBox hidden><label>Saved flyers <select id=historyDay></select></label>
+<button id=historyLoad>View date</button></div>
+<div class=bar><button id=gps>Use my location</button><select id=radius aria-label="Maximum distance"><option value=0>All local flyers</option><option value=5>Within 5 km</option><option value=10>Within 10 km</option><option value=25>Within 25 km</option><option value=50>Within 50 km</option></select></div>
+<small id=distance>Distances are available for some chains. Radius filters hide unknown distances and online-only listings. Branch stock is unverified.</small>
+</details></section>
+<section><h2>Prices</h2><small id=stamp></small><details id=references>
 <summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
 <p id=autoStatus role=status>Checking automatic updates…</p>
 <small id=cityStatus></small>
@@ -46,45 +113,7 @@
 <form id=priceCheck class=bar><input class=grow id=priceURL type=url required placeholder="https://…" aria-label="Retailer product URL"><button id=checkPrice>Check price</button></form>
 <p id=priceResult role=status></p><button id=usePrice hidden>Confirm package and add</button>
 <button type=button onclick="reviewing=-1;$('edit').reset();$('editor').open=true;$('shop').focus()">Enter shelf price</button>
-</details>
-<details id=sizePanel><summary id=limitTitle>Maximum package sizes</summary>
-<details id=customSection><summary>Add another category</summary><div class=bar><input id=newName placeholder="e.g. Yogurt" maxlength=70><select id=newUnit aria-label="Category unit"><option>g</option><option>mL</option><option>each</option></select><button id=newLimit>Use category</button></div></details>
-<form id=limitForm><label>Category <select id=sizeCategory></select></label><div id=sizeControls></div>
-<p class=sub>Choose one or more limits. A 6 × 710 mL offer contains six bottles and 4.26 L total. You can still buy multiple eligible packs.</p>
-<div class=bar><button class=primary>Apply limits</button><button type=button id=sizeReset>Clear category</button></div>
-<small role=status id=sizeMessage></small><small>Custom sizes use mL, grams or counts. Unclear flyer sizes are hidden for matched categories with limits.</small></form></details><div class=bar id=limitChips></div>
-<details><summary>Nearby stores and postal code</summary>
-<div class=bar id=locform><input id=postcode maxlength=7 placeholder="Canadian postal code"><button id=getarea>Find local flyers</button></div>
-<small id=localhelp></small>
-<div id=historyBox hidden><label>Saved flyers <select id=historyDay></select></label>
-<button id=historyLoad>View date</button></div>
-<div class=bar><button id=gps>Use my location</button><select id=radius aria-label="Maximum distance"><option value=0>All local flyers</option><option value=5>Within 5 km</option><option value=10>Within 10 km</option><option value=25>Within 25 km</option><option value=50>Within 50 km</option></select></div>
-<small id=distance>Distances are available for some chains. Radius filters hide unknown distances and online-only listings. Branch stock is unverified.</small>
-</details>
-</section>
-<section id=recipes><details id=panel><summary>Import a recipe</summary>
-<p class=sub id=recipehelp></p>
-<textarea rows=4 id=recipe placeholder="Paste a recipe link or ingredients, one per line"></textarea>
-<div class=bar><button id=read class=primary>Make checklist</button><button id=sample>Try an example</button></div>
-<p id=message role=status></p><div id=pantry></div>
 </details></section>
-<div class=hero id=summary></div>
-<section id=order>
-<div class=row><h2>Shop online</h2><button class=primary id=copyOrder>Copy list</button></div>
-<p class=sub>Choose an item to search at a store. Add items and check out on the store’s site.</p>
-<div class=bar><select id=orderItem aria-label="Shopping list item"></select><input class=grow type=search id=orderQuery aria-label="Search online stores" placeholder="Search for another product"></div>
-<div id=shops class=bar></div>
-<small id=orderStatus role=status></small>
-<details id=orderPreview><summary>Review shopping list</summary><textarea id=orderText readonly rows=6 aria-label="Shopping list to copy"></textarea></details>
-</section>
-
-<section><div class=bar id=modes></div><div class="bar sub" style="margin-top:12px"><label><input id=private type=checkbox> Name brands only by default</label><label><input id=loyal type=checkbox> Scene+ member</label><label><input id=online type=checkbox checked> Include Walmart Canada online</label></div>
-<details><summary id=coverage></summary><div id=stores></div></details></section>
-<div class=grid><div><section><h2>Shopping list</h2><p class=sub>Choose the minimum amount you need. Combine requirements to narrow the matches.</p>
-<button onclick="document.getElementById('finder').scrollIntoView();document.getElementById('find').focus()">+ Find another item</button><div id=extras></div><div id=list></div>
-<small>Missing a product? Search the flyers below and confirm its package details.</small></section></div>
-<div><section><h2>Your shopping plan</h2><div id=plan></div></section>
-<section><div class=row><h2>Best unit price</h2><select id=unitItem></select></div><p class=sub id=unitInfo></p><div id=ranking class=scroll></div></section></div></div>
 <section id=browse><h2>Search all flyer listings</h2><p class=sub>These are raw ad entries. Some include non-food products, duplicate ads or prices for multiple units. Confirm size, price and eligibility before adding to the comparison.</p>
 <div class=bar><input id=search class=grow placeholder="Try chicken, coffee or apples"><select id=filter></select></div><div class=bar><label>Sort <select class=sortOffers id=searchSort aria-label="Sort flyers"></select></label><button class=tiny onclick="openLimit('search')">Max container size</button></div>
 <div id=found class=list></div>
@@ -101,7 +130,11 @@
 <details class=panel><summary>Data and limitations</summary><p id=info></p>
 <p>Snapshot only. A flyer price may have purchase limits or other conditions. Check the ad before buying. The optimizer uses repeatable whole packs and counts each banner as one stop. It excludes tax, deposits, travel, delivery and points. Walmart online prices may differ from Calgary shelves. No automatic ad matches are assumed.</p>
 <p>Only confirmed package rows and your entries are ranked. Unclassified brands are excluded in name-brand mode. Tags require explicit evidence or your own confirmation. An organic label alone does not establish free-run or halal status. Check certifications on the actual pack.</p>
-<label>Load a new market JSON <input type=file id=load accept=".json"></label><p class=sub>Replaces this snapshot and clears the comparison. Confirm offers from the new flyers before using them. List changes last until you reload. Comparable price observations persist locally. Low-price labels use 3–52 consecutive Thursday weeks, including the snapshot week. Missing weeks break the comparison.</p></details></main>
+<label>Load a new market JSON <input type=file id=load accept=".json"></label><p class=sub>Replaces this snapshot and clears the comparison. Confirm offers from the new flyers before using them. List changes last until you reload. Comparable price observations persist locally. Low-price labels use 3–52 consecutive Thursday weeks, including the snapshot week. Missing weeks break the comparison.</p></details>
+</div>
+<p id=feedback role=status></p>
+<nav aria-label="Sections"><button data-go=shop class=on><span>🛒</span>Shop</button><button data-go=list><span>📝</span>List<i id=badge hidden></i></button><button data-go=more><span>⚙️</span>More</button></nav>
+</main>
 <script>
 // Thursday boundaries in Calgary local time. Integer keys survive DST changes.
 function priceWeek(at){
@@ -252,6 +285,7 @@ function refreshOrder(){
   const [store,name]=market.offers[i]
   lines.push([name,name+' · '+store+' (check quantity)'])
  }
+ for(const x of basket)lines.push([x.name,x.name+(x.n>1?' × '+x.n:'')+' · '+x.store+(x.price?' · '+money(x.price):'')])
  for(const x of needs)if(!x.have&&!x.picked)lines.push([x.q||x.text,x.text])
  const selected=$('orderItem').value
  $('orderItem').replaceChildren(...lines.map(([q,label])=>new Option(label,q)))
@@ -318,7 +352,7 @@ function reviewReference(x){
  previewSavings()
  $('editor').open=true
  $('group').focus()
- $('editor').scrollIntoView()
+ reveal('editor')
 }
 function referencePrices(){
  return [...searched,...shelfPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published),...bcPrices]
@@ -428,6 +462,84 @@ async function loadCollected(){
  }catch{ /* Offline collection and the published file remain available. */ }
 }
 window.addEventListener('focus',loadCollected)
+// Product photos come from the same feed as the prices. Its links expire, so they are read live and never saved.
+const photos=new Map(),photoAsked=new Set()
+let photoTimer
+const photoHosts=['flipp-image-retrieval.flipp.com','f.wishabi.net']
+function keepPhotos(list){
+ for(const x of list){
+  try{const u=new URL(x.photo);if(u.protocol!=='https:'||!photoHosts.includes(u.hostname))continue}catch{continue}
+  const name=norm(x.name)
+  photos.set(norm(x.store)+'|'+name,x.photo)
+  if(!photos.has(name))photos.set(name,x.photo)
+ }
+}
+const photoOf=x=>photos.get(norm(x.store)+'|'+norm(x.name))||photos.get(norm(x.name))
+function fillPhotos(found=[]){
+ // A listing may repeat the size in its name, so accept those as the same item.
+ for(const box of document.querySelectorAll('#results .photo:not(.has)')){
+  const x=results[+box.dataset.i]
+  if(!x||!found.length||photoOf(x))continue
+  const same=found.find(y=>y.photo&&norm(y.store)===norm(x.store)&&sameItem(norm(y.name),norm(x.name)))
+  if(same)keepPhotos([{...same,name:x.name}])
+ }
+ for(const box of document.querySelectorAll('#results .photo:not(.has)')){
+  const link=results[+box.dataset.i]&&photoOf(results[+box.dataset.i])
+  if(!link)continue
+  const img=new Image()
+  img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer'
+  img.onerror=()=>{img.remove();box.classList.remove('bare')}
+  img.onload=()=>box.classList.add('bare')
+  img.src=link
+  box.classList.add('has')
+  box.append(img)
+ }
+}
+// Broad words such as pop return few matches, so look up the products on screen by name, one at a time.
+const chased=new Set()
+let chasing=false,chaseTimer
+async function chasePhotos(){
+ if(chasing||!web)return
+ chasing=true
+ try{
+  for(let turn=0;turn<12;turn++){
+   const box=[...document.querySelectorAll('#results .photo:not(.has)')].find(el=>{
+    const x=results[+el.dataset.i],r=el.getBoundingClientRect()
+    return x&&r.height&&r.bottom>-100&&r.top<innerHeight+500&&!chased.has(x.store+'|'+x.name)
+   })
+   if(!box)break
+   const x=results[+box.dataset.i]
+   chased.add(x.store+'|'+x.name)
+   const r=await fetch(apiBase+'/search',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({postal:market.postal,q:norm(x.name).split(' ').slice(0,7).join(' ').slice(0,80)}),signal:AbortSignal.timeout(20000)})
+   if(!r.ok)break
+   const data=await r.json(),found=[...data.online,...data.flyers]
+   keepPhotos(found)
+   fillPhotos(found)
+  }
+ }catch{ /* Icons stay in place. */ }
+ finally{chasing=false}
+}
+const chaseSoon=()=>{clearTimeout(chaseTimer);chaseTimer=setTimeout(chasePhotos,900)}
+addEventListener('scroll',chaseSoon,{passive:true})
+function wantPhotos(q){
+ clearTimeout(photoTimer)
+ const key=market.postal+'|'+q
+ if(!web||!q||q.length>80||photoAsked.has(key))return chaseSoon()
+ photoTimer=setTimeout(async()=>{
+  photoAsked.add(key)
+  try{
+   const r=await fetch(apiBase+'/search',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({postal:market.postal,q}),signal:AbortSignal.timeout(20000)})
+   if(!r.ok)throw Error()
+   const data=await r.json()
+   const found=[...data.online,...data.flyers]
+   keepPhotos(found)
+   fillPhotos(found)
+   chaseSoon()
+  }catch{photoAsked.delete(key)}
+ },700)
+}
 const shelfRow=(at,[store,name,sku,current,regular])=>({store,name,sku,current,regular,at,area:'Canada'})
 async function loadShelf(){
  try{
@@ -452,6 +564,7 @@ $('searchMore').onclick=async()=>{
   if(!r.ok)throw Error()
   const data=await r.json()
   if(postal!==market.postal)return
+  keepPhotos([...data.online,...data.flyers])
   const at=new Date().toISOString(),day=s=>String(s).slice(0,10)
   const held=new Set(market.offers.concat(market.upcoming||[]).map(x=>norm(x[0]+' '+x[1])+Math.round(x[2]*100)))
   const flyers=data.flyers.filter(x=>!held.has(norm(x.store+' '+x.name)+x.current)).map(x=>({...x,at,flyer:true,
@@ -633,7 +746,8 @@ const stocked=rows.filter(x=>x.note.startsWith('Online'))
 const initial=rows.slice()
 let here=null,near=new Map(),catalog=[],limit=35,results=[],reviewing=-1,unpriced=[],needs=[],pasting=[],sourceTitle='',which=-1
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim()
-const say=s=>$('feedback').textContent=s
+let sayTimer
+const say=s=>{$('feedback').textContent=s;clearTimeout(sayTimer);sayTimer=setTimeout(()=>$('feedback').textContent='',6000)}
 function distances(){
  near=new Map()
  if(!here)return
@@ -662,13 +776,20 @@ function rebuild(){
   Object.assign(x,placeProduct(x.name,x.item||x.ref?.group))
   indexProduct(x);catalog.push(x)
  }
- rows.forEach((x,i)=>add({...x,index:i,ready:true,price:x.cents,online:x.note.includes('Online')}))
+ // Flyer deals disappear once they end, unless a past flyer was opened on purpose.
+ const now=Date.now(),over=day=>!market.historical&&Date.parse(day)<now
+ const ended=new Set(market.offers.filter(x=>over(x[3])).map(x=>x[0]+'|'+x[1]))
+ for(const x of market.offers)if(!over(x[3]))ended.delete(x[0]+'|'+x[1])
+ rows.forEach((x,i)=>ended.has(x.store+'|'+x.name)||add({...x,index:i,ready:true,price:x.cents,online:x.note.includes('Online')}))
  market.offers.forEach(([store,name,p,until],i)=>{
+  if(over(until))return
   if(rows.some(x=>x.name===name&&x.store===store&&x.cents===Math.round(Number(p)*100)))return
   add({store,name,index:i,regular:market.offers[i][6],price:Math.round(+p*100),note:'Flyer · check quantity · ends '+until.slice(5,10)})
  })
  ;(market.upcoming||[]).forEach(([store,name,p,until,id,from,regular])=>{
-  add({store,name,regular,preview:true,price:Math.round(+p*100),note:'Upcoming · starts '+from.slice(0,10)+' · check terms'})
+  if(over(until))return
+  const soon=Date.parse(from)>now
+  add({store,name,regular,preview:soon,price:Math.round(+p*100),note:soon?'Upcoming · starts '+from.slice(0,10)+' · check terms':'Flyer · check quantity · ends '+until.slice(5,10)})
  })
  const listed=new Set()
  for(const x of referencePrices()){
@@ -678,20 +799,21 @@ function rebuild(){
   // BC shelf prices stay visible outside BC but rank after local offers.
   const away=!!x.bc&&!market.postal.startsWith('V')
   add({ref:x,away,store:x.store,name:x.name,size:x.size,price:x.current,regular:x.regular>x.current?x.regular:null,
-   note:x.flyer?x.area:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online or collected')+' · '+x.area+' · '+x.at.slice(0,10)})
+   note:x.flyer?x.area:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online')+(x.area==='Canada'?'':' · '+x.area)+' · '+x.at.slice(0,10)})
  }
+ catalog=dropRepeats(catalog)
  $('chain').innerHTML=options(uniq(['All stores',...[...stores(),...catalog.map(x=>x.store)].sort()]),$('chain').value)
  flyerIndex=market.offers.concat(market.upcoming||[]).map(([store,name])=>{const x={store,name,first:norm(name)};indexProduct(x);return x})
  vocabulary=new Set(catalog.flatMap(x=>[...x.keys]))
  $('quick').innerHTML=['Fruit','Vegetables','Eggs','Milk','Cheese','Yogurt','Butter','Bread','Chicken','Beef','Pork','Fish','Bacon','Rice','Pasta','Cereal','Coffee','Tea','Juice','Pop','Water','Chips','Cookies','Chocolate','Ice cream','Frozen pizza','Toilet paper','Laundry','Diapers','Pet food'].map(x=>'<button class=tiny onclick="queryFor(this.textContent)">'+x+'</button>').join('')
 }
 function queryFor(q){
- aisle=type='';wideQuery=null;$('find').value=q;limit=35;lookup();$('finder').scrollIntoView({block:'start'})
+ aisle=type='';wideQuery=null;$('find').value=q;limit=35;lookup();reveal('finder')
 }
 function lookup(){
  const q=norm($('find').value),terms=tokens(q)
  const chain=$('chain').value
- const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!x.ref))
+ const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!(x.ref||x.online)))
  const whole=wholeType.get(q)
  const matched=available.filter(whole?x=>x.type===whole:productMatcher(q)).filter(x=>x.ready?fits(x):rawFits(x))
  // A search shows only the kind of product named. Everything else that mentions the word is one tap away.
@@ -703,10 +825,17 @@ function lookup(){
  showAisles(shown)
  results=sortOffers(shown.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
  const show=q||aisle||$('priceKind').value||chain!=='All stores'||+$('radius').value
- $('count').textContent=show?results.length+' matches across '+uniq(results.map(x=>x.store)).length+' stores':'Search '+available.length.toLocaleString()+' options from '+uniq(available.map(x=>x.store)).length+' stores. Pick an aisle or type any product.'
+ $('count').textContent=show?countText():available.length.toLocaleString()+' prices from '+uniq(available.map(x=>x.store)).length+' stores'
  const host=$('results')
  host.innerHTML=''
- host.classList.toggle('byAisle',!!aisle)
+ $('home').hidden=!!show
+ $('tools').hidden=!show
+ $('aisles').className=show?'strip':'tiles'
+ $('aisles').hidden=!!aisle||(q&&uniq(shown.map(x=>x.aisle)).length<2)
+ $('where').hidden=!aisle
+ $('whereName').textContent=type||aisle
+ $('back').textContent=type?'← '+aisle:'← All aisles'
+ $('back').onclick=()=>type?pick(aisle):pick('')
  $('widen').hidden=!hidden
  $('widen').textContent='Show '+hidden+' other products that mention “'+$('find').value.trim()+'”'
  $('widen').onclick=()=>{wideQuery=q;lookup()}
@@ -722,16 +851,101 @@ function lookup(){
   const d=near.get(x.store)
   const where=d&&!x.online&&!x.ref?' · '+d.km.toFixed(1)+' km to '+d.label:''
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
-  const el=document.createElement('button')
-  el.className='hit'
-  el.innerHTML='<span><b>'+esc(x.name)+'</b><small>'+esc(x.store+where)+'</small><small>'+esc((x.ready?packText(x)+' · ':'')+x.note)+'</small>'+priceLine(x.price,x.regular)+'<small><strong>'+unitLabel(unitInfoFor(x))+'</strong></small></span><span class=price><b>'+price+'</b><small>'+(x.ref?'Review →':'+ Add')+'</small></span>'
-  if(x.preview){el.disabled=true;el.querySelector('.price small').textContent='Preview';el.style.background='#faf7ed'}
-  else el.onclick=()=>selectHit(i)
+  const el=document.createElement('article')
+  el.className='card'
+  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+price+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)?unitLabel(unitInfoFor(x))+' · ':'')+esc(x.note)+'</small>'
+  if(x.preview){const soon=document.createElement('small');soon.className='soon';soon.textContent='Not on sale yet';el.append(soon)}
+  else el.append(stepper(x))
   host.append(el)
  }
+ fillPhotos()
+ wantPhotos($('find').value.trim()||type)
  if(!grouped&&results.length>limit)host.insertAdjacentHTML('beforeend','<button onclick="more()">Show more matches</button>')
 }
+const countText=()=>{const n=uniq(results.map(x=>x.store)).length;return results.length.toLocaleString()+(results.length===1?' price':' prices')+' at '+n+(n===1?' store':' stores')}
+// The list: any product, one tap, kept on this device.
+const basketKey='marketlist.basket.v1'
+let basket=[]
+try{basket=JSON.parse(localStorage.getItem(basketKey)||'[]').filter(x=>typeof x.store==='string'&&typeof x.name==='string'&&Number.isSafeInteger(x.n)&&x.n>0&&(x.price===null||Number.isSafeInteger(x.price)))}catch{}
+const basketLine=x=>basket.find(b=>b.store===x.store&&b.name===x.name)
+function setAmount(x,n){
+ const line=basketLine(x)
+ if(n<1)basket=basket.filter(b=>b!==line)
+ else if(line)line.n=Math.min(99,n)
+ else basket.push({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n})
+ if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;which=-1;renderNeeds()}
+ try{localStorage.setItem(basketKey,JSON.stringify(basket))}catch{}
+ drawBasket();refreshOrder()
+}
+function stepper(x){
+ const box=document.createElement('div')
+ box.className='stepper'
+ const button=(text,label,n)=>{
+  const b=document.createElement('button')
+  b.textContent=text
+  b.setAttribute('aria-label',label+' '+x.name)
+  b.onclick=()=>{setAmount(x,n());paint()}
+  return b
+ }
+ const paint=()=>{
+  const n=basketLine(x)?.n||0,amount=document.createElement('b')
+  amount.textContent=n
+  box.classList.toggle('some',n>0)
+  box.replaceChildren(...n?[button('−','Remove one',()=>n-1),amount,button('+','Add one more',()=>n+1)]:[button('+ Add','Add',()=>1)])
+ }
+ paint()
+ return box
+}
+function drawBasket(){
+ const items=basket.reduce((n,x)=>n+x.n,0),sum=list=>list.reduce((n,x)=>n+(x.price||0)*x.n,0)
+ $('badge').hidden=!items
+ $('badge').textContent=items
+ $('savedTotal').textContent=items?money(sum(basket)):''
+ if(!items){$('saved').innerHTML='<p class=sub>Your list is empty. Tap + Add on anything in Shop.</p>';return}
+ $('saved').replaceChildren(...uniq(basket.map(x=>x.store)).sort().flatMap(store=>{
+  const mine=basket.filter(x=>x.store===store),head=document.createElement('div')
+  head.className='typeHead'
+  head.innerHTML='<h3>'+esc(store)+'</h3><b>'+money(sum(mine))+'</b>'
+  return [head,...mine.map(x=>{
+   const row=document.createElement('div')
+   row.className='line row'
+   row.innerHTML='<div class=grow>'+esc(x.name)+'<small>'+(x.price?money(x.price)+' each':'Check price in store')+(x.note?' · '+esc(x.note):'')+'</small></div>'
+   row.append(stepper(x))
+   return row
+  })]
+ }))
+}
+function go(view){
+ for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view
+ for(const b of document.querySelectorAll('[data-go]')){b.classList.toggle('on',b.dataset.go===view);b.setAttribute('aria-current',b.dataset.go===view?'page':'false')}
+}
+function reveal(id){
+ const el=$(id)
+ go(el.closest('[data-view]').dataset.view)
+ for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true
+ el.scrollIntoView({block:'start'})
+ if(el.matches('input'))el.focus()
+}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{go(b.dataset.go);scrollTo(0,0)}
+// The same item is often listed twice, once with its size repeated: "Cola 2l" and "Cola 2l 2 L".
+const sizeWord=/^(?:\d+[a-z]*|x|ml|l|kg|g|gram|lbs?|oz|ct|count|pack|each|ea|large|medium|small|xl|jumbo|s|m|size|eggs)$/
+function sameItem(p,q){
+ const [a,b]=p.length<=q.length?[p,q]:[q,p]
+ return a===b||b.startsWith(a+' ')&&b.slice(a.length+1).split(' ').every(w=>sizeWord.test(w))
+}
+function dropRepeats(list){
+ const seen=new Map()
+ return list.filter(x=>{
+  if(x.preview)return true
+  const key=x.store+'|'+x.price,name=x.first,others=seen.get(key)||[]
+  if(x.ref&&others.some(o=>sameItem(o,name)))return false
+  others.push(name);seen.set(key,others)
+  return true
+ })
+}
 const typeSample=4
+const typeIcon={Milk:'🥛','Plant-based milk':'🥛',Cheese:'🧀','Butter & margarine':'🧈',Yogurt:'🥣','Cream & coffee creamer':'🥛','Sour cream':'🥣',Vegetables:'🥕',Beef:'🥩',Pork:'🥩','Fish & seafood':'🐟','Bacon, ham & sausage':'🥓',Coffee:'☕','Tea & hot chocolate':'🍵',Juice:'🧃','Water & sparkling':'💧',Chocolate:'🍫','Chips, popcorn & pretzels':'🥨','Ice cream & desserts':'🍨',Pizza:'🍕','Pasta, rice & noodles':'🍝',Cereal:'🥣',Laundry:'🧺'}
+const aisleIcon={Produce:'🍎','Baking & spices':'🧂','Meat & seafood':'🍗','Dairy & eggs':'🥚',Bakery:'🍞','Deli & prepared':'🥪',Frozen:'❄️',Pantry:'🥫',Breakfast:'🥣','Snacks & sweets':'🍪',Drinks:'🥤',Household:'🧻','Health & beauty':'🧴',Baby:'🍼',Pets:'🐾','Not groceries':'🧸',Other:'🛒'}
 const count=(items,key)=>{const n=new Map();for(const x of items)n.set(x[key],(n.get(x[key])||0)+1);return n}
 // Keep the original result index so tapping a grouped row selects that product.
 function sectionPicks(items){
@@ -755,12 +969,15 @@ function typeHeading(name){
  }
  return head
 }
-function pick(a,t=''){aisle=a;type=t;limit=35;lookup();$('results').scrollTop=0}
+function pick(a,t=''){aisle=a;type=t;limit=35;lookup();scrollTo(0,0)}
 function showAisles(matched){
  const sizes=count(matched,'aisle'),kinds=count(matched.filter(x=>x.aisle===aisle),'type')
  const chip=(label,n,on,go)=>{
   const b=document.createElement('button'),small=document.createElement('span')
-  b.textContent=label
+  const icon=document.createElement('i')
+  icon.textContent=aisleIcon[label]||''
+  icon.setAttribute('aria-hidden',true)
+  b.append(icon,label)
   small.textContent=n.toLocaleString()
   b.append(small)
   b.className=on?'on':''
@@ -768,36 +985,22 @@ function showAisles(matched){
   b.onclick=go
   return b
  }
- $('aisles').replaceChildren(...(aisle?[chip('← All aisles',matched.length,false,()=>pick(''))]:[]),
+ $('aisles').replaceChildren(...[],
   ...aisleOrder.filter(a=>aisle?a===aisle:sizes.has(a)).map(a=>chip(a,sizes.get(a)||0,a===aisle,()=>pick(a===aisle?'':a))))
  $('types').hidden=!aisle
  $('types').replaceChildren(...typeOrder([...new Set([...kinds.keys(),...(type?[type]:[])])]).map(t=>chip(t,kinds.get(t)||0,t===type,()=>pick(aisle,t===type?'':t))))
 }
-function more(){const n=$('results').scrollTop;limit+=60;lookup();$('results').scrollTop=n}
+function more(){const y=scrollY;limit+=60;lookup();scrollTo(0,y)}
 function finish(label){
  if(which>=0&&needs[which]){needs[which].picked=true;renderNeeds()}
  which=-1;$('find').value='';$('chain').selectedIndex=0;lookup()
- say('Added '+label+'.');$('viewlist').hidden=false;$('results').scrollTop=0
+ say('Added '+label+'.');reveal('cheapest')
 }
 function compare(i){
  const g=groups()[i],line=cart.find(c=>c.item===g)
  if(line)delete line.pin
  else put(g)
  draw();$('unitItem').value=g;rank();finish(g)
-}
-function selectHit(i){
- const x=results[i]
- if(x.ref)return reviewReference(x.ref)
- if(!x.ready){
-  if(!unpriced.includes(x.index))unpriced.push(x.index)
-  draw();finish(x.name+' · confirm the package in your list to include its price')
-  return
- }
- put(x.item,x.size)
- const line=cart.find(c=>c.item===x.item)
- if(line.pin===x.index)line.n=Math.min(100000,line.n+x.size)
- else {line.n=x.size;line.pin=x.index}
- draw();$('unitItem').value=x.item;rank();finish(x.name+' at '+x.store)
 }
 function extras(){
  $('extras').innerHTML=unpriced.map(i=>{const [s,n,p]=market.offers[i];return '<div class=line><b>'+esc(n)+'</b><small>'+esc(s)+' · ad field '+esc(p)+'</small><div class=bar><button onclick="review('+i+')">Confirm package</button><button onclick="unpriced=unpriced.filter(k=>k!=='+i+');draw()">Remove</button></div></div>'}).join('')
@@ -843,9 +1046,10 @@ $('gps').onclick=()=>{
  },()=>say('Location unavailable. Select your flyer area instead.'),{timeout:9000})
 }
 $('radius').onchange=()=>{if(!here&&+$('radius').value){$('radius').value='0';say('Tap Use my location first.')}update()}
-$('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;wideQuery=null;lookup();$('results').scrollTop=0}
-$('find').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click()}
+$('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;wideQuery=null;lookup()}
+$('find').onkeydown=e=>{if(e.key==='Enter')$('find').blur()}
 $('notice').hidden=true
+drawBasket()
 function showConnection(){
 $('locform').hidden=!web
 $('searchMore').hidden=!web
@@ -854,6 +1058,21 @@ $('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Calga
 $('recipehelp').textContent=web?'Paste a link from Allrecipes, Budget Bytes, Spend With Pennies, RecipeTin Eats, Love and Lemons, Simply Recipes, Food Network, Sally’s Baking Addiction, Cookie and Kate or Ricardo. You can also paste ingredient lines.':'Paste ingredients here, one per line. Recipe links are offline.'
 }
 showConnection()
+// Replace a saved flyer that has mostly ended, without disturbing a basket or recipe in progress.
+async function renewFlyers(){
+ const old=market,postal=old.postal
+ if(!web||old.live||old.historical||old.offers.filter(x=>Date.parse(x[3])<Date.now()).length<old.offers.length/4)return
+ try{
+  const r=await fetch(apiBase+'/market',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postal})})
+  if(!r.ok)return
+  const fresh=await r.json()
+  if(fresh.postal!==postal||!fresh.offers?.length||market!==old||cart.length||unpriced.length||needs.length)return
+  const spot=[aisle,type],store=$('chain').value
+  setArea(fresh);[aisle,type]=spot
+  if([...$('chain').options].some(x=>x.value===store))$('chain').value=store
+  lookup()
+ }catch{ /* The saved flyers stay listed. */ }
+}
 async function checkWorker(){
  if(!apiBase)return
  try{
@@ -862,6 +1081,8 @@ async function checkWorker(){
  web=true
  showConnection()
  historyDays()
+ lookup()
+ renewFlyers()
  }catch{ /* Keep saved areas and manual recipe entry available. */ }
 }
 $('refreshFlyers').onclick=()=>{
@@ -990,6 +1211,16 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
+ ['Pantry','Pasta, rice & noodles','(?:cheddar|cheese|broccoli) (?:\\S+ )?(?:pasta|rice|shell)|great value rice|cheddar and shell'],
+ ['Dairy & eggs','Milk','(?:chocolate|strawberry|vanilla) milk(?! bar| candy| chocolate)(?= \\d| ultra| carton| 1l|$)|lactantia (?:\\S+ )*milk|lactantia ultrapur|lactantia purfiltre'],
+ ['Dairy & eggs','Sour cream','sour cream (?:\\d+\\S*|light|fat|regular)|(?:light|regular|fat free) sour cream'],
+ ['Pantry','Honey & syrup','(?:lemon|lime|fruit|orange) curd'],
+ ['Drinks','Malt drinks','vitamalt|malta|barbican|(?:apple|classic|barley|peach|pomegranate) malt|malt (?:drink|beverage)'],
+ ['Snacks & sweets','Dried fruit & nuts','dried (?:cranberry|cranberries|apple|mango|fruit|apricot|blueberry|cherry)'],
+ ['Snacks & sweets','Bars & snack packs','fruit split|fruit crunchable|fruit smash|(?:apple|fruit) (?:chip|crisp|sauce snack)'],
+ ['Baby','Formula & baby food','parent s choice (?:\\S+ )*(?:pear|apple|banana|peach|mango|puree)|little belly|lil puff|(?:\\S+ )?nibble'],
+ ['Household','Air care','scented|wax cube|wax melt|candle'],
+ ['Health & beauty','Vitamins & nutrition','chlorophyll'],
  ['Health & beauty','Vitamins & nutrition','emergen c|immune|\\d+ ?mg|gemmotherapy|herbalgem|amino|flavour drop|multivitamin'],
  ['Health & beauty','Hair, skin & body','dabble|(?:body|shower|bath|hair) gel|liquid dye'],
  ['Not groceries','Toys & games','penguin|book|reader|yarn|worsted|wecool|we cool'],
@@ -1156,6 +1387,7 @@ const placed=new Map()
 const wholeType=new Map(['pop','soda','soda pop','soft drink','soft drinks','pops','sodas'].map(w=>[w,'Pop']))
 for(const [word,kind] of Object.entries({fruit:'Fruit',vegetables:'Vegetables',cheese:'Cheese',yogurt:'Yogurt',beef:'Beef',pork:'Pork',fish:'Fish & seafood',
  cereal:'Cereal',coffee:'Coffee',tea:'Tea & hot chocolate',juice:'Juice',water:'Water & sparkling',cookies:'Cookies & biscuits',chocolate:'Chocolate',laundry:'Laundry','pet food':'Pet food & supplies'}))wholeType.set(word,kind)
+wholeType.set('malt','Malt drinks')
 const petFood=/(?:^| )(?:(?:cat|dog|kitten|puppy|pet|feline|canine) (?:\S+ ){0,3}(?:food|treat|litter|kibble|chew|topper|pate|biscuit|snack)|(?:food|treat|topper|recipe) for (?:\S+ )?(?:cat|dog|puppy|kitten)|purina|whiska|friskie)(?= |$)/
 function placeProduct(name,hint=''){
  const key=name+'\n'+hint
@@ -1266,7 +1498,7 @@ function drawLimitSummary(){
 }
 function editSize(i){
  $('sizePanel').open=true;$('sizeCategory').value=sizeGroups()[i];sizeControls()
- $('sizePanel').scrollIntoView({block:'center'})
+ reveal('sizePanel')
 }
 function commitLimit(clear){
  const x=sizeGroup($('sizeCategory').value)
@@ -1332,7 +1564,7 @@ function fillMeasure(x){
 function unitLabel(info){
  if(!info)return 'Unit price unavailable'
  const rate=info.rate
- return Number(rate.toFixed(4))+'¢/'+(info.unit==='each'?'item':info.unit)
+ return Number(rate.toFixed(rate<1?3:rate<10?2:1))+'¢/'+(info.unit==='each'?'item':info.unit)
 }
 function sortOffers(items,mode){
  const order={mL:0,g:1,each:2}
@@ -1380,7 +1612,7 @@ function openLimit(input){
  const unit=input==='find'?results.map(measureOffer).find(Boolean)?.unit:suggestedUnits[input]
  $('newUnit').value=unit||'each'
  $('newUnit').focus()
- $('sizePanel').scrollIntoView({block:'center'})
+ reveal('sizePanel')
 }
 for(const select of document.querySelectorAll('.sortOffers')){
  select.innerHTML='<option value="unit">Lowest unit price</option><option value="price">Lowest package price</option><option value="small">Smallest container</option><option value="large">Largest container</option>'

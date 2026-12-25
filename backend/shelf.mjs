@@ -19,6 +19,7 @@ diapers,baby wipes,infant formula,baby food,dog food,cat food,cat litter,dog tre
 
 const notGrocers=/^(?:staples|bureau en gros|rona\b.*|the lego store|ashley|best buy)$/i
 const cents=n=>{const c=Math.round(Number(n)*100);return n!==null&&c>0&&c<=1000000?c:null}
+const photo=s=>typeof s==='string'&&s.length<2000&&/^https:\/\//.test(s)?s:null
 const clean=(s,max)=>String(s??'').replace(/[\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,max)
 
 export function parseSearch(data){
@@ -26,12 +27,12 @@ export function parseSearch(data){
   for(const x of data?.ecom_items||[]){
     const store=clean(x.merchant,70),name=clean(x.name,180),current=cents(x.current_price),was=cents(x.original_price)
     if(!store||notGrocers.test(store)||!name||!current)continue
-    online.push({store,name,sku:clean(x.sku||x.item_id||name,200),current,regular:was>current?was:null})
+    online.push({store,name,sku:clean(x.sku||x.item_id||name,200),current,regular:was>current?was:null,photo:photo(x.image_url)})
   }
   for(const x of data?.items||[]){
     const store=clean(x.merchant_name,70),name=clean(x.name,180),current=cents(x.current_price),was=cents(x.original_price)
     if(!store||!name||!current||!Number.isFinite(Date.parse(x.valid_to)))continue
-    flyers.push({store,name,sku:String(x.id),current,regular:was>current?was:null,
+    flyers.push({store,name,sku:String(x.id),current,regular:was>current?was:null,photo:photo(x.clean_image_url),
       terms:clean([x.pre_price_text,x.post_price_text].filter(Boolean).join(' '),80),from:x.valid_from,until:x.valid_to})
   }
   return {online,flyers}

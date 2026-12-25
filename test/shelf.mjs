@@ -6,15 +6,16 @@ test('search keeps priced grocery listings and drops the rest',()=>{
   const until='2026-12-30T04:59:59+00:00'
   const {online,flyers}=parseSearch({
     ecom_items:[
-      {merchant:'Walmart',name:'Milk 2 L',sku:'1',current_price:4.97,original_price:5.97},
+      {merchant:'Walmart',name:'Milk 2 L',sku:'1',current_price:4.97,original_price:5.97,image_url:'https://f.wishabi.net/milk.jpg'},
       {merchant:'Walmart',name:'No price',sku:'2',current_price:null},
       {merchant:'RONA & RONA +',name:'Bar fridge',sku:'3',current_price:99}],
     items:[
       {id:9,merchant_name:'Safeway',name:'Apples',current_price:1.99,original_price:null,post_price_text:'lb',valid_from:until,valid_to:until},
       {id:10,merchant_name:'Safeway',name:'No date',current_price:1}]})
-  assert.deepEqual(online,[{store:'Walmart',name:'Milk 2 L',sku:'1',current:497,regular:597}])
+  assert.deepEqual(online,[{store:'Walmart',name:'Milk 2 L',sku:'1',current:497,regular:597,photo:'https://f.wishabi.net/milk.jpg'}])
   assert.equal(flyers.length,1)
   assert.deepEqual([flyers[0].current,flyers[0].regular,flyers[0].terms],[199,null,'lb'])
+  assert.equal(flyers[0].photo,null)
   assert.deepEqual(parseSearch({}),{online:[],flyers:[]})
 })
 test('search reports refusals instead of empty results',async t=>{
