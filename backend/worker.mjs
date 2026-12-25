@@ -61,7 +61,10 @@ export default {
     if (!input) return reply({},400)
     try {
       if (url.pathname==='/price' && typeof input.url==='string') return reply(await productPrice(input.url))
-      if (url.pathname==='/recipe' && typeof input.url==='string') return reply(await recipe(input.url))
+      if (url.pathname==='/recipe' && typeof input.url==='string') {
+        try { return reply(await recipe(input.url)) }
+        catch (e) { return reply({error:e.refused?'refused':e.message==='Unsupported site'?'unsupported':'unreadable'},502) }
+      }
       const postal = String(input.postal).toUpperCase().replace(/\s/g,'')
       if (!/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/.test(postal)) return reply({},400)
       if (url.pathname==='/search') {

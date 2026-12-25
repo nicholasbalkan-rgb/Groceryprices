@@ -7,6 +7,10 @@ test('recipe from JSON-LD graph', async t=>{
     '<script type="application/ld+json">{"@graph":[{"@type":["Recipe"],"name":"Soup","recipeIngredient":["1 onion"]}]}</script>'))
   assert.deepEqual(await recipe('https://www.allrecipes.com/soup'),{title:'Soup',ingredients:['1 onion']})
 })
+test('a site that turns apps away is reported as refused',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>new Response('no',{status:403}))
+  await assert.rejects(recipe('https://www.allrecipes.com/soup'),{refused:true})
+})
 test('only supported HTTPS recipe sites, including after redirects',async t=>{
   const fn=t.mock.method(globalThis,'fetch',async()=>Response.redirect('https://example.com'))
   await assert.rejects(recipe('http://allrecipes.com'))

@@ -1134,7 +1134,7 @@ $('locform').hidden=!web
 $('searchMore').hidden=!web
 $('refreshFlyers').hidden=!web
 $('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Calgary and Kelowna flyers refresh on Thursdays. Coverage varies.':'Choose Calgary or Kelowna above. Live flyer lookup is offline.'
-$('recipehelp').textContent=web?'Paste a link from Allrecipes, Budget Bytes, Spend With Pennies, RecipeTin Eats, Love and Lemons, Simply Recipes, Food Network, Sally’s Baking Addiction, Cookie and Kate or Ricardo. You can also paste ingredient lines.':'Paste ingredients here, one per line. Recipe links are offline.'
+$('recipehelp').textContent=web?'Paste a link from Allrecipes, Budget Bytes, Spend With Pennies, RecipeTin Eats, Love and Lemons, Simply Recipes, Food Network, Sally’s Baking Addiction, Cookie and Kate or Ricardo. You can also paste a whole recipe page or just the ingredients.':'Paste ingredients here, one per line. Recipe links are offline.'
 }
 showConnection()
 // Replace a saved flyer that has mostly ended, without disturbing a basket or recipe in progress.
@@ -1206,26 +1206,50 @@ function renderNeeds(){
 function nextNeed(){const i=needs.findIndex(x=>!x.have&&!x.picked);if(i>=0)findNeed(i);else $('message').textContent='Every ingredient is checked or selected.'}
 function findNeed(i){which=i;$('chain').selectedIndex=0;queryFor(needs[i].q);say('Looking for '+needs[i].text)}
 $('sample').onclick=()=>{$('recipe').value='2 eggs\n1 cup milk\n1 cup flour\n1 tbsp butter';$('read').click()}
+// Recipe start. Accepts plain ingredient lines or the text of a whole recipe page.
+function pastedIngredients(raw){
+ const lines=raw.split(/\r?\n/).map(x=>x.replace(/^[\s•▢□☐*-]+/,'').trim()).filter(Boolean)
+ const heading=/^ingredients?(?: list)?\s*(?:\(.*\))?:?$/i
+ const end=/^(?:instructions?|directions?|method|preparation|steps?|nutrition(?: facts)?|local offers|equipment|notes|how to make\b.*|cook'?s notes?|recipe tips?):?$/i
+ const noise=/^(?:[\d/½¼]+ ?x|cook mode|\(?keep screen awake\)?|(?:de)?select all.*|oops.*|original recipe.*|.*\byields?\b.*serving.*|jump to.*|us customary|metric|https?:\S+|advertisement|save|print|rate|share)$/i
+ const amount=/^(?:\d|[¼½¾⅓⅔⅛⅜⅝⅞]|an? |pinch|dash|salt)/i
+ const parts=[]
+ lines.forEach((x,i)=>{
+  if(!heading.test(x))return
+  const part=[]
+  for(const y of lines.slice(i+1)){if(end.test(y)||heading.test(y))break;if(!noise.test(y))part.push(y)}
+  parts.push(part)
+ })
+ // A page can repeat the word in its menu, so keep the part with the most amounts.
+ const score=p=>p.filter(x=>amount.test(x)).length
+ if(parts.length)return parts.sort((a,b)=>score(b)-score(a))[0]
+ const stop=lines.findIndex(x=>end.test(x))
+ return lines.slice(0,stop<0?undefined:stop).filter(x=>!noise.test(x))
+}
+// Recipe end.
+function linkFailed(raw,why){
+ let site='That site'
+ try{site=new URL(raw).hostname.replace(/^www\./,'')}catch{}
+ const reason=why==='refused'?site+' does not let apps read its pages.':why==='unsupported'?site+' is not one of the supported sites.':'Could not read a recipe at that link.'
+ const open=document.createElement('a')
+ open.href=raw;open.target='_blank';open.rel='noopener noreferrer';open.textContent='Open the recipe'
+ $('message').replaceChildren(reason+' ',open,', select all the text, copy it and paste it here. The ingredients are picked out for you.')
+}
 $('read').onclick=async()=>{
  const raw=$('recipe').value.trim()
  if(!raw)return $('message').textContent='Enter a link or paste ingredients first.'
  let title='My recipe',items=[]
- if(/^https?:\/\//i.test(raw)){
+ if(/^https?:\/\/\S+$/i.test(raw)){
  if(!web)return $('message').textContent='Link import is offline. Paste the ingredients here instead.'
  $('read').disabled=true;$('message').textContent='Reading the recipe…'
  try{
  const r=await fetch(apiBase+'/recipe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:raw})})
- if(!r.ok)throw Error()
+ if(!r.ok)return linkFailed(raw,(await r.json().catch(()=>({}))).error)
  const result=await r.json();items=result.ingredients;title=result.title
- }catch{return $('message').textContent='Could not read that link. Paste the ingredient lines instead.'}
+ }catch{return linkFailed(raw)}
  finally{$('read').disabled=false}
  }else{
- const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
- const start=lines.findIndex(x=>/^ingredients:?$/i.test(x))
- for(const x of lines.slice(start+1)){
- if(/^(instructions|directions|method|preparation|steps|nutrition):?$/i.test(x))break
- items.push(x)
- }
+ items=pastedIngredients(raw)
  }
  if(!items.length)return $('message').textContent='No ingredients found.'
  sourceTitle=title;which=-1;needs=items.slice(0,200).map(text=>({text,q:ingredientQuery(text),have:false,picked:false}));renderNeeds()

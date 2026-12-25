@@ -29,6 +29,11 @@ export async function recipe(input) {
       url = new URL(next,url)
       continue
     }
+    // Say so when a site turns apps away. The page then asks for pasted text instead.
+    if ([401,402,403,429].includes(response.status)) {
+      await response.body?.cancel()
+      throw Object.assign(Error('Refused'),{refused:true})
+    }
     const html = await read(response)
     for (const [,body] of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
       let root
