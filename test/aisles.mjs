@@ -1,0 +1,47 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+const between=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b))
+const {place,rules,order}=runInNewContext(html.match(/const norm=.*/)[0]+'\n'+
+  between('function baseWord(','const otherUses=')+between('// Aisles start.','// Aisles end.')+
+  ';({place:placeProduct,rules:aisleRules,order:aisleOrder})')
+
+test('products land in the right aisle and type',()=>{
+ for(const [name,aisle,type] of [
+  ['Dairyland 2% Partly Skimmed Milk (2L)','Dairy & eggs','Milk'],
+  ['Great Value large white eggs','Dairy & eggs','Eggs'],
+  ['Cracker Barrel Cheese Old Cheddar 400 g','Dairy & eggs','Cheese'],
+  ['KRAFT PEANUT BUTTER, 750 G','Pantry','Nut butters & spreads'],
+  ['Great Value butter','Dairy & eggs','Butter & margarine'],
+  ['Silk Coconut Yogurt','Dairy & eggs','Yogurt'],
+  ['Campbell\'s Chicken Broth 900 mL','Pantry','Soup, broth & gravy'],
+  ['Boneless Skinless Chicken Breasts','Meat & seafood','Chicken'],
+  ['Prime Rib Roast','Meat & seafood','Beef'],
+  ['Chicken Pad Thai','Pantry','Pasta, rice & noodles'],
+  ['Royal Gala apples','Produce','Fruit'],
+  ['Minute Maid apple juice','Drinks','Juice'],
+  ['Lay\'s Potato Chips','Snacks & sweets','Chips, popcorn & pretzels'],
+  ['Earth Fresh russet potatoes','Produce','Potatoes, onions & roots'],
+  ['McCain Superfries','Frozen','Fries & potatoes'],
+  ['Tide Pods laundry detergent','Household','Laundry'],
+  ['Whiskas Cat Food','Pets','Pet food & supplies'],
+  ['Huggies Little Movers Diapers','Baby','Diapers & wipes'],
+  ['LEGO ARCANINE','Not groceries','Toys & games'],
+  ['zzyzx','Other','Unsorted']
+ ])assert.deepEqual({...place(name)},{aisle,type},name)
+})
+test('a known ingredient decides when the label is vague',()=>{
+ assert.equal(place('Bunch, Fresh','Cilantro').aisle,'Produce')
+ assert.equal(place('Pearl, Bulk','Pearl barley').aisle,'Pantry')
+})
+test('every rule uses a listed aisle and each type has one aisle',()=>{
+ const owner=new Map()
+ for(const {aisle,type} of rules){
+  assert.ok(order.includes(aisle),aisle)
+  assert.equal(owner.get(type)??aisle,aisle,type)
+  owner.set(type,aisle)
+ }
+})

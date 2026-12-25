@@ -94,7 +94,8 @@ export async function flyers(postal) {
 
 const retailers = new Map([
   ['walmart.ca','Walmart'], ['nofrills.ca','No Frills'],
-  ['realcanadiansuperstore.ca','Real Canadian Superstore'], ['saveonfoods.com','Save-On-Foods']
+  ['realcanadiansuperstore.ca','Real Canadian Superstore'], ['saveonfoods.com','Save-On-Foods'],
+  ['safeway.ca','Safeway'], ['tntsupermarket.com','T&T Supermarket'], ['pricesmartfoods.com','PriceSmart Foods']
 ])
 
 function cents(value) {
@@ -115,7 +116,7 @@ export async function productPrice(input) {
   const url = new URL(input)
   const store = retailers.get(url.hostname.replace(/^www\./,''))
   if (!store || url.protocol!=='https:' || url.port || url.username || url.password ||
-      !/\/(ip|p|product|products)\//i.test(url.pathname)) throw Error('Unsupported product')
+      !/\/(ip|p|product|products)\/|^\/eng\/\d+-[^/]+\.html$/i.test(url.pathname)) throw Error('Unsupported product')
   url.search = url.hash = ''
   const response = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)})
   const html = await read(response,6000000)

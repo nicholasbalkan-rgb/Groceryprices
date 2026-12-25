@@ -121,6 +121,18 @@ pending for retry. Disabling sync clears pending uploads. Already published
 records remain in D1. GET /collected returns up to 5,000 observations from
 the past 90 days. Refresh Market List on other devices to pick up changes.
 
+## Aisles and the combined catalogue
+
+**Find groceries** searches every loaded source together: flyers, confirmed offers,
+online checks, Chrome captures, shopper reports and the BC price book (loaded on open).
+Use the price menu to show only flyer or only regular prices. BC shelf prices are
+labelled as reference only outside BC and rank after local offers.
+
+Each product gets one aisle and one type from its name, for example
+Dairy & eggs → Cheese. The rules are `aisleRules` in index.html, first match wins.
+Put a specific rule above a general one, then add the product to test/aisles.mjs.
+Names that match nothing go to Other. The copied shopping list is grouped by aisle.
+
 ## Shopping
 
 Shop online opens a product search. Customers add products and complete
@@ -135,7 +147,7 @@ at a time in D1 and stops requesting products when the monthly list is exhausted
 A new pass begins on the first of the month at 09:00 UTC. Thursday flyer triggers
 run at 13:15 UTC for Calgary and 13:45 UTC for Kelowna.
 
-The list uses 1,433 distinct direct product links from the
+The list uses 1,896 distinct direct product links from the
 [Weekday Fork product index](https://github.com/ameerhamzagh3-png/weekday-fork-prices/blob/main/muse/known-products.csv).
 Search pages and duplicates are excluded. These links cover a subset of each chain.
 GET /catalogue separates this month's attempts, usable prices and explicit regular
