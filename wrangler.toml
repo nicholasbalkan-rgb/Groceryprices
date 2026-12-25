@@ -14,3 +14,6 @@ crons = ["* * * * *", "15 13 * * THU", "45 13 * * THU"]
 type = "Text"
 globs = ["**/*.html"]
 fallthrough = true
+
+# Lets Cloudflare build test copies of other branches. They get no database, so live data is untouched.
+[previews]
