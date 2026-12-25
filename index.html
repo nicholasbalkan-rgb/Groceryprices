@@ -1159,6 +1159,9 @@ function closeness(x,texts){
  if(staple?.types.includes(x.type)&&staple.test(x))return 0
  const brand=brandOf(texts[0]||'')
  if(brand)return x.type===brand.type?0:1
+ // A search that is only a brand wants all of it: "PEPSI SOFT DRINKS" is as much Pepsi as "Pepsi Cola".
+ const only=onlyBrand(texts[0]||'')
+ if(only)return hasBrand(x,only)?0:1
  const cut=String(x.name).split(/\b(?:with|in|for|made|contains)\b/i),lead=tokens(cut[0]),all=x.words
  let best=2
  for(const text of texts){
@@ -1195,7 +1198,18 @@ function searchCatalog(spoken,available,loose=false){
  if(ask.cap)pool=pool.filter(x=>x.price>0&&x.price<=ask.cap)
  if(ask.sale)pool=pool.filter(isDeal)
  if(ask.without.length)pool=pool.filter(x=>!ask.without.some(w=>x.words?.has(w)))
- const run=text=>({texts:[text],...searchEveryday(text,pool)})
+ const run=text=>{
+  const own={texts:[text],...searchEveryday(text,pool)},brand=onlyBrand(text)
+  if(!brand)return own
+  // "Old Spice" is not a spice. A brand alone means everything it makes, led by its main product.
+  const seen=new Set(),matched=[...own.matched.filter(x=>x.wanted),...pool.filter(x=>hasBrand(x,brand))]
+   .filter(x=>{const k=x.store+'|'+x.name+'|'+x.price+'|'+x.note;return !seen.has(k)&&seen.add(k)})
+  if(!matched.length)return own
+  const types=new Map()
+  for(const x of matched)types.set(x.type,(types.get(x.type)||0)+1)
+  const [kind,n]=[...types].sort((a,b)=>b[1]-a[1])[0],main=n>=matched.length/2?kind:''
+  return {texts:[text],matched,kind:main,exactKind:main?matched.filter(x=>x.type===main):[]}
+ }
  if((ask.size||ask.count)&&ask.text){
   const every=pool
   pool=pool.filter(x=>rightSize(x,ask))
@@ -1633,6 +1647,7 @@ const oddFor={
  Yogurt:/drink|melts|tube|coconut|soy|vegan|plant|dahi|lassi|granola|almond|goat|sheep/,
  'Pasta, rice & noodles':/vermicelli|shawarma|cooked|ready|bistro|canned|boyardee|\bmix|flavou?r|cauliflower|spiruli|spuril|microwave|bake|salad|\bside|gluten free|chicken|ravioli|tortellini|amys kitchen|mac cheese/,
  Coffee:/iced|creamer|decaf|mushroom|maker|grinder|mug|candy|machine|cappuc|hot chocolate|couque|white coffee|women|jacket|shirt|shoe/,
+ Pop:/drink mix|drink mixer|syrup|sodastream/,
  Eggs:/marinated|boiled|quail|duck|salted|pickled|chocolate/,
  Juice:/powder|concentrate|\bmix\b|cocktail|mango|peach|pineapple/,'Paper & tissue':/holder|campa chem|facial|toilet seat|marine|world famous/
 }
@@ -1641,8 +1656,12 @@ const oddOne=(name,want,type)=>{
  return [special,oddFor[type]].some(r=>{const m=r&&text.match(r);return m&&!r.test(asked)})?1:0
 }
 // Everything that would do for this line, before sizes.
+const popStyle=/\b(?:diet|zero(?: sugar)?|caffeine free|sugar free|regular)\b/ig
 function candidates(line,info){
  let list
+ // Diet, zero and regular are the same price for the same size, so any of them prices the others.
+ const plainPop=info.want.replace(popStyle,' ').replace(/\s+/g,' ').trim()
+ if(plainPop&&plainPop!==info.want&&commonType(answersFor(plainPop))==='Pop')return [...new Set([...candidates(line,{...info,want:plainPop}),...answersFor(info.want)])].filter(x=>x.type==='Pop')
  if(info.product){
   const type=placeProduct(info.product).type
   const own=catalog.filter(x=>x.type===type&&!x.preview&&(!x.away||prefs.bc)&&x.price>0&&sameProduct(info.product,x.name))
@@ -1684,7 +1703,7 @@ function compareLine(line){
  const info=lineInfo(line),key=JSON.stringify([lineKey(line),line.strict,line.diets,line.n])
  if(compared.has(key))return compared.get(key)
  const all=candidates(line,info),type=info.product?placeProduct(info.product).type:commonType(all)||placeProduct(info.want).type
- const diets=activeDiets(line,type,info.want||info.product),list=all.filter(x=>dietOk(x.name,diets))
+ const diets=activeDiets(line,type,info.want||info.product),list=all.filter(x=>dietOk(x.name,diets)||type==='Pop'&&diets.every(d=>d==='sugar')&&saleFamily(x.name))
  const known=[],loose=[]
  const words=(info.want||info.product)+' '+info.flavour+' '+diets.map(d=>dietRules[d].name).join(' '),odd=new Map(list.map(x=>[x,oddOne(x.name,words,type)]))
  const plain=list.filter(x=>!odd.get(x)),need=needFor(info,plain.length?plain:list)
@@ -1700,7 +1719,8 @@ function compareLine(line){
  // A bare flyer price far below the rest is usually for a smaller thing.
  // Priced per lb elsewhere, a lone price could be one apple or a tray, so it stays out of the totals.
  const maybe=loose.map(r=>need?.lb||mid&&(r.cost<mid*.55||r.cost>mid*2.2)?{...r,cost:null}:r).filter(r=>r.cost||info.size||need?.lb)
- const rank=(a,b)=>a.odd-b.odd||Number(!!a.x.away)-Number(!!b.x.away)||Number(!!a.unsure)-Number(!!b.unsure)||(a.cost||a.x.price)-(b.cost||b.x.price)
+ const style=x=>type!=='Pop'?0:(norm(x.name).match(/\b(?:diet|zero|caffeine free)\b/g)||[]).reduce((n,w)=>n+(norm(words).includes(w)?-1:1),0)
+ const rank=(a,b)=>a.odd-b.odd||Number(!!a.x.away)-Number(!!b.x.away)||Number(!!a.unsure)-Number(!!b.unsure)||(a.cost||a.x.price)-(b.cost||b.x.price)||style(a.x)-style(b.x)
  for(const r of [...known,...maybe].sort(rank))
   if(!rows.has(r.store))rows.set(r.store,{...r,ships:shipsOnly.has(r.store),kind:!!r.odd,skip:!!r.odd||shipsOnly.has(r.store)&&!prefs.shipped})
  // When every store is vague, the cheapest price is still the best answer there is.
@@ -2708,7 +2728,9 @@ const families=[
 // Words that describe the pack, not a flavour. Any other word means the deal is for one product.
 const plainWord=/^(?:\d+[a-z]*|x|ml|l|g|kg|litres?|soft|drinks?|beverages?|pop|sodas?|bottles?|cans?|mini|packs?|pk|cases?|potato|corn|tortilla|kettle|cooked|chips?|snacks?|flavou?red|sports?|energy|ice|cream|creamery|style|greek|yogh?urts?|tubs?|danone|selected|assorted|varieties|variety|all|family|size|brand|s)$/
 function saleFamily(name){
- if(/\b(?:regular|diet|zero)\b/i.test(name))return null
+ // Pop costs the same by size, whether it is regular, diet or zero.
+ if(/coke|coca|pepsi/i.test(name))name=String(name).replace(/\b(?:regular|diet|zero(?: sugar)?)\b/ig,' ')
+ else if(/\b(?:regular|diet|zero)\b/i.test(name))return null
  for(const part of String(name).split(/\s+or\s+|,(?!\d)/i)){
   const text=norm(part),family=families.find(f=>f.isLead.test(text))
   if(family&&text.replace(family.isLead,' ').split(' ').filter(Boolean).every(w=>plainWord.test(w)))return family
@@ -2822,16 +2844,20 @@ const brandRules=brandNames.map(name=>{
  return {name,test:new RegExp((startOnly.has(name)?'(?:^| or )':'(?:^| )')+'(?:'+forms.join('|')+')(?= |$)')}
 }).sort((a,b)=>b.name.length-a.name.length)
 const brandCache=new Map()
+const brandName=b=>({Coke:'Coca-Cola',PC:"President's Choice",GoldEgg:'Gold Egg'})[b]||b
+// Checks one brand, so a search of every price stays quick.
+const hasBrand=(x,brand)=>{const text=x.first||norm(x.name);return brandRules.some(b=>brandName(b.name)===brand&&b.test.test(text))}
 // Every brand a name mentions. A flyer line can cover two.
 function brandsIn(name){
  if(!brandCache.has(name)){
   if(brandCache.size>40000)brandCache.clear()
   const text=norm(name),found=[]
   for(const b of brandRules)if(b.test.test(text)&&!found.some(f=>norm(f).includes(norm(b.name))))found.push(b.name)
-  brandCache.set(name,found.map(b=>({Coke:'Coca-Cola',PC:"President's Choice",GoldEgg:'Gold Egg'})[b]||b))
+  brandCache.set(name,found.map(brandName))
  }
  return brandCache.get(name)
 }
+const onlyBrand=text=>withoutBrand(text)?'':brandsIn(text)[0]||''
 const withoutBrand=text=>{let t=norm(text);for(const b of brandRules)if(b.test.test(t)){t=t.replace(b.test,' ').replace(/\s+/g,' ').trim();break}return t}
 // What to look for when a search is nothing but a brand and another brand will do.
 const plainKind=[[/^(?:lay s|lays|ruffles|old dutch|pringles|miss vickie|hardbite|hawkins|covered bridge|kettle)/,'potato chips'],[/^(?:doritos|tostitos|takis|que pasa)/,'tortilla chips'],[/^cheetos/,'cheese puffs'],[/^(?:orville|smartfood|skinny pop|angie)/,'popcorn'],

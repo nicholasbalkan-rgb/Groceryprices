@@ -26,5 +26,10 @@ test('a brand-wide deal covers the other brands in the same size',()=>{
  ])assert.equal(reaches(deal,wanted),yes,deal+' / '+wanted)
 })
 test('a deal on one named flavour stays on that flavour',()=>{
- for(const name of ["Lay's Classic Potato Chips, 620 g",'Doritos Nacho Cheese Tortilla Chips, 730 g','COCA-COLA or PEPSI Regular or Diet','PC® SOFT DRINKS, 2 L','Soft Drinks'])assert.equal(family(name),null,name)
+ for(const name of ["Lay's Classic Potato Chips, 620 g",'Doritos Nacho Cheese Tortilla Chips, 730 g','PC® SOFT DRINKS, 2 L','Soft Drinks'])assert.equal(family(name),null,name)
+})
+test('pop is priced by size, not by diet, zero or regular',()=>{
+ assert.equal(reaches('COCA-COLA or PEPSI Regular or Diet, 2 L','7up'),true)
+ assert.equal(reaches('DIET PEPSI, 12 X 355 ML','Crush Orange 12x355ml'),true)
+ assert.equal(reaches('DIET PEPSI, 12 X 355 ML','Crush Orange 6x355ml'),false)
 })

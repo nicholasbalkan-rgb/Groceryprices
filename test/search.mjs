@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm'
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 const between=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b))
 const {ask,fix,close,edits}=runInNewContext(html.match(/const norm=.*/)[0]+'\n'+between('function baseWord(','const otherUses=')+
- between('// Search start.','// Search end.')+
+ between('// Search start.','// Search end.')+between('// Basket start.','// Basket end.')+
  ';({ask:readQuery,fix:fixSpelling,edits,close:(name,q)=>closeness({name,words:new Set(tokens(name))},[q])})')
 const known=new Map(Object.entries({chicken:90,banana:20,spaghetti:9,bread:80,milk:70,bull:20,care:50,mozzarella:30}))
 
@@ -43,3 +43,7 @@ test('no two page functions share a name',()=>{
  assert.deepEqual(names.filter((n,i)=>names.indexOf(n)!==i),[])
 })
 test('white eggs count as plain eggs',()=>assert.equal(close('Gray Ridge Medium White 60 Eggs','eggs'),0))
+test('a search for only a brand keeps every way a flyer names it',()=>{
+ for(const [q,name] of [['pepsi','COCA-COLA or PEPSI SOFT DRINKS, 2 L'],['pepsi','PEPSI BEVERAGES 12 x 355mL'],['coke','Coca-Cola or Pepsi 2 Litre Soft Drinks'],['quaker','Quaker Instant Oatmeal'],['kraft','Kraft Peanut Butter'],['nestle','NESTLÉ CHOCOLATE BAR, 33-60 G']])assert.equal(close(name,q),0,q+': '+name)
+ assert.equal(close('Coca-Cola Pop','pepsi'),1)
+})
