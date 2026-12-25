@@ -19,6 +19,14 @@ test('plain-language searches keep only the product',()=>{
  assert.deepEqual([...ask('chips without salt').without],['salt'])
  assert.equal(ask('ice cream on sale').sale,true)
 })
+test('sizes and counts are read as amounts',()=>{
+ for(const [typed,text,n] of [['milk 2 litres','milk',2000],['5 lb potatoes','potatoes',2267.96],['4l milk','milk',4000]]){
+  assert.equal(ask(typed).text,text,typed);assert.ok(Math.abs(ask(typed).size.n-n)<1,typed)
+ }
+ assert.equal(ask('2% milk').size,undefined)
+ assert.equal(ask('a dozen eggs').count,12)
+ assert.equal(ask('12 pack coke').text,'coke')
+})
 test('typos are fixed and real words are left alone',()=>{
  for(const [typed,want] of [['chiken','chicken'],['banannas','banana'],['sphagetti','spaghetti'],['mozzerella','mozzarella'],['bred','bread'],
   ['light bulbs',null],['birthday card',null],['milk',null],['hicken',null]])assert.equal(fix(typed,known),want,typed)
