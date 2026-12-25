@@ -50,7 +50,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 .needMore{display:grid;gap:8px;margin-top:10px}.option{display:flex;gap:10px;align-items:center;text-align:left;font-weight:400;border-radius:12px;padding:8px;white-space:normal;min-width:0}.option .grow{min-width:0;overflow-wrap:anywhere}#addAll{width:100%;border-radius:22px}
 .item{border:1px solid #e1e8df;border-radius:14px;padding:12px;margin:10px 0;background:#fff;min-width:0}#saved .item .stepper{align-self:flex-start}.item small,.shops small{display:block}
 .prices{margin-top:10px!important}.prices .banner{display:grid;gap:1px;text-align:left;border-radius:12px;padding:8px 12px;border-color:#dbe1d7;color:#183e35;font-weight:400}.prices .banner b{font-size:16px}.prices .banner span{font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis}.prices .low{background:#e4f3cc;border-color:#7ea64a}.prices .faint{opacity:.62;border-style:dashed}
-.switches{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px}.switches .tiny{margin:0 0 0 auto!important}.switch{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px}.switch input{flex:none;width:19px;height:19px;margin:0;accent-color:#115742}
+.switches{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px}.switches .tiny{margin:0!important}.switches .tiny:nth-last-child(2){margin-left:auto!important}.remove{color:#9b2c1f;border-color:#e3c3bd}.undo{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1f6ed;border-radius:14px;padding:8px 12px;margin:10px 0;overflow-wrap:anywhere}.undo .tiny{margin:0!important;flex:none}.switch{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px}.switch input{flex:none;width:19px;height:19px;margin:0;accent-color:#115742}
 .shops{border-top:1px solid #e1e8df;margin-top:8px}.shops .row,#tripBody .row{flex-wrap:nowrap}.shops .grow,#tripBody .grow{min-width:0}.shops .name{display:block;font-size:14px;overflow-wrap:anywhere}.shops>label{display:block;margin:10px 0}.prefLine{display:flex;justify-content:space-between;align-items:center;gap:10px}.prefLine button{flex:none}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.choice button{border-radius:14px;padding:12px 8px}.choice small{display:block;font-weight:400;color:inherit}.choice .on,.storeRow.on{background:#e4f3cc;border-color:#115742;color:#103e33}.tripHead{background:#f1f6ed;border-radius:14px;padding:12px;margin-bottom:8px}.tripHead .cost{font-size:22px;margin-right:10px}.tripHead small{display:block}
 .storeList{display:grid;gap:8px;margin:10px 0}.storeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:10px 12px;font-weight:400}.storeRow small{display:block}.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:2px 14px;margin:6px 0}#prefs h3{margin:16px 0 4px}#askBrand:not(:empty){margin-top:12px;border-top:1px solid #d5e0cf;padding-top:8px}#askBrand select{margin-left:6px}
@@ -1512,10 +1512,37 @@ $('addItem').oninput=()=>{closeAsk();listChips()}
 // "See options" lets one product take the place of a general item.
 let swapping=null
 function seeOptions(item){swapping=item;which=-1;queryFor(item.want);say('Tap + Add on the '+itemName({...item,want:item.want.toLowerCase()})+' you want.')}
+// Taking things off the list can be undone for a few seconds, in the spot where they were.
+let removed=null,removedTimer
+function removeLines(lines){
+ if(!lines.length)return
+ const before=basket.slice()
+ removed={before,at:before.indexOf(lines[0]),text:lines.length>1?lines.length+' items removed':(lines[0].want?itemName(lines[0]):lines[0].name)+' removed'}
+ basket=basket.filter(b=>!lines.includes(b))
+ // A recipe line that put it there goes back to needing it.
+ const off=x=>x.picked&&!x.have&&lines.some(l=>x.pick?l.store===x.pick.store&&l.name===x.pick.name:l.want===titled(x.q.trim()))
+ const back=needs.filter(off)
+ removed.needs=back
+ for(const x of back)x.picked=false
+ if(back.length)renderNeeds()
+ clearTimeout(removedTimer)
+ removedTimer=setTimeout(()=>{removed=null;drawBasket()},8000)
+ saveBasket()
+}
+function undoRemove(){
+ if(!removed)return
+ const {before,needs:back}=removed
+ // Anything added since stays.
+ basket=[...basket.filter(b=>!before.includes(b)),...before]
+ for(const x of back)x.picked=true
+ if(back.length)renderNeeds()
+ clearTimeout(removedTimer);removed=null
+ saveBasket()
+}
 function setAmount(x,n){
  const line=basketLine(x)
- if(n<1)basket=basket.filter(b=>b!==line)
- else if(line)line.n=Math.min(99,n)
+ if(n<1){if(line)removeLines([line]);return}
+ if(line)line.n=Math.min(99,n)
  else if(x.want)basket.unshift({want:x.want,...(x.flavour&&{flavour:x.flavour}),...(x.brand&&{brand:x.brand}),...(typeof x.strict==='boolean'&&{strict:x.strict}),size:x.size,n})
  else basket.unshift({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.sold&&{sold:x.sold}),...(x.find&&{find:x.find}),...(x.from&&{from:x.from}),...(typeof x.strict==='boolean'&&{strict:x.strict})})
  if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;needs[which].pick=x.want?null:x;which=-1;renderNeeds()}
@@ -1754,6 +1781,9 @@ function itemCard(line,shown,pick){
   if(line.want)more.append(act('Pick an exact product',()=>seeOptions(line),'tiny'))
   card.append(more,bar)
  }
+ const off=act('Remove',()=>removeLines([line]),'tiny remove')
+ off.setAttribute('aria-label','Remove '+(line.want?itemName(line):line.name))
+ bar.append(off)
  return card
 }
 function tripLine(line,r,vague){
@@ -1816,6 +1846,11 @@ function drawBasket(){
   $('saved').replaceChildren(...basket.map((l,i)=>itemCard(l,plan.lines[i],plan.picks[i])))
   document.querySelectorAll('#saved .prices').forEach((e,i)=>{e.scrollLeft=at[i]||0})
  }
+ if(removed){
+  const bar=el('div','undo');bar.setAttribute('role','status');bar.append(el('span','',removed.text),act('Undo',undoRemove,'tiny'))
+  $('saved').insertBefore(bar,items?$('saved').children[removed.at]||null:$('saved').firstChild)
+ }
+ if(basket.length>1)$('saved').append(act('Remove all items',()=>removeLines(basket.slice()),'tiny'))
  drawTrip(plan)
  fillPhotos();chaseSoon()
 }
