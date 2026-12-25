@@ -130,7 +130,7 @@ labelled as reference only outside BC and rank after local offers.
 
 `shelf-prices.json` holds current online listings (Walmart, London Drugs, Well.ca,
 Healthy Planet) for about 245 everyday search terms from Flipp's search feed.
-Refresh it with `node backend/shelf.mjs`. The **Refresh shelf prices** GitHub Action
+Refresh it with `node backend/refresh-shelf.mjs`. The **Refresh shelf prices** GitHub Action
 does this every Thursday and commits the file to main. It keeps the previous file
 if the run is incomplete. **Search more stores** sends the typed words and postal
 code through the Worker's POST /search to Flipp for flyer and online prices on any

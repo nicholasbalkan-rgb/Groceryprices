@@ -1,7 +1,5 @@
 // Online shelf prices and flyer deals for any product, from Flipp's search feed.
-// Run `node backend/shelf.mjs` to refresh shelf-prices.json for every term below.
-import {pathToFileURL} from 'node:url'
-
+// The Worker imports this file, so keep Node modules out. refresh-shelf.mjs runs the sweep.
 export const terms=`apples,bananas,oranges,mandarins,grapes,strawberries,blueberries,raspberries,lemons,limes,mango,pineapple,melon,pears,peaches,avocado,kiwi,pomegranate,
 potatoes,sweet potato,onions,garlic,ginger,carrots,beets,tomatoes,cucumber,peppers,broccoli,cauliflower,celery,cabbage,asparagus,zucchini,squash,mushrooms,corn,green beans,brussels sprouts,eggplant,lettuce,spinach,kale,salad kit,cilantro,fresh herbs,
 chicken breast,chicken thighs,chicken wings,whole chicken,ground chicken,ground beef,steak,beef roast,stewing beef,pork chops,pork tenderloin,ribs,ground pork,ham,bacon,sausage,hot dogs,turkey,ground turkey,lamb,salmon,tuna,cod,shrimp,fish fillets,deli meat,pepperoni,
@@ -68,16 +66,4 @@ export async function sweep(find=search,wait=250){
   }
   await Promise.all(Array.from({length:4},run))
   return {rows:[...rows.values()],failed}
-}
-
-if(globalThis.process?.argv?.[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const {writeFile}=await import('node:fs/promises')
-  const {rows,failed}=await sweep()
-  // Keep the last good file rather than publishing a broken run.
-  if(failed.length>terms.length/10||rows.length<2000)throw Error('Incomplete sweep: '+rows.length+' prices, '+failed.length+' failed terms')
-  rows.sort((a,b)=>a.store.localeCompare(b.store)||a.name.localeCompare(b.name)||a.sku.localeCompare(b.sku))
-  const lines=rows.map(x=>JSON.stringify([x.store,x.name,x.sku,x.current,x.regular]))
-  await writeFile(new URL('../shelf-prices.json',import.meta.url),
-    '{"shelf":1,"at":"'+new Date().toISOString()+'","rows":[\n'+lines.join(',\n')+'\n]}\n')
-  console.log(rows.length+' prices saved. Failed terms: '+(failed.join(', ')||'none'))
 }

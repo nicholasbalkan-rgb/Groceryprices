@@ -31,3 +31,17 @@ test('sweep checks every term, merges repeats and stops when nothing works',asyn
   await sweep(async()=>{calls++;throw Error()},0)
   assert.ok(calls<20)
 })
+test('Worker code never imports Node modules',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const seen=new Set()
+  const walk=file=>{
+    if(seen.has(file.href))return
+    seen.add(file.href)
+    for(const [,path] of readFileSync(file,'utf8').matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)){
+      assert.ok(!path.startsWith('node:'),file.pathname+' imports '+path)
+      if(path.endsWith('.mjs'))walk(new URL(path,file))
+    }
+  }
+  walk(new URL('../backend/worker.mjs',import.meta.url))
+  assert.ok(seen.size>=5)
+})
