@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {cities,readFlyer,gatherFlyers,gatherReports} from '../backend/regions.mjs'
+import {cities,readFlyer,gatherFlyers,gatherReports,gatherUnits} from '../backend/regions.mjs'
 
 const now=Date.parse('2026-01-02T12:00:00Z')
 const flyer={id:'7',merchant:'Save-On-Foods',categories:['Groceries'],valid_from:'2026-01-01T00:00:00Z',valid_to:'2099-01-08T00:00:00Z'}
@@ -32,6 +32,16 @@ test('a flyer shared by cities is read once, and alcohol stores are skipped',asy
   const {flyers,failed}=await gatherFlyers(get,0)
   assert.equal(reads,2);assert.deepEqual(failed,[])
   assert.deepEqual(flyers.map(f=>[f.store,!!f.drug,f.cities.length]),[['Rexall',true,cities.length],['Save-On-Foods',false,cities.length]])
+})
+test('units from the search feed join flyer rows by item id',async()=>{
+  const {units,failed}=await gatherUnits(async url=>{
+    if(/q=apples/.test(url))throw Error()
+    return {items:[{id:5,merchant_name:'Save-On-Foods',name:'Pears',current_price:2.49,post_price_text:'lb',valid_to:flyer.valid_to},
+      {id:6,merchant_name:'Save-On-Foods',name:'Lays',current_price:7,pre_price_text:'2/',valid_to:flyer.valid_to}]}
+  },0)
+  assert.equal(failed,6)
+  const out=readFlyer(flyer,{items:[{id:4,name:'Milk',price:4},{id:5,name:'Pears',price:2.49},{id:6,name:'Lays',price:7}]},[0],now,units)
+  assert.deepEqual(out.sold,{1:['lb',1],2:[null,2]})
 })
 test('shopper reports keep their province, city, unit and date',async()=>{
   const item={price:1.72,currency:'CAD',price_per:'KILOGRAM',price_is_discounted:false,date:'2026-01-01',product_name:'Banana',location:{osm_name:'IGA',osm_address_city:'Burnaby',osm_address_state:'British Columbia',osm_lon:-123}}

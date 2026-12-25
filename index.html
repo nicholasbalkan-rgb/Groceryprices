@@ -48,6 +48,12 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #pantry .photo{position:relative;flex:0 0 60px;height:60px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:27px;overflow:hidden}#pantry .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .need{border:1px solid #e1e8df;border-radius:14px;padding:12px;margin:10px 0;background:#fff}.need.done{background:#f1f6ed}.needFor{display:flex;justify-content:space-between;align-items:center;gap:8px}.needRow{display:flex;gap:12px;align-items:center;margin:10px 0}.needRow .cost{display:block;font-size:19px}.needRow .name{display:block;font-size:14px;overflow-wrap:anywhere}.need small{display:block}.need .bar{margin:0}.need .bar{gap:6px}.need .bar button{flex:1 1 auto;padding:10px 8px;font-size:14px;border-radius:20px}
 .needMore{display:grid;gap:8px;margin-top:10px}.option{display:flex;gap:10px;align-items:center;text-align:left;font-weight:400;border-radius:12px;padding:8px;white-space:normal;min-width:0}.option .grow{min-width:0;overflow-wrap:anywhere}#addAll{width:100%;border-radius:22px}
+.item{border:1px solid #e1e8df;border-radius:14px;padding:12px;margin:10px 0;background:#fff;min-width:0}#saved .item .stepper{align-self:flex-start}.item small,.shops small{display:block}
+.prices{margin-top:10px!important}.prices .banner{display:grid;gap:1px;text-align:left;border-radius:12px;padding:8px 12px;border-color:#dbe1d7;color:#183e35;font-weight:400}.prices .banner b{font-size:16px}.prices .banner span{font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis}.prices .low{background:#e4f3cc;border-color:#7ea64a}.prices .faint{opacity:.62;border-style:dashed}
+.switches{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px}.switches .tiny{margin:0 0 0 auto!important}.switch{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px}.switch input{flex:none;width:19px;height:19px;margin:0;accent-color:#115742}
+.shops{border-top:1px solid #e1e8df;margin-top:8px}.shops .row,#tripBody .row{flex-wrap:nowrap}.shops .grow,#tripBody .grow{min-width:0}.shops .name{display:block;font-size:14px;overflow-wrap:anywhere}.shops>label{display:block;margin:10px 0}.prefLine{display:flex;justify-content:space-between;align-items:center;gap:10px}.prefLine button{flex:none}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.choice button{border-radius:14px;padding:12px 8px}.choice small{display:block;font-weight:400;color:inherit}.choice .on,.storeRow.on{background:#e4f3cc;border-color:#115742;color:#103e33}.tripHead{background:#f1f6ed;border-radius:14px;padding:12px;margin-bottom:8px}.tripHead .cost{font-size:22px;margin-right:10px}.tripHead small{display:block}
+.storeList{display:grid;gap:8px;margin:10px 0}.storeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:10px 12px;font-weight:400}.storeRow small{display:block}.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:2px 14px;margin:6px 0}#prefs h3{margin:16px 0 4px}#askBrand:not(:empty){margin-top:12px;border-top:1px solid #d5e0cf;padding-top:8px}#askBrand select{margin-left:6px}
 #searchBar #suggest{margin:10px 0 0}#suggest[hidden]{display:none!important}#suggest button{font-size:14px;padding:8px 13px}
 #nearList .line{display:flex;justify-content:space-between;gap:12px}#nearList small{display:block}#nearList .km{white-space:nowrap;font-weight:600}#map{height:min(70vh,520px);border-radius:14px;overflow:hidden;background:#dfe9e4;z-index:0}#map .code{background:none;border:0;box-shadow:none;font:700 12px system-ui;color:#103e33;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}#map .code:before{display:none}#nearMe{flex:none;border-radius:18px;padding:8px 11px}header #area{min-width:0}#mapKey{display:block;margin:6px 0}#mapKey i{font-style:normal}
 </style>
@@ -72,14 +78,18 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <div class=bar><button class=primary>Apply limits</button><button type=button id=sizeReset>Clear category</button></div>
 <small role=status id=sizeMessage></small><small>Custom sizes use mL, grams or counts. Unclear flyer sizes are hidden for matched categories with limits.</small></form></details></details></div>
 <div class=bar id=limitChips></div>
-<small id=count></small><div id=results></div><div class=bar><button id=widen class=tiny hidden></button><button id=searchMore class=tiny hidden>Search more stores</button><button id=backRecipe class=tiny hidden onclick="$('panel').open=true;reveal('recipes')">Back to recipe</button></div>
+<div id=dietNote class=prefLine hidden></div><small id=count></small><div id=results></div><div class=bar><button id=widen class=tiny hidden></button><button id=searchMore class=tiny hidden>Search more stores</button><button id=backRecipe class=tiny hidden onclick="$('panel').open=true;reveal('recipes')">Back to recipe</button></div>
 </div></div>
 <div data-view=list>
 <section id=mine>
-<form id=addForm><input type=text id=addItem maxlength=60 placeholder="Add an item, like milk or eggs" autocomplete=off enterkeyhint=done aria-label="Add an item to your list"><button class=primary>Add</button></form>
+<form id=addForm><input type=text id=addItem maxlength=60 placeholder="What do you need?" autocomplete=off enterkeyhint=done aria-label="Add an item to your list"><button class=primary>Find prices</button></form>
 <div class=strip id=addQuick></div>
-<div id=ask hidden><b id=askTitle></b><div id=askSizes></div></div>
-<div class=row><h2>My list</h2><b id=savedTotal></b></div><div id=saved></div></section>
+<div id=ask hidden><b id=askTitle></b><div id=askSizes></div><div id=askBrand></div></div>
+<div class=row><h2>My list</h2><b id=savedTotal></b></div>
+<div class=prefLine><small id=prefSaid></small><button class=tiny onclick="reveal('prefs')">Preferences</button></div><div id=saved></div></section>
+<section id=trip hidden><h2>Where to shop</h2>
+<div class=choice role=group aria-label="How to shop"><button id=planCheap type=button>Cheapest overall<small>Any number of stops</small></button><button id=planOne type=button>One store<small>One stop</small></button></div>
+<div id=tripBody></div><small>Before tax, deposits and delivery. Online and flyer prices can differ from your branch.</small></section>
 <section id=order>
 <div class=row><h2>Shop online</h2><button class=primary id=copyOrder>Copy list</button></div>
 <p class=sub>Choose an item to search at a store. Add items and check out on the store’s site.</p>
@@ -94,17 +104,12 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <div class=bar><button id=read class=primary>Find prices</button><button id=sample>Try an example</button></div>
 <p id=message role=status></p><div id=pantry></div>
 </details></section>
-<details class=panel id=cheapest><summary>Find the cheapest basket</summary><p class=sub>Set how much you need of an item to see which store, or mix of stores, costs least.</p>
-<div class=hero id=summary></div>
-<section><div class=bar id=modes></div><div class="bar sub" style="margin-top:12px"><label><input id=private type=checkbox> Name brands only by default</label><label><input id=loyal type=checkbox> Scene+ member</label><label><input id=online type=checkbox checked> Include Walmart Canada online</label></div>
-<details><summary id=coverage></summary><div id=stores></div></details></section>
-<div class=grid><div><section><h2>Amounts to compare</h2><p class=sub>Choose the minimum amount you need. Combine requirements to narrow the matches.</p>
-<button onclick="reveal('find')">+ Find another item</button><div id=extras></div><div id=list></div>
-<small>Missing a product? Search the flyers below and confirm its package details.</small></section></div>
-<div><section><h2>Your shopping plan</h2><div id=plan></div></section>
-<section><div class=row><h2>Best unit price</h2><select id=unitItem></select></div><p class=sub id=unitInfo></p><div id=ranking class=scroll></div></section></div></div></details>
 </div>
 <div data-view=more hidden>
+<section id=prefs tabindex=-1><h2>Shopping preferences</h2><p class=sub>These apply to your list, recipes and Browse. You can switch any of them off for a single item.</p>
+<h3>Food</h3><div id=prefDiets class=ticks></div><small>We go by the words in each product name. If a label is not mentioned, the item is left out. For an allergy, always check the package.</small>
+<h3>Brands</h3><label class=switch><input type=checkbox id=prefLoyal> When I pick a product in Browse, only accept that brand</label><small>Typing a brand, such as Lay’s, always starts with that brand only.</small>
+<h3>Stores</h3><div><label class=switch><input id=loyal type=checkbox> Scene+ member</label><label class=switch><input id=online type=checkbox checked> Include Walmart Canada online</label><label class=switch><input type=checkbox id=prefShipped> Include stores that only ship (Healthy Planet, Well.ca)</label><label class=switch><input type=checkbox id=prefBc> In Alberta, estimate with BC prices for Superstore, Save-On and others when there is no local price</label></div><details><summary>Stores to compare</summary><div id=prefStores class=ticks></div></details></section>
 <section id=nearSection><h2>Stores near you</h2>
 <form class=bar id=locform><input class=grow id=postcode maxlength=7 autocomplete=postal-code autocapitalize=characters placeholder="Postal code, e.g. T2G" aria-label="Postal code, first three characters are enough"><button id=getarea class=primary>Find stores</button><button type=button id=gps>Use my location</button></form>
 <small id=distance>The first three characters are enough. For Alberta and BC they stay on this device.</small>
@@ -149,13 +154,22 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <select id=brand><option value=unknown>Unclassified</option><option value=name>Name brand</option><option value=store>Store brand</option></select>
 <input id=terms placeholder="Offer terms, e.g. member"><input id=attrs placeholder="Verified tags, comma separated"><button class=primary>Save and add to list</button></div>
 <small>Enter the full amount and total price for one purchase, including any required multi-buy. Use a distinct group for different product types. Use prices from the snapshot date. Keep pack names and conditions consistent. Only add offers you qualify for. Tags can include Organic, Free run, Halal or your own requirements.</small></form></details></section>
+<details class=panel id=cheapest><summary>Compare exact amounts</summary><p class=sub>For confirmed package sizes only. Set how many grams, mL or items you need.</p>
+<div class=hero id=summary></div>
+<section><div class=bar id=modes></div><div class="bar sub" style="margin-top:12px"><label><input id=private type=checkbox> Name brands only by default</label></div>
+<details><summary id=coverage></summary><div id=stores></div></details></section>
+<div class=grid><div><section><h2>Amounts to compare</h2><p class=sub>Choose the minimum amount you need. Combine requirements to narrow the matches.</p>
+<button onclick="reveal('find')">+ Find another item</button><div id=extras></div><div id=list></div>
+<small>Missing a product? Search the flyers below and confirm its package details.</small></section></div>
+<div><section><h2>Your shopping plan</h2><div id=plan></div></section>
+<section><div class=row><h2>Best unit price</h2><select id=unitItem></select></div><p class=sub id=unitInfo></p><div id=ranking class=scroll></div></section></div></div></details>
 <details class=panel><summary>Data and limitations</summary><p id=info></p>
 <p>Snapshot only. A flyer price may have purchase limits or other conditions. Check the ad before buying. The optimizer uses repeatable whole packs and counts each banner as one stop. It excludes tax, deposits, travel, delivery and points. Walmart online prices may differ from Calgary shelves. No automatic ad matches are assumed.</p>
 <p>Only confirmed package rows and your entries are ranked. Unclassified brands are excluded in name-brand mode. Tags require explicit evidence or your own confirmation. An organic label alone does not establish free-run or halal status. Check certifications on the actual pack.</p>
 <label>Load a new market JSON <input type=file id=load accept=".json"></label><p class=sub>Replaces this snapshot and clears the comparison. Confirm offers from the new flyers before using them. List changes last until you reload. Comparable price observations persist locally. Low-price labels use 3–52 consecutive Thursday weeks, including the snapshot week. Missing weeks break the comparison.</p></details>
 </div>
 <p id=feedback role=status></p>
-<nav aria-label="Sections"><button data-go=list class=on><span>📝</span>List<i id=badge hidden></i></button><button data-go=shop><span>🛒</span>Shop</button><button data-go=more><span>⚙️</span>More</button></nav>
+<nav aria-label="Sections"><button data-go=list class=on><span>📝</span>List<i id=badge hidden></i></button><button data-go=shop><span>🛒</span>Browse</button><button data-go=more><span>⚙️</span>More</button></nav>
 </main>
 <script>
 // Thursday boundaries in Calgary local time. Integer keys survive DST changes.
@@ -308,11 +322,11 @@ function refreshOrder(){
   const [store,name]=market.offers[i]
   lines.push([name,name+' · '+store+' (check quantity)'])
  }
- for(const x of basket.filter(x=>x.want)){
-  const best=bestFor(x),size=sizeName(x.size)
-  lines.push([x.want+(x.flavour?' '+x.flavour:''),itemName(x)+(size?', '+size:'')+(x.n>1?' × '+x.n:'')+(best?' · best at '+best.store+' '+money(best.price):'')])
- }
- for(const x of basket.filter(x=>!x.want))lines.push([typeof x.find==='string'?x.find:x.name,x.name+(x.n>1?' × '+x.n:'')+' · '+x.store+(x.price?' · '+money(x.price):'')])
+ const {picks}=shoppingPlan()
+ basket.forEach((x,i)=>{
+  const size=x.want?sizeName(x.size):'',r=picks[i]
+  lines.push([x.want?x.want+(x.flavour?' '+x.flavour:''):x.find||x.name,(x.want?itemName(x)+(size?', '+size:''):x.name)+(x.n>1?' × '+x.n:'')+(r?' · '+r.store+' '+money(r.cost):'')])
+ })
  for(const x of needs)if(!x.have&&!x.picked)lines.push([x.q||x.text,x.text])
  const selected=$('orderItem').value
  $('orderItem').replaceChildren(...lines.map(([q,label])=>new Option(label,q)))
@@ -683,6 +697,7 @@ async function loadRegional(){
  const data=await r.json()
  if(data.flyers!==1||!Number.isFinite(Date.parse(data.at))||!Array.isArray(data.list)||!Array.isArray(data.cities))throw Error()
  regional=data
+ keepPhotos(data.list.flatMap(f=>Object.entries(f.sold||{}).filter(([i])=>f.rows[i]).map(([i,[sold,count]])=>({store:f.store,name:f.rows[i][0],current:f.rows[i][1],sold,count}))))
 }
 const areaKey='market-list-area'
 // Open the last area used. Leave the page alone if something is already in progress.
@@ -885,6 +900,8 @@ $('edit').onsubmit=e=>{
 $('unitItem').onchange=rank
 $('cheapest').ontoggle=()=>{if($('cheapest').open)rank()}
 for(const id of ['private','loyal','online'])$(id).onchange=update
+$('planCheap').onclick=()=>setPrefs({plan:'cheap'});$('planOne').onclick=()=>setPrefs({plan:'one'})
+$('prefLoyal').onchange=e=>setPrefs({loyal:e.target.checked});$('prefShipped').onchange=e=>setPrefs({shipped:e.target.checked});$('prefBc').onchange=e=>setPrefs({bc:e.target.checked})
 $('search').oninput=browse;$('filter').onchange=browse
 $('load').onchange=async e=>{
  try{const m=JSON.parse(await e.target.files[0].text())
@@ -957,6 +974,7 @@ function rebuild(){
  const now=Date.now(),over=day=>!market.historical&&Date.parse(day)<now
  const ended=new Set(market.offers.filter(x=>over(x[3])).map(x=>x[0]+'|'+x[1]))
  for(const x of market.offers)if(!over(x[3]))ended.delete(x[0]+'|'+x[1])
+ const running=new Set(market.offers.filter(x=>!over(x[3])).map(x=>x[0]))
  rows.forEach((x,i)=>ended.has(x.store+'|'+x.name)||add({...x,index:i,ready:true,price:x.cents,online:x.note.includes('Online')}))
  market.offers.forEach(([store,name,p,until,,,,where,drug],i)=>{
   if(over(until))return
@@ -965,8 +983,9 @@ function rebuild(){
  })
  ;(market.upcoming||[]).forEach(([store,name,p,until,id,from,regular,where,drug])=>{
   if(over(until))return
-  const soon=Date.parse(from)>now
-  add({store,name,regular,drug,preview:soon,price:Math.round(+p*100),note:soon?'Upcoming · '+(where?where+' · ':'')+'starts '+from.slice(0,10)+' · check terms':'Flyer · '+(where?where+' · ':'')+'check quantity · ends '+until.slice(5,10)})
+  // A store between flyers has nothing running, so use the flyer that is about to start.
+  const later=Date.parse(from)-now,soon=later>0,next=soon&&later<3*86400000&&!running.has(store)?new Date(from).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):''
+  add({store,name,regular,drug,next,preview:soon&&!next,price:Math.round(+p*100),note:soon?'Upcoming · '+(where?where+' · ':'')+'starts '+from.slice(0,10)+' · check terms':'Flyer · '+(where?where+' · ':'')+'check quantity · ends '+until.slice(5,10)})
  })
  const listed=new Set()
  for(const x of referencePrices()){
@@ -980,6 +999,9 @@ function rebuild(){
  }
  applyBundles(catalog)
  catalog=dropRepeats(catalog)
+ hasShelf.clear()
+ for(const x of catalog)if(x.ref&&!x.ref.flyer)hasShelf.set(x.store,(hasShelf.get(x.store)||0)+1)
+ for(const [s,n] of hasShelf)if(n<100)hasShelf.delete(s)
  storeDeals=new Map()
  for(const x of catalog)if(isDeal(x)&&!x.preview&&x.price>0&&saleFamily(x.name)){
   if(!storeDeals.has(x.store))storeDeals.set(x.store,[])
@@ -1268,6 +1290,7 @@ function searchWords(spoken,available){
  const kind=named.length&&reached.length?named[0].type:meant?.aisle!=='Other'?meant?.type:null
  return {matched,kind,exactKind:kind?matched.filter(x=>x.type===kind):[]}
 }
+let dietsOff=null
 function lookup(){
  const q=norm($('find').value),terms=tokens(q)
  const chain=$('chain').value
@@ -1284,6 +1307,11 @@ function lookup(){
  }
  // A search for something outside the open aisle looks everywhere instead of showing nothing.
  if(q&&aisle&&shown.length&&!shown.some(x=>x.aisle===aisle&&(!type||x.type===type)))aisle=type=''
+ // Food preferences narrow a search, with one tap to see everything.
+ const need=q&&dietsOff!==q?activeDiets({},exactKind[0]?.type||commonType(shown),q):[],unfiltered=shown.length
+ if(need.length)shown=shown.filter(x=>dietOk(x.name,need))
+ $('dietNote').hidden=!need.length
+ if(need.length)$('dietNote').replaceChildren(el('small','','Only showing '+need.map(d=>dietRules[d].name.toLowerCase()).join(', ')+': '+shown.length+' of '+unfiltered+'.'),act('Show all',()=>{dietsOff=q;lookup()},'tiny'))
  showAisles(shown)
  results=sortOffers(shown.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
  if(q)results=byCloseness(results,texts)
@@ -1326,8 +1354,8 @@ function lookup(){
   const extra=saleNote(x)
   if(extra){const tip=document.createElement('small');tip.className='also';tip.textContent=extra;el.append(tip)}
   if(bestUnit&&i===0){const best=document.createElement('small');best.className='best';best.textContent=(results.some(y=>!y.preview&&!y.away&&unitInfoFor(y)?.unit===lead.unit&&unitInfoFor(y).rate<lead.rate)?'Best match, lowest price per ':'Lowest price per ')+bestUnit;el.querySelector('.cost').after(best)}
-  if(x.preview){const soon=document.createElement('small');soon.className='soon';soon.textContent='Not on sale yet';el.append(soon)}
-  else el.append(stepper(x.wanted?{...x,name:titled(x.wanted)+' ('+x.name+' sale)',find:x.wanted}:x))
+  if(x.preview||x.next){const soon=document.createElement('small');soon.className='soon';soon.textContent=x.next?'Starts '+x.next:'Not on sale yet';el.append(soon)}
+  else el.append(stepper(x.wanted?{...x,name:titled(x.wanted)+' ('+x.name+' sale)',find:x.wanted}:{...x,from:swapping?.want||$('find').value.trim()}))
   host.append(el)
  }
  fillPhotos()
@@ -1343,7 +1371,7 @@ try{basket=JSON.parse(localStorage.getItem(basketKey)||'[]').filter(x=>Number.is
  :typeof x.store==='string'&&typeof x.name==='string'&&(x.price===null||Number.isSafeInteger(x.price))))}catch{}
 // "7up" goes on the list as 7UP, "lays dill pickle" as Lays Dill Pickle.
 const titled=s=>s.replace(/(^|\s)[a-z]/g,c=>c.toUpperCase()).replace(/\b7 ?-?up\b/i,'7UP')
-const basketLine=x=>basket.find(b=>x.want?b.want===x.want&&(b.flavour||'')===(x.flavour||'')&&sizeName(b.size)===sizeName(x.size):!b.want&&b.store===x.store&&b.name===x.name)
+const basketLine=x=>basket.find(b=>x.want?b.want===x.want&&(b.flavour||'')===(x.flavour||'')&&(b.brand||'')===(x.brand||'')&&sizeName(b.size)===sizeName(x.size):!b.want&&b.store===x.store&&b.name===x.name)
 // Sizes on the list look like {unit:'mL',one:355,packs:12}. Null means any size.
 function sizeName(s){
  if(!s)return ''
@@ -1362,7 +1390,7 @@ const agrees=(a,b)=>a.unit===b.unit&&a.packs===b.packs&&Math.abs(a.one-b.one)<=b
 let answers=new Map(),answerTimer,needTimer
 function answersFor(want){
  if(!answers.has(want)){
-  const pool=catalog.filter(x=>!x.preview&&!x.away&&x.price>0&&!excluded.has(x.store)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked))
+  const pool=catalog.filter(x=>!x.preview&&(!x.away||prefs.bc)&&x.price>0&&!excluded.has(x.store)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked))
   const {matched,kind,exactKind,texts}=searchCatalog(want,pool)
   answers.set(want,closest(kind?exactKind:matched,texts))
  }
@@ -1410,14 +1438,6 @@ function commonUnit(list){
  const units=count(list.map(unitInfoFor).filter(Boolean),'unit')
  return [...units].sort((a,b)=>b[1]-a[1])[0]?.[0]
 }
-function bestFor(item){
- const list=flavourAnswers(item.want,item.flavour)
- // "177-235 g" on a brand-wide sale covers the 235 g bag.
- const named=item.size&&item.want+' '+sizeName(item.size).replace('×','x')
- if(item.size)return list.filter(x=>{const s=sizeOf(x);return s&&agrees(s,item.size)||isDeal(x)&&sizeSpans(x.name).length>0&&dealReaches(x.name,named)}).sort((a,b)=>a.price-b.price)[0]
- const unit=commonUnit(list)
- return unit?sortOffers(list.filter(x=>unitInfoFor(x)?.unit===unit),'unit')[0]:[...list].sort((a,b)=>a.price-b.price)[0]
-}
 // Up to eight sizes that stores really sell, most common first, shown small to large.
 function sizesFor(want,flavour){
  const list=flavourAnswers(want,flavour),unit=commonUnit(list),found=[]
@@ -1430,21 +1450,26 @@ function sizesFor(want,flavour){
  return found.sort((a,b)=>b.n-a.n).slice(0,8).map(f=>f.s).sort((a,b)=>a.one*a.packs-b.one*b.packs)
 }
 function pricesChanged(){
- answers=new Map();brandFlavours=new Map()
+ answers=new Map();brandFlavours=new Map();compared=new Map()
  clearTimeout(answerTimer)
- if(basket.some(x=>x.want))answerTimer=setTimeout(()=>{drawBasket();refreshOrder()},200)
+ if(basket.length)answerTimer=setTimeout(()=>{drawBasket();refreshOrder()},200)
  clearTimeout(needTimer)
  if(needs.some(x=>!x.have&&!x.picked))needTimer=setTimeout(renderNeeds,250)
 }
-function closeAsk(){$('ask').hidden=true;$('askSizes').replaceChildren()}
+function closeAsk(){$('ask').hidden=true;$('askSizes').replaceChildren();$('askBrand').replaceChildren()}
 // Type an item, pick a flavour if it comes in several, then pick a size.
 function askSize(raw){
  // "milk 4 L" already says the size.
  const text=raw.trim().replace(/\s+/g,' '),given=packageMeasure(text)
  let want=titled(given?text.replace(/\b(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|pack|pk|ct|count)\b/ig,' ').replace(/\s+/g,' ').trim():text)
  if(!norm(want))return
+ // Named a brand? Start on it alone. Otherwise offer the brands stores really have.
+ const named=brandsIn(want)[0]||''
+ let brand='',strict=!!named
  const add=(size,flavour)=>{
-  const item={want,...(flavour&&{flavour}),size},line=basketLine(item)
+  const item={want,...(flavour&&{flavour}),...(brand&&{brand}),...((named||brand)&&{strict}),size},line=basketLine(item)
+  // Show this item at every store right away, and fold the last one.
+  opened=new Set([lineKey(item)])
   setAmount(item,(line?.n||0)+1)
   closeAsk();$('addItem').value=''
   keepRecent(want);listChips()
@@ -1452,12 +1477,23 @@ function askSize(raw){
   say('Added '+itemName(item)+(size?', '+sizeName(size):'')+'.')
  }
  const chip=(label,go,main)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=go;if(main)b.className='primary';return b}
- const ask=(title,...chips)=>{$('askTitle').textContent=title;$('askSizes').replaceChildren(...chips);$('ask').hidden=false}
+ const ask=(title,...chips)=>{$('askTitle').textContent=title;$('askSizes').replaceChildren(...chips);$('ask').hidden=false;brandRow()}
+ const brandRow=()=>{
+  const only=()=>tick('Only '+(named||brand)+', no other brands',strict,on=>{strict=on})
+  if(named)return $('askBrand').replaceChildren(only())
+  const choices=brandChoices(want)
+  if(!choices.length)return $('askBrand').replaceChildren()
+  const l=el('label','','Brand'),s=el('select')
+  s.append(new Option('Any brand',''),...choices.map(b=>new Option(b,b)));s.value=brand
+  s.onchange=()=>{brand=s.value;strict=!!brand;brandRow()}
+  l.append(s);$('askBrand').replaceChildren(l,...(brand?[only()]:[]))
+ }
+ const kinds=kindGroups.has(flavourGroup(want,commonType(answersFor(want))))
  const sizeStep=(flavour,back)=>{
   if(given)return add(sizeOf({name:text,price:1}),flavour)
   const sizes=sizesFor(want,flavour)
   if(!sizes.length)return add(null,flavour)
-  ask('What size of '+itemName({want:want.toLowerCase(),flavour})+'?',chip('Any size',()=>add(null,flavour),true),...sizes.map(s=>chip(sizeName(s),()=>add(s,flavour))),...(back?[chip('← Flavour',back)]:[]),chip('Cancel',closeAsk))
+  ask('What size of '+itemName({want:want.toLowerCase(),flavour})+'?',chip('Any size',()=>add(null,flavour),true),...sizes.map(s=>chip(sizeName(s),()=>add(s,flavour))),...(back?[chip(kinds?'← Kind':'← Flavour',back)]:[]),chip('Cancel',closeAsk))
  }
  // "lays ketchup" already says the flavour.
  const split=splitFlavour(want,flavourGroup(want,brandOf(want)?.type))
@@ -1466,8 +1502,8 @@ function askSize(raw){
  if(!flavours.length)return sizeStep()
  const flavourStep=shown=>{
   const few=flavours.slice(0,shown)
-  ask('What flavour of '+want.toLowerCase()+'?',chip('Any flavour',()=>sizeStep('',()=>flavourStep(shown)),true),...few.map(f=>chip(f,()=>sizeStep(f,()=>flavourStep(shown)))),
-   ...(flavours.length>shown?[chip('More flavours',()=>flavourStep(99))]:[]),chip('Cancel',closeAsk))
+  ask((kinds?'What kind of ':'What flavour of ')+want.toLowerCase()+'?',chip(kinds?'Any kind':'Any flavour',()=>sizeStep('',()=>flavourStep(shown)),true),...few.map(f=>chip(f,()=>sizeStep(f,()=>flavourStep(shown)))),
+   ...(flavours.length>shown?[chip(kinds?'More kinds':'More flavours',()=>flavourStep(99))]:[]),chip('Cancel',closeAsk))
  }
  flavourStep(10)
 }
@@ -1480,8 +1516,8 @@ function setAmount(x,n){
  const line=basketLine(x)
  if(n<1)basket=basket.filter(b=>b!==line)
  else if(line)line.n=Math.min(99,n)
- else if(x.want)basket.push({want:x.want,...(x.flavour&&{flavour:x.flavour}),size:x.size,n})
- else basket.push({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.sold&&{sold:x.sold}),...(x.find&&{find:x.find})})
+ else if(x.want)basket.unshift({want:x.want,...(x.flavour&&{flavour:x.flavour}),...(x.brand&&{brand:x.brand}),...(typeof x.strict==='boolean'&&{strict:x.strict}),size:x.size,n})
+ else basket.unshift({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.sold&&{sold:x.sold}),...(x.find&&{find:x.find}),...(x.from&&{from:x.from}),...(typeof x.strict==='boolean'&&{strict:x.strict})})
  if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;needs[which].pick=x.want?null:x;which=-1;renderNeeds()}
  if(!x.want&&!line&&swapping){
   const old=basketLine(swapping),fresh=basketLine(x)
@@ -1511,48 +1547,277 @@ function stepper(x){
  paint()
  return box
 }
+// Preferences stay on this device.
+const prefsKey='marketlist.prefs.v1'
+let prefs={diets:[],loyal:false,skip:[],shipped:false,bc:true,plan:'cheap'}
+try{
+ const saved=JSON.parse(localStorage.getItem(prefsKey)||'{}')
+ prefs={diets:(saved.diets||[]).filter(d=>dietRules[d]),loyal:saved.loyal===true,skip:(saved.skip||[]).filter(s=>typeof s==='string'),shipped:saved.shipped===true,bc:saved.bc!==false,plan:saved.plan==='one'?'one':'cheap'}
+}catch{}
+function setPrefs(patch){
+ Object.assign(prefs,patch)
+ try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}
+ compared=new Map();answers=new Map()
+ drawPrefs();drawBasket();refreshOrder();renderNeeds()
+}
+// These two ship to Alberta and BC but have no store here to walk into.
+const shipsOnly=new Set(['Healthy Planet','Well.ca'])
+const hasShelf=new Map()
+let compared=new Map(),opened=new Set(),oneStore='',moreStores=false
+const lineKey=x=>JSON.stringify([x.want,x.flavour,x.size,x.store,x.name,x.brand])
+const sizeWords=/\b(?:\d+(?:\.\d+)?\s*(?:x|×)\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|oz|pack|pk|ct|count|eggs)\b/ig
+const loud=/^(?:the|and|with|of|in|or|original|classic|regular|fresh|natural|value|size|family|bag|bottle|jar|can|carton|tub|box|pack|flavou?red|flavou?r|style|premium|quality|non|gmo|free|canadian|owned|made|product|real|fine|filtered|club|large|new|to|a|by|\d.*)$/
+const nameWords=name=>tokens(withoutBrand(String(name).split(/\s-\s(?=[A-Z][\w-]+(?:,| and |$))/)[0].replace(sizeWords,' '))).filter(w=>!loud.test(w))
+// The same product at another store, under a slightly different name.
+function sameProduct(a,b){
+ const x=nameWords(a),y=new Set(nameWords(b)),brands=brandsIn(a)
+ if(brands.length&&!brandsIn(b).some(z=>brands.includes(z)))return false
+ return x.length?x.filter(w=>y.has(w)).length>=Math.max(1,Math.ceil(Math.min(x.length,Math.max(y.size,2))*.7)):true
+}
+// A list line in one shape, whether it was typed or picked in Shop.
+function lineInfo(line){
+ if(line.want)return {want:line.want,flavour:line.flavour||'',size:line.size,brand:line.brand||brandsIn(line.want)[0]||'',strict:line.strict??!!(line.brand||brandsIn(line.want)[0]),title:itemName(line)}
+ const name=line.name,brand=brandsIn(name)[0]||''
+ return {want:line.find||line.from||'',flavour:'',size:sizeOf({name,price:1,store:line.store}),brand,strict:line.strict??prefs.loyal,product:name,title:name}
+}
+// Plain words for a picked product: "Natrel Fine Filtered 2% Milk 2 L" is "2 milk", then "milk".
+function kindOf(info,type){
+ if(info.want)return answersFor(plainSearch(info.want)||info.want)
+ const words=nameWords(info.product)
+ for(let n=Math.min(3,words.length);n>0;n--){
+  const list=answersFor(words.slice(-n).join(' ')).filter(x=>x.type===type)
+  if(list.length>1)return list
+ }
+ return []
+}
+// Words that make something a different thing from the plain item, unless they were asked for.
+const special=/\b(?:chill?i style|italian style|spicy|seasoned|low sodium|marinated|smoked|holy|sample|stuffed|for \d+)\b/
+const oddFor={
+ 'Butter & margarine':/margarine|not butter|becel|spread|vegan|plant|ghee|almond|peanut|cocoa|garlic|\bherb/,
+ Bread:/garlic|cinnamon|raisin|banana|coconut|bean|brioche|cheese|stick|crumb|pudding|\bmix|naan|sweet|gluten free|keto|low carb|bagel|pumpkin/,
+ Milk:/lactose|goat|choc|strawberry|vanilla|banana|powder|sheep|buffalo|milkshake|milk ?2 ?go|\ba2\b|ultrafiltered/,
+ Chicken:/ground|jerky|snack|muscle|cajun|breaded|battered|nugget|grills|stuffed|deli|canned|skewer|kabob|roast\b|country style|flavou?r|protein/,
+ Beef:/jerky|snack|stick|plant|cooked|burger|patt(?:y|ies)|meatball/,
+ Pork:/jerky|snack|rind|cooked|breaded|dumpling/,
+ Fruit:/plantain|frozen|steamed|dried|canned|chips?\b|puree|ultra|metagenic|squash(?:y|ies)|candy|juice|sauce|snack/,
+ Vegetables:/frozen|dried|canned|chips?\b|puree|pickled|sauce|snack|salad kit|juice/,
+ 'Potatoes, onions & roots':/frozen|dried|minced|powder|chips?\b|crispy|canned|pickled|snack|fried/,
+ Cheese:/tikka|mattar|curd|bean|labneh|broccoli|dip|queso|snack|sauce|soy|vegan|plant|spinach|jalape|cracker barrel cheese cracker|fondue|laughing|cheestring|string|shells|macaroni|pasta/,
+ Yogurt:/drink|melts|tube|coconut|soy|vegan|plant|dahi|lassi|granola|almond|goat|sheep/,
+ 'Pasta, rice & noodles':/vermicelli|shawarma|cooked|ready|bistro|canned|boyardee|\bmix|flavou?r|cauliflower|spiruli|spuril|microwave|bake|salad|\bside|gluten free|chicken|ravioli|tortellini|amys kitchen|mac cheese/,
+ Coffee:/iced|creamer|decaf|mushroom|maker|grinder|mug|candy|machine|cappuc|hot chocolate|couque|white coffee|women|jacket|shirt|shoe/,
+ Eggs:/marinated|boiled|quail|duck|salted|pickled|chocolate/,
+ Juice:/powder|concentrate|\bmix\b|cocktail|mango|peach|pineapple/,'Paper & tissue':/holder|campa chem|facial|toilet seat|marine|world famous/
+}
+const oddOne=(name,want,type)=>{
+ const text=norm(name),asked=norm(want)
+ return [special,oddFor[type]].some(r=>{const m=r&&text.match(r);return m&&!r.test(asked)})?1:0
+}
+// Everything that would do for this line, before sizes.
+function candidates(line,info){
+ let list
+ if(info.product){
+  const type=placeProduct(info.product).type
+  const own=catalog.filter(x=>x.type===type&&!x.preview&&(!x.away||prefs.bc)&&x.price>0&&sameProduct(info.product,x.name))
+  const kind=info.strict?[]:kindOf(info,type),group=flavourGroup(info.want,type),taste=group?flavoursIn(info.product,group):[]
+  list=[...new Set([...own,...kind])]
+  if(taste.length&&group)list=list.filter(x=>{const t=flavoursIn(x.name,group);return x.wanted||t[0]==='all'||taste.every(f=>t.includes(f))||!t.length&&saleFamily(x.name)})
+ }else{
+  const mine=flavourAnswers(info.want,info.flavour)
+  if(info.strict&&info.brand)list=mine.filter(x=>x.wanted||brandsIn(x.name).includes(info.brand)||saleCovers(x,info.want,info.flavour,flavourGroup(info.want,commonType(mine))))
+  else if(info.brand){
+   const plain=plainSearch(info.want),group=flavourGroup(info.want,commonType(mine))
+   list=[...new Set([...mine,...(plain?answersFor(plain):[])])]
+   if(info.flavour)list=list.filter(x=>{const t=flavoursIn(x.name,group);return t.includes(info.flavour)||t[0]==='all'||mine.includes(x)})
+  }else list=mine
+ }
+ return list.filter(x=>within(x.store,x.online||x.ref))
+}
+// The size to compare on: the one asked for, else the size most stores sell.
+function needFor(info,list){
+ if(info.size)return info.size
+ const found=[],loose=new Set()
+ for(const x of list){
+  const m=unitInfoFor(x)
+  if(m&&!m.size){loose.add(x.store+m.unit);continue}
+  const s=sizeOf(x)
+  if(!s)continue
+  const same=found.find(f=>agrees(f.s,s))
+  if(same){same.n++;same.stores.add(x.store)}else found.push({s,n:1,stores:new Set([x.store])})
+ }
+ const unit=commonUnit(list)
+ const best=found.filter(f=>f.s.unit===unit).sort((a,b)=>b.stores.size-a.stores.size||b.n-a.n)[0]
+ const fresh=byWeight(list[0]||{})&&list.every(x=>byWeight(x))
+ if(fresh&&(best?.stores.size||0)<3||loose.size&&loose.size>=(best?.stores.size||0))return {unit:'g',one:453.59237,packs:1,lb:true}
+ return best?.s||null
+}
+const activeDiets=(line,type,want)=>dietsFor(type,want).filter(d=>line.diets?.[d]??prefs.diets.includes(d))
+// One row per banner, best price first.
+function compareLine(line){
+ const info=lineInfo(line),key=JSON.stringify([lineKey(line),line.strict,line.diets,line.n])
+ if(compared.has(key))return compared.get(key)
+ const all=candidates(line,info),type=info.product?placeProduct(info.product).type:commonType(all)||placeProduct(info.want).type
+ const diets=activeDiets(line,type,info.want||info.product),list=all.filter(x=>dietOk(x.name,diets))
+ const known=[],loose=[]
+ const words=(info.want||info.product)+' '+info.flavour+' '+diets.map(d=>dietRules[d].name).join(' '),odd=new Map(list.map(x=>[x,oddOne(x.name,words,type)]))
+ const plain=list.filter(x=>!odd.get(x)),need=needFor(info,plain.length?plain:list)
+ for(const x of list){
+  // "177-235 g" on a brand-wide sale covers the 235 g bag.
+  const m=unitInfoFor(x),spans=isDeal(x)&&!m&&need?sizeSpans(x.name):[]
+  const span=spans.some(([lo,hi,u])=>u===need.unit&&lo<=need.one*1.03&&hi>=need.one*.97)&&(packCount(x.name)||1)===need.packs
+  const c=span?{cost:x.price*line.n,k:line.n,exact:true}:need&&offerCost(m,x.price,need,line.n)
+  if(c)known.push({x,store:x.store,...c,odd:odd.get(x)})
+  else if(!m&&!spans.length&&!/\d\s*(?:ml|l|g|kg|oz|lbs?)(?![a-wyz])/i.test(x.name))loose.push({x,store:x.store,cost:x.price*line.n,k:line.n,unsure:true,odd:odd.get(x)})
+ }
+ const sure=known.filter(r=>!r.odd).map(r=>r.cost).sort((a,b)=>a-b),mid=sure[sure.length>>1]||0,rows=new Map()
+ // A bare flyer price far below the rest is usually for a smaller thing.
+ // Priced per lb elsewhere, a lone price could be one apple or a tray, so it stays out of the totals.
+ const maybe=loose.map(r=>need?.lb||mid&&(r.cost<mid*.55||r.cost>mid*2.2)?{...r,cost:null}:r).filter(r=>r.cost||info.size||need?.lb)
+ const rank=(a,b)=>a.odd-b.odd||Number(!!a.x.away)-Number(!!b.x.away)||Number(!!a.unsure)-Number(!!b.unsure)||(a.cost||a.x.price)-(b.cost||b.x.price)
+ for(const r of [...known,...maybe].sort(rank))
+  if(!rows.has(r.store))rows.set(r.store,{...r,ships:shipsOnly.has(r.store),kind:!!r.odd,skip:!!r.odd||shipsOnly.has(r.store)&&!prefs.shipped})
+ // When every store is vague, the cheapest price is still the best answer there is.
+ const fit=[...rows.values()].filter(r=>!r.kind&&!r.skip)
+ if(!fit.some(r=>r.cost))for(const r of fit)r.cost=r.x.price*line.n
+ const result={info,type,diets,need,without:diets.length?all.length:0,brands:info.product?[]:brandChoices(info.want),
+  rows:[...rows.values()].filter(r=>!prefs.skip.includes(r.store)).sort((a,b)=>Number(!a.cost||a.kind)-Number(!b.cost||b.kind)||(a.cost||a.x.price)-(b.cost||b.x.price))}
+ compared.set(key,result)
+ return result
+}
+// Brands for an item, the ones at most stores first.
+function brandChoices(want){
+ const found=new Map()
+ for(const x of answersFor(want))for(const b of brandsIn(x.name)){if(!found.has(b))found.set(b,{n:0,stores:new Set()});const f=found.get(b);f.n++;f.stores.add(x.store)}
+ return [...found].sort((a,b)=>b[1].stores.size-a[1].stores.size||b[1].n-a[1].n).slice(0,14).map(([b])=>b)
+}
+// The plan on screen: what to buy where.
+function shoppingPlan(){
+ const lines=basket.map(compareLine),rows=lines.map(l=>l.rows),cheap=planCheapest(rows),stores=planStores(rows)
+ const one=stores.find(s=>s.store===oneStore)||stores[0]||{store:'',picks:rows.map(()=>null),total:0,found:0}
+ return {lines,cheap,stores,one,picks:prefs.plan==='one'?one.picks:cheap.picks,total:prefs.plan==='one'?one.total:cheap.total}
+}
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+const act=(text,go,cls)=>{const b=el('button',cls,text);b.type='button';b.onclick=go;return b}
+function tick(text,on,go){
+ const l=el('label','switch'),i=el('input')
+ i.type='checkbox';i.checked=on;i.onchange=()=>go(i.checked)
+ l.append(i,document.createTextNode(' '+text))
+ return l
+}
+function saveBasket(){
+ try{localStorage.setItem(basketKey,JSON.stringify(basket))}catch{}
+ drawBasket();refreshOrder()
+}
+const priceDay=x=>new Date(x.ref.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})
+const rowNote=r=>[r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
+function itemCard(line,shown,pick){
+ const {info,diets,need,rows,type,brands}=shown,key=lineKey(line),open=opened.has(key),card=el('div','item'),top=el('div','row'),text=el('div','grow')
+ const best=rows.find(r=>r.cost&&!r.skip)
+ text.append(el('b','',line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name))
+ const about=!info.size&&need?(need.lb?'Compared per lb':'Comparing about '+sizeName(need)):''
+ text.append(el('small','',best?about:rows.some(r=>r.ships&&r.cost)?'Only found at stores that ship to you.':'No price found that fits. Try the switches below or another size.'))
+ top.append(photoBox((pick||best||rows[0])?.x||placeProduct(info.product||info.want)),text,stepper({...line,name:line.want||line.name}))
+ card.append(top)
+ if(rows.length&&!open){
+  const strip=el('div','strip prices')
+  for(const r of rows.slice(0,8)){
+   const b=act('',()=>{open?opened.delete(key):opened.add(key);drawBasket()},'banner'+(r===best?' low':'')+(r.skip||!r.cost?' faint':''))
+   b.append(el('b','',money(r.cost||r.x.price)+(r.unsure?'*':'')),el('span','',r.store))
+   if(r.x.next)b.append(el('span','','Starts '+r.x.next))
+   if(r.x.away)b.append(el('span','','BC price'))
+   strip.append(b)
+  }
+  card.append(strip)
+ }
+ const bar=el('div','switches'),offered=dietsFor(type,info.want||info.product)
+ if(info.brand||info.product)bar.append(tick(info.brand?'Only '+info.brand:'Only this product',info.strict,on=>{line.strict=on;saveBasket()}))
+ for(const d of offered.filter(d=>open||prefs.diets.includes(d)||line.diets?.[d]))
+  bar.append(tick(dietRules[d].name,diets.includes(d),on=>{line.diets={...line.diets,[d]:on};saveBasket()}))
+ bar.append(act(open?'Close':'See all '+rows.length+(rows.length===1?' price':' prices'),()=>{open?opened.delete(key):opened.add(key);drawBasket()},'tiny'))
+ if(!open)card.append(bar)
+ else{
+  const more=el('div','shops')
+  for(const r of rows){
+   const l=el('div','line row'),t=el('div','grow')
+   t.append(el('b','',r.store),el('span','name',r.x.name),el('small',r.unsure?'unsure':'',rowNote(r)))
+   l.append(photoBox(r.x),t,el('b','',money(r.cost||r.x.price)))
+   more.append(l)
+  }
+  if(!rows.length)more.append(el('small','','Nothing listed right now.'))
+  if(line.want&&!brandsIn(line.want).length&&brands.length){
+   const l=el('label','','Brand '),s=el('select')
+   s.append(new Option('Any brand',''),...brands.map(b=>new Option(b,b)));s.value=line.brand||''
+   s.onchange=()=>{opened.delete(key);if(s.value){line.brand=s.value;line.strict=true}else{delete line.brand;delete line.strict}opened.add(lineKey(line));saveBasket()}
+   l.append(s);more.append(l)
+  }
+  if(rows.some(r=>r.unsure))more.append(el('small','','* The store does not say the size.'))
+  if(line.want)more.append(act('Pick an exact product',()=>seeOptions(line),'tiny'))
+  card.append(more,bar)
+ }
+ return card
+}
+function tripLine(line,r,vague){
+ const l=el('div','line row'),t=el('div','grow')
+ t.append(el('b','',(line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name)))
+ t.append(el('small','',r?(r.loose?'':r.k+' × ')+r.x.name+(r.x.next?' · starts '+r.x.next:'')+(r.x.away?' · BC price':'')+(r.unsure?' · size not listed':''):vague?vague.store+' lists '+vague.x.name+' at '+priceText(vague.x)+(vague.kind?', a different kind':', size unknown')+'. Not counted.':'No price listed'))
+ l.append(t,el('b','',r?money(r.cost):'–'))
+ return l
+}
+function drawTrip(plan){
+ const {cheap,stores,one}=plan,all=basket.length,host=$('tripBody')
+ $('trip').hidden=!all
+ if(!all)return
+ $('planCheap').classList.toggle('on',prefs.plan!=='one');$('planOne').classList.toggle('on',prefs.plan==='one')
+ $('planCheap').setAttribute('aria-pressed',prefs.plan!=='one');$('planOne').setAttribute('aria-pressed',prefs.plan==='one')
+ const full=stores.filter(s=>s.found===all),stops=n=>n+(n===1?' stop':' stops'),group=(store,lines)=>{
+  const h=el('div','typeHead');h.append(el('h3','',store),el('b','',money(lines.reduce((n,[,r])=>n+r.cost,0))))
+  return [h,...lines.map(([l,r])=>tripLine(l,r))]
+ }
+ const guess=picks=>{const n=picks.filter(r=>r?.x.away).length;return n?[el('small','',n+(n===1?' price here is':' prices here are')+' from BC stores this month. Alberta prices may differ.')]:[]}
+ const left=(picks,store)=>{const m=basket.map((l,i)=>[l,i]).filter(([,i])=>!picks[i]);if(!m.length)return [];const h=el('div','typeHead');h.append(el('h3','','Still to find'));return [h,...m.map(([l,i])=>tripLine(l,null,plan.lines[i].rows.find(r=>!store||r.store===store)))]}
+ if(prefs.plan!=='one'){
+  const save=full[0]&&cheap.found===all?full[0].total-cheap.total:0
+  const head=el('div','tripHead')
+  head.append(el('b','cost',money(cheap.total)),el('span','',stops(cheap.stops.length)+' · '+cheap.found+' of '+all+' items priced'))
+  if(save>0)head.append(el('small','','Saves '+money(save)+' over buying it all at '+full[0].store+'.'))
+  host.replaceChildren(head,...cheap.stops.flatMap(s=>group(s,basket.map((l,i)=>[l,cheap.picks[i]]).filter(([,r])=>r?.store===s))),...left(cheap.picks),...guess(cheap.picks))
+  return
+ }
+ if(!stores.length){host.replaceChildren(el('p','sub','No prices yet for this list.'),...left(one.picks));return}
+ const head=el('div','tripHead')
+ head.append(el('b','cost',full[0]?full[0].store+' '+money(full[0].total):'No store has a price for everything'),
+  el('small','',full[0]?'Lowest total at one store with all '+all+' items priced.':'Closest is '+stores[0].store+' with '+stores[0].found+' of '+all+'. Totals below cover only the items each store has priced.'))
+ const list=el('div','storeList')
+ for(const s of stores.slice(0,moreStores?99:5)){
+  const b=act('',()=>{oneStore=s.store;drawBasket();refreshOrder()},'storeRow'+(s===one?' on':'')),t=el('span','grow')
+  t.append(el('b','',s.store),el('small','',s.found===all?'All '+all+' items':s.found+' of '+all+' items'+(hasShelf.get(s.store)?'':' · flyer prices only')))
+  b.append(t,el('b','',money(s.total)));b.setAttribute('aria-pressed',s===one);list.append(b)
+ }
+ if(stores.length>5)list.append(act(moreStores?'Show fewer stores':'Show all '+stores.length+' stores',()=>{moreStores=!moreStores;drawBasket()},'tiny'))
+ host.replaceChildren(head,list,...group(one.store,basket.map((l,i)=>[l,one.picks[i]]).filter(([,r])=>r)),...left(one.picks,one.store),...guess(one.picks))
+ if(one.found<all)host.append(el('small','','“No price listed” does not mean '+one.store+' does not carry it.'+(hasShelf.get(one.store)?'':' We only have its flyer deals, not its shelf prices.')))
+}
+function drawPrefs(){
+ $('prefDiets').replaceChildren(...Object.entries(dietRules).map(([id,d])=>tick(d.name,prefs.diets.includes(id),on=>setPrefs({diets:on?[...prefs.diets,id]:prefs.diets.filter(x=>x!==id)}))))
+ $('prefLoyal').checked=prefs.loyal;$('prefShipped').checked=prefs.shipped;$('prefBc').checked=prefs.bc
+ const names=[...new Set(catalog.filter(x=>x.price>0&&!x.preview).map(x=>x.store))].filter(s=>!shipsOnly.has(s)).sort()
+ $('prefStores').replaceChildren(...names.map(s=>tick(s,!prefs.skip.includes(s),on=>setPrefs({skip:on?prefs.skip.filter(x=>x!==s):[...prefs.skip,s]}))))
+ const said=[...prefs.diets.map(d=>dietRules[d].name),prefs.loyal?'My brands only':'',prefs.skip.length?prefs.skip.length+(prefs.skip.length===1?' store':' stores')+' left out':''].filter(Boolean)
+ $('prefSaid').textContent=said.length?said.join(' · '):'Any brand, no food preferences'
+}
 function drawBasket(){
- // General items sit under the store with the best match right now.
- const lines=basket.map(x=>{
-  if(!x.want)return {...x,title:x.name,line:x}
-  const best=bestFor(x),size=sizeName(x.size)
-  return {line:x,n:x.n,title:itemName(x)+(size?', '+size:''),store:best?.store||'No price found yet',price:best?.price||null,best}
- })
- const items=basket.reduce((n,x)=>n+x.n,0),sum=list=>list.reduce((n,x)=>n+(x.price||0)*x.n,0)
- $('badge').hidden=!items
- $('badge').textContent=items
- $('savedTotal').textContent=items?money(sum(lines)):''
- if(!items){$('saved').innerHTML='<p class=sub>Your list is empty. Type an item above, or tap + Add on anything in Shop.</p>';return}
- $('saved').replaceChildren(...uniq(lines.map(x=>x.store)).sort((a,b)=>Number(a.startsWith('No price'))-Number(b.startsWith('No price'))||a.localeCompare(b)).flatMap(store=>{
-  const mine=lines.filter(x=>x.store===store),head=document.createElement('div')
-  head.className='typeHead'
-  head.innerHTML='<h3>'+esc(store)+'</h3><b>'+(sum(mine)?money(sum(mine)):'')+'</b>'
-  return [head,...mine.map(x=>{
-   const row=document.createElement('div'),text=document.createElement('div')
-   row.className='line row'
-   text.className='grow'
-   const detail=x.best?'Best price: '+esc(x.best.name)+' · '+priceText(x.best)+(unitInfoFor(x.best)&&x.best.sold!=='lb'?' · '+unitLabel(unitInfoFor(x.best),x.best):'')+(amountNote(x.best)?' · '+amountNote(x.best):''):x.line.want?'Still on your list. Try another size or name.':(x.price?priceText(x):'Check price in store')+(x.note?' · '+esc(x.note):'')
-   text.innerHTML='<b>'+esc(x.title)+'</b><small>'+detail+'</small>'
-   if(x.line.want){
-    const see=document.createElement('button')
-    see.className='tiny'
-    see.textContent='See options'
-    see.onclick=()=>seeOptions(x.line)
-    text.append(see)
-   }
-   // A brand-wide sale keeps the flyer's own product name in brackets.
-   const item=x.best||(x.line.want?null:{store:x.line.store,name:x.line.find?x.title.replace(/^.*?\((.*) sale\)$/,'$1'):x.title})
-   const box=document.createElement('span'),place=x.best||placeProduct(x.line.want||x.line.find||x.title)
-   box.className='photo'
-   box.setAttribute('aria-hidden','true')
-   box.textContent=typeIcon[place.type]||aisleIcon[place.aisle]||'🛒'
-   if(item)box.item=item
-   row.append(box,text,stepper({...x.line,name:x.title}))
-   return row
-  })]
- }))
- fillPhotos()
- chaseSoon()
+ const items=basket.reduce((n,x)=>n+x.n,0),plan=shoppingPlan()
+ $('badge').hidden=!items;$('badge').textContent=items
+ $('savedTotal').textContent=items&&plan.total?money(plan.total):''
+ if(!items)$('saved').innerHTML='<p class=sub>Your list is empty. Search for something you need and you’ll see its price at every store.</p>'
+ else{
+  // Keep each price strip where it was scrolled to.
+  const at=[...document.querySelectorAll('#saved .prices')].map(e=>e.scrollLeft)
+  $('saved').replaceChildren(...basket.map((l,i)=>itemCard(l,plan.lines[i],plan.picks[i])))
+  document.querySelectorAll('#saved .prices').forEach((e,i)=>{e.scrollLeft=at[i]||0})
+ }
+ drawTrip(plan)
+ fillPhotos();chaseSoon()
 }
 let view='list',restoring=false
 function goHome(){
@@ -1953,7 +2218,8 @@ const fromTap=q=>/^(?:(?:tap|warm|hot|cold|ice|boiling) )*(?:water|ice|ice cubes
 function needChoices(x){
  const text=x.q.trim()
  if(!norm(text))return []
- const seen=new Set(),list=answersFor(text).filter(o=>{const k=o.store+'|'+norm(o.name)+'|'+o.price;return !seen.has(k)&&seen.add(k)})
+ const all=answersFor(text).filter(x=>!x.away),diets=activeDiets({},commonType(all),text)
+ const seen=new Set(),list=all.filter(o=>{if(!dietOk(o.name,diets)||shipsOnly.has(o.store)&&!prefs.shipped&&all.some(y=>!shipsOnly.has(y.store)&&dietOk(y.name,diets)))return false;const k=o.store+'|'+norm(o.name)+'|'+o.price;return !seen.has(k)&&seen.add(k)})
  const unit=commonUnit(list),spice=commonType(list)==='Spices & seasoning'&&!/salt/i.test(text)
  const sized=list.filter(o=>unitInfoFor(o)?.unit===unit&&unitInfoFor(o)?.size&&(!spice||unitInfoFor(o).size<=200))
  const sizes=sized.map(o=>unitInfoFor(o).size).sort((a,b)=>a-b),mid=sizes[sizes.length>>1]
@@ -1977,9 +2243,7 @@ function renderNeeds(){
  refreshOrder()
  $('backRecipe').hidden=!needs.length
  if(!needs.length){$('pantry').replaceChildren();$('message').textContent='';return}
- const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
- const act=(text,go,cls)=>{const b=el('button',cls,text);b.type='button';b.onclick=go;return b}
- const open=needs.filter(x=>!x.have&&!x.picked),picks=open.map(needPick).filter(Boolean)
+  const open=needs.filter(x=>!x.have&&!x.picked),picks=open.map(needPick).filter(Boolean)
  $('message').textContent=open.length?open.length+' of '+needs.length+' left to get'+(picks.length?' · about '+money(picks.reduce((n,o)=>n+o.price,0)):'')+'. Check pack sizes against the recipe.':'Everything is on your list or at home.'
  const cards=needs.map(x=>{
   const card=el('div','need'),top=el('div','needFor'),best=x.have||x.picked&&!x.pick?null:needPick(x)
@@ -2002,7 +2266,7 @@ function renderNeeds(){
    // Other stores first, then more from the same one.
    const others=[...firsts,...all.filter(o=>!firsts.includes(o))].slice(0,6),box=el('div','needMore')
    for(const o of others){
-    const b=act('',()=>{x.pick=o;x.more=false;renderNeeds()},'option'),text=el('span','grow')
+    const b=act('',()=>{x.pick=o;x.chosen=true;x.more=false;renderNeeds()},'option'),text=el('span','grow')
     text.append(el('b','',priceText(o)+' '),el('span','',o.name),el('small','',needSize(o)))
     b.append(photoBox(o),text);box.append(b)
    }
@@ -2017,7 +2281,7 @@ function renderNeeds(){
  fillPhotos();chaseSoon()
 }
 function takeNeed(x){
- const o=needPick(x),item=o||{want:titled(x.q.trim()),size:null}
+ const o=needPick(x),item=o?{...o,from:x.q,strict:!!x.chosen&&prefs.loyal}:{want:titled(x.q.trim()),size:null}
  // Salt in two steps of a recipe is still one box.
  const twice=needs.some(y=>y!==x&&y.picked&&(o?y.pick===o:!y.pick&&y.q===x.q))
  which=-1;x.pick=o;x.picked=true;x.more=false
@@ -2460,6 +2724,12 @@ const flavourLists={
  pet:"Chicken:chicken|Beef:(?:beef|steak)|Salmon:salmon|Tuna:tuna|Turkey:turkey|Lamb:lamb|Duck:duck|Liver:liver|Bacon:bacon|Peanut butter:peanut butter|Seafood:(?:seafood|whitefish|ocean|fish|shrimp)",
  pizza:"Pepperoni:pepperoni|Hawaiian:hawaiian|Deluxe:(?:deluxe|supreme|canadian)|Meat:meat|Margherita:marghe?rita|BBQ chicken:(?:bbq|barbecue) chicken|Spinach:spinach|Mushroom:mushroom|Vegetable:(?:vegetable|veggie|vegetarian)|Cheese:(?:(?:four|4|three|3) )?chees[ey]",
  spread:"Herb & garlic:(?:herbs? (?:and )?garlic|garlic (?:and )?herbs?)|Chive & onion:(?:chives? (?:and )?onion|onion (?:and )?chives?)|Pepper & garlic:pepper (?:and )?garlic|Roasted garlic:(?:roasted )?garlic|Roasted red pepper:(?:roasted )?red pepper|Jalapeño:jalapeno|Smoked salmon:(?:smoked )?salmon|Dill:dill|Spinach:spinach|French onion:french onion|Strawberry:strawberry|Pineapple:pineapple|Blueberry:blueberry|Lemon:lemon|Beet:beet|=Original:original|=Original:classic|=Original:plain",
+cheese:"Cheddar:(?:old |mild |medium |sharp |white |aged )*cheddar|Mozzarella:mozzarella|Parmesan:parm(?:esan|igiano)\\w*|Feta:feta|Marble:marble|Gouda:gouda|Swiss:(?:swiss|emmental)|Havarti:havarti|Brie or camembert:(?:brie|camembert)|Cream cheese:cream cheese|Cottage:cottage|Ricotta:ricotta|Goat:goat|Monterey jack:(?:monterey )?jack|Tex mex:tex mex|Provolone:provolone|Blue:blue|Paneer:paneer|Halloumi:hallou?mi?|Bocconcini:bocconcini|Slices:(?:single|slice)",
+ bread:"Whole wheat:(?:whole wheat|whole ?grain wheat)|Multigrain:(?:multi ?grain|12 grain|14 grain|whole ?grain|ancient grain)|Rye:(?:rye|pumpernickel)|Sourdough:sourdough|Garlic:garlic|Raisin:raisin|Gluten free:gluten free|Potato:potato|Flax:flax|White:white",
+ milk:"Lactose free:lactose free|Chocolate:chocolate|2%:2|1%:1|Skim:(?:skim|0|fat free)|Homo 3.25%:(?:homo\\w*|whole|3 25|3 8|3 5)",
+ rice:"Basmati:basmati|Jasmine:jasmine|Brown:brown|Long grain:long grain|Sushi or calrose:(?:sushi|calrose|kokuho|botan)|Arborio:arborio|Wild:wild|Instant:(?:instant|minute)",
+ shape:"Spaghetti:spaghett\\w*|Penne:penne|Fusilli:(?:fusilli|rotini)|Macaroni:(?:macaroni|elbow)|Lasagna:lasagn\\w*|Linguine:linguin\\w*|Fettuccine:fett\\w*|Rigatoni:rigatoni|Farfalle:(?:farfalle|bow tie)|Orzo:orzo|Shells:shell",
+ coffee:"K-Cups or pods:(?:k cup|pod|t disc|tassimo|keurig|nespresso|single serve|capsule)|Instant:(?:instant|nescafe)|Whole bean:(?:whole )?bean|Ground:ground",
  heat:"Mild:mild|Medium:medium|Hot:hot|Pineapple:pineapple|Mango:mango|Verde:verde"
 }
 for(const [k,s] of Object.entries(flavourLists))flavourLists[k]=s.split('|').reduce((rows,part)=>{
@@ -2468,10 +2738,11 @@ for(const [k,s] of Object.entries(flavourLists))flavourLists[k]=s.split('|').red
  if(open)rows[rows.length-1]=last+'|'+part;else rows.push(part)
  return rows
 },[]).map(row=>{const at=row.indexOf(':'),weak=row[0]==='=';return {name:row.slice(weak?1:0,at),weak,test:new RegExp('(^| )(?:'+row.slice(at+1)+')(?=s? |s?$)')}})
-const flavourByType={'Chips, popcorn & pretzels':'chips',Crackers:'chips','Cookies & biscuits':'sweet','Ice cream & desserts':'sweet',Yogurt:'sweet','Bars & snack packs':'sweet','Cream & coffee creamer':'sweet',
+const kindGroups=new Set(['cheese','bread','milk','rice','shape','coffee'])
+const flavourByType={Cheese:'cheese',Bread:'bread',Milk:'milk',Coffee:'coffee','Chips, popcorn & pretzels':'chips',Crackers:'chips','Cookies & biscuits':'sweet','Ice cream & desserts':'sweet',Yogurt:'sweet','Bars & snack packs':'sweet','Cream & coffee creamer':'sweet',
  'Plant-based milk':'sweet','Oats & granola':'sweet',Juice:'fruit','Water & sparkling':'fruit','Energy & sports drinks':'fruit',Pop:'pop',Chocolate:'chocolate','Soup, broth & gravy':'soup','Tea & hot chocolate':'tea','Candy & gum':'candy',Pizza:'pizza'}
 // Kinds that share a shelf with things that have no flavour go by the words used.
-const flavourByWord=[[/\b(?:ramen|instant noodles?|cup noodles?|mr noodles?|indomie)\b/,'noodles'],[/\bdressings?\b|\bvinaigrette\b/,'dressing'],[/\b(?:pasta|spaghetti|pizza) sauces?\b|^classico/,'pasta'],
+const flavourByWord=[[/^(?:\S+ )?rice$/,'rice'],[/^(?:\S+ )?pasta$/,'shape'],[/\b(?:ramen|instant noodles?|cup noodles?|mr noodles?|indomie)\b/,'noodles'],[/\bdressings?\b|\bvinaigrette\b/,'dressing'],[/\b(?:pasta|spaghetti|pizza) sauces?\b|^classico/,'pasta'],
  [/\b(?:jams?|jelly|marmalade|jello|jell o|pudding|popsicles?|protein|kefir)\b/,'sweet'],[/\biced? tea\b|\bkombucha\b|\bdrink (?:mix|crystals)\b/,'fruit'],[/\bcream cheese\b|\bhummus\b|\bdips?\b/,'spread'],[/\bsalsa\b/,'heat'],
  [/\b(?:cat|dog|pet) (?:food|treats?)\b|^(?:fancy feast|whiskas|friskies|sheba|temptations)/,'pet'],[/\bbroth\b|\bstock\b/,'soup']]
 const flavourGroup=(want,type)=>flavourByWord.find(([test])=>test.test(norm(want)))?.[1]||flavourByType[type]||''
@@ -2499,6 +2770,90 @@ function splitFlavour(text,group){
  return norm(text)===name?null:{want:name,flavour:said[0]}
 }
 // Flavours end.
+// Basket start. Brands, food preferences and the sums behind "Where to shop".
+const brandNames=`Lay's,Doritos,Ruffles,Cheetos,Tostitos,Miss Vickie's,Old Dutch,Pringles,SunChips,Smartfood,Takis,Hardbite,Hawkins,Covered Bridge,Orville Redenbacher,Kettle Brand,Que Pasa,Popcorners,Skinny Pop,Angie's,Twigz,Snack Factory,Goldfish,Ritz,Triscuit,Cheez-It,Breton,Wheat Thins,Premium Plus,Mary's,Crunchmaster,Oreo,Chips Ahoy,Dad's,Voortman,Peek Freans,Leclerc,Christie,Dare,Gatorade,Powerade,Red Bull,Monster,Rockstar,Celsius,Prime,Alani Nu,BioSteel,Breyers,Häagen-Dazs,Ben & Jerry's,Chapman's,Magnum,Drumstick,Activia,Oikos,iögo,Liberté,Astro,Danone,Olympic,Yoplait,Siggi's,Bubly,LaCroix,Perrier,San Pellegrino,Montellier,Spindrift,Flow,Evian,Fiji,Aquafina,Dasani,Smartwater,
+Campbell's,Knorr,Habitant,Amy's,Pacific Foods,Swanson,Mr. Noodles,Indomie,Nongshim,Shin Ramyun,Sapporo Ichiban,Nature Valley,Clif,Larabar,Kind,Quest,MadeGood,Quaker,Kellogg's,Cheerios,Post,General Mills,Special K,Nature's Path,Jordans,One Degree,Bob's Red Mill,Robin Hood,Five Roses,Rogers,Redpath,Great Value,No Name,President's Choice,PC,Compliments,Western Family,Our Finest,Signature Select,Kirkland Signature,Life Brand,Equate,Lindt,Cadbury,Hershey's,Reese's,Ferrero Rocher,Kinder,Nestlé,Kit Kat,Ghirardelli,Ritter Sport,Toblerone,Excel,Trident,Dentyne,Skittles,Starburst,Haribo,Maynards,Jolly Rancher,Werther's,Life Savers,Tic Tac,Twizzlers,
+Coca-Cola,Coke,Pepsi,7UP,Sprite,Fanta,Canada Dry,A&W,Crush,Schweppes,Dr Pepper,Mug,Mountain Dew,Zevia,Poppi,Olipop,SodaStream,Fever-Tree,Tropicana,Minute Maid,Simply Orange,Oasis,Ocean Spray,Sun-Rype,Allen's,Del Monte,Dole,Mott's,V8,Kool-Aid,Arizona,Brisk,Pure Leaf,Nestea,Lipton,Tetley,Red Rose,Twinings,Stash,Yogi,Celestial Seasonings,Traditional Medicinals,DavidsTea,Tim Hortons,Starbucks,Folgers,Maxwell House,Nescafé,Nabob,Kicking Horse,Van Houtte,McCafe,Lavazza,Illy,Coffee-Mate,International Delight,
+Natrel,Dairyland,Beatrice,Sealtest,Neilson,Island Farms,Avalon,Lucerne,Lactantia,Gay Lea,Fairlife,Lactaid,Silk,Earth's Own,Oatly,Califia,Almond Breeze,Blue Diamond,So Delicious,Black Diamond,Cracker Barrel,Armstrong,Balderson,Saputo,Philadelphia,Castello,Tre Stelle,Boursin,Babybel,Laughing Cow,Kraft,Becel,Burnbrae,GoldEgg,Gold Egg,Gray Ridge,Naturegg,Eggland's Best,Rabbit River,Vita,
+Maple Leaf,Schneiders,Maple Lodge,Lilydale,Janes,Pinty's,Sofina,Olymel,Butterball,Johnsonville,Piller's,Grimm's,Freybe,Marcangelo,Beyond Meat,Gardein,Yves,High Liner,Janes,Clover Leaf,Ocean's,Gold Seal,Rio Mare,Dempster's,Wonder,Villaggio,Country Harvest,D'Italiano,Silver Hills,Stonemill,Ace Bakery,Thomas,Casa Mendosa,Old El Paso,Schär,Promise,Carbonaut,Udi's,Little Northern Bakehouse,
+Heinz,French's,Hellmann's,Miracle Whip,Kikkoman,Lee Kum Kee,Frank's RedHot,Tabasco,Sweet Baby Ray's,Bull's-Eye,Diana,Classico,Prego,Ragu,Rao's,Barilla,Catelli,Italpasta,De Cecco,Garofalo,Unico,Primo,Hunt's,Aylmer,Mutti,Bertolli,Mazola,Crisco,Gallo,Kraft Dinner,Annie's,Uncle Ben's,Ben's Original,Minute Rice,Tilda,Lundberg,Royal,Suraj,Bick's,Vlasic,Mezzetta,Pace,Skippy,Jif,Nutella,Smucker's,E.D. Smith,Bonne Maman,Beehive,Billy Bee,Club House,McCormick,Watkins,Fleischmann's,Magic,Betty Crocker,Duncan Hines,Pillsbury,Jell-O,Eagle Brand,Carnation,Planters,
+McCain,Cavendish,Green Giant,Europe's Best,Eggo,Delissio,Dr. Oetker,Ristorante,McCain,Stouffer's,Lean Cuisine,Swanson,Hungry-Man,Michelina's,Pogo,Pizza Pops,Driscoll's,Sunset,Taylor Farms,Earthbound Farm,Attitude Fresh,
+Charmin,Cashmere,Royale,Purex,Cottonelle,Scotties,Kleenex,Bounty,SpongeTowels,Tide,Gain,Persil,Arm & Hammer,Downy,Bounce,Fleecy,Snuggle,OxiClean,Dawn,Palmolive,Cascade,Finish,Lysol,Clorox,Windex,Mr. Clean,Febreze,Method,Seventh Generation,Attitude,Nature Clean,Ecover,Glad,Ziploc,Reynolds,Alcan,Duracell,Energizer,Pampers,Huggies,Similac,Enfamil,Gerber,Heinz Baby,Love Child,Baby Gourmet,Colgate,Crest,Sensodyne,Listerine,Oral-B,Dove,Irish Spring,Old Spice,Degree,Secret,Pantene,Head & Shoulders,Gillette,Tylenol,Advil,Purina,Pedigree,Royal Canin,Iams,Blue Buffalo,Fancy Feast,Whiskas,Friskies,Sheba,Temptations,Cesar`
+ .split(/,\s*/).filter((b,i,a)=>a.indexOf(b)===i)
+// Everyday words that are also brands only count at the start of a name.
+const startOnly=new Set("Kind,Prime,Post,Flow,Magic,Secret,Method,Degree,Wonder,Royal,Premium Plus,Quest,Silk,Astro,Gain,Dawn,Bounce,Finish,Pace,Diana,Olympic,Crush,Mug,Monster,Dare,Promise,Vita,Sunset,Attitude,Thomas,PC,Dove,Crest,Excel,Glad,Primo,Goldfish,Temptations,Breton,Avalon,Yogi,Purex,Cascade,Christie,Rogers,Angie's,Mary's,Dad's,Cesar,Oasis,Stash".split(','))
+const brandRules=brandNames.map(name=>{
+ const forms=[...new Set([norm(name),norm(name.replace(/['’.]/g,'')),norm(name.replace(/&/g,' and '))])].filter(Boolean)
+ return {name,test:new RegExp((startOnly.has(name)?'(?:^| or )':'(?:^| )')+'(?:'+forms.join('|')+')(?= |$)')}
+}).sort((a,b)=>b.name.length-a.name.length)
+const brandCache=new Map()
+// Every brand a name mentions. A flyer line can cover two.
+function brandsIn(name){
+ if(!brandCache.has(name)){
+  if(brandCache.size>40000)brandCache.clear()
+  const text=norm(name),found=[]
+  for(const b of brandRules)if(b.test.test(text)&&!found.some(f=>norm(f).includes(norm(b.name))))found.push(b.name)
+  brandCache.set(name,found.map(b=>({Coke:'Coca-Cola',PC:"President's Choice",GoldEgg:'Gold Egg'})[b]||b))
+ }
+ return brandCache.get(name)
+}
+const withoutBrand=text=>{let t=norm(text);for(const b of brandRules)if(b.test.test(t)){t=t.replace(b.test,' ').replace(/\s+/g,' ').trim();break}return t}
+// What to look for when a search is nothing but a brand and another brand will do.
+const plainKind=[[/^(?:lay s|lays|ruffles|old dutch|pringles|miss vickie|hardbite|hawkins|covered bridge|kettle)/,'potato chips'],[/^(?:doritos|tostitos|takis|que pasa)/,'tortilla chips'],[/^cheetos/,'cheese puffs'],[/^(?:orville|smartfood|skinny pop|angie)/,'popcorn'],
+ [/^(?:coke|coca cola|pepsi)/,'cola'],[/^(?:7 ?up|sprite|crush|fanta|canada dry|schweppes|a w|dr pepper|mug|mountain dew)/,'pop'],[/^(?:gatorade|powerade|prime|biosteel)/,'sports drink'],[/^(?:red bull|monster|rockstar|celsius|alani)/,'energy drink'],
+ [/^(?:goldfish|ritz|triscuit|cheez|breton|wheat thins)/,'crackers'],[/^(?:oreo|chips ahoy|dad)/,'cookies'],[/^(?:breyers|haagen|ben|chapman|magnum)/,'ice cream'],[/^(?:activia|oikos|iogo|liberte|astro|yoplait|siggi)/,'yogurt'],[/^(?:bubly|lacroix|la croix|perrier|spindrift)/,'sparkling water'],
+ [/^(?:nutella)/,'hazelnut spread'],[/^(?:charmin|cashmere|cottonelle|purex)/,'toilet paper'],[/^bounty/,'paper towels'],[/^(?:tide|persil|gain)/,'laundry detergent'],[/^(?:eggo)/,'waffles'],[/^(?:delissio|dr oetker)/,'frozen pizza'],[/^(?:cheerios|special k)/,'cereal'],[/^(?:kraft dinner|kd)/,'macaroni and cheese'],[/^(?:heinz)/,'ketchup'],[/^(?:philadelphia)/,'cream cheese'],[/^(?:pampers|huggies)/,'diapers']]
+const plainSearch=want=>{const rest=withoutBrand(want);return rest||plainKind.find(([t])=>t.test(norm(want)))?.[1]||''}
+
+const meats='Beef|Pork|Chicken|Turkey & other poultry|Lamb, goat & other|Deli meats|Bacon, ham & sausage|Canned fish & meat'.split('|')
+const dairy='Milk|Cheese|Butter & margarine|Yogurt|Cream & coffee creamer|Sour cream|Ice cream & desserts'.split('|')
+const baked='Bread|Buns, rolls & bagels|Tortillas & flatbread|Cakes, pies & pastries|Cookies & biscuits|Crackers|Waffles & dough|Pizza'.split('|')
+const made='Meals & entrees|Appetizers & dumplings|Party trays & ready meals|Soup, broth & gravy|Sauces & condiments|Dips & spreads|Bars & snack packs|Chocolate|Candy & gum|Chips, popcorn & pretzels|Other snacks'.split('|')
+const grain='Cereal|Oats & granola|Pasta, rice & noodles|Baking supplies|Flour & sugar'.split('|')
+const foods=[...meats,...dairy,...baked,...made,...grain,'Eggs','Egg whites & liquid eggs','Fruit','Vegetables','Potatoes, onions & roots','Salads & herbs','Fruit & vegetables','Fries & potatoes','Plant-based milk','Plant-based & tofu','Fish & seafood','Juice','Coffee','Tea & hot chocolate','Honey & syrup','Oils & vinegar','Nuts & dried fruit','Dried fruit & nuts','Nut butters & spreads','Canned vegetables & beans','Canned fruit & coconut milk','Spices & seasoning','Formula & baby food']
+// "types" says which foods a preference matters for. Everything else is left alone.
+const dietRules={
+ organic:{name:'Organic',types:foods,has:/\b(?:organic|biologique|bio)\b/,skip:/\b(?:salt|water|baking (?:soda|powder)|yeast)\b/},
+ range:{name:'Free range',types:['Eggs','Chicken','Turkey & other poultry'],has:/\b(?:free range|pasture raised|pastured)\b/},
+ run:{name:'Free run or better',types:['Eggs','Egg whites & liquid eggs','Chicken','Turkey & other poultry'],has:/\b(?:free run|free range|cage free|pasture raised|pastured)\b/},
+ grass:{name:'Grass fed',types:['Beef','Lamb, goat & other','Milk','Butter & margarine'],has:/\bgrass fed\b/},
+ antibiotic:{name:'Raised without antibiotics',types:meats,has:/\b(?:without (?:the use of )?antibiotics?|antibiotic free|no antibiotics?|rwa)\b/},
+ halal:{name:'Halal',types:[...meats,'Meals & entrees','Appetizers & dumplings'],has:/\bhalal\b/},
+ kosher:{name:'Kosher',types:[...meats,'Cheese','Meals & entrees'],has:/\bkosher\b/,skip:/\bsalt\b/},
+ gluten:{name:'Gluten free',types:[...baked,...made,...grain],has:/\b(?:gluten free|sans gluten)\b/,skip:/\b(?:rice|sugar|quinoa|yeast|cornstarch|baking soda|honey|buckwheat)\b/},
+ lactose:{name:'Lactose or dairy free',types:dairy,has:/\b(?:lactose free|dairy free|non dairy|plant based|vegan|lactaid)\b/},
+ vegan:{name:'Vegan',types:[...meats,...dairy,...baked,...made,'Eggs','Fish & seafood'],has:/\b(?:vegan|plant based)\b/},
+ sugar:{name:'No added sugar',types:['Juice','Pop','Yogurt','Nut butters & spreads','Cereal','Oats & granola','Canned fruit & coconut milk','Plant-based milk','Sauces & condiments','Energy & sports drinks'],has:/\b(?:no (?:added )?sugar|sugar free|zero sugar|unsweetened|without added sugar|diet)\b/}
+}
+// Preferences that make sense for this item.
+const dietsFor=(type,want='')=>Object.keys(dietRules).filter(id=>dietRules[id].types.includes(type)&&!dietRules[id].skip?.test(norm(want)))
+const dietOk=(name,ids)=>{const text=norm(name);return ids.every(id=>dietRules[id].has.test(text))}
+
+// What it costs to bring home the amount needed. m is a unit price record, need is {unit,one,packs}.
+function offerCost(m,price,need,n=1){
+ if(!m||m.unit!==need.unit||!(price>0))return null
+ const total=need.one*need.packs*n
+ if(!m.size)return {cost:Math.round(m.rate*total),k:n,exact:true,loose:true}
+ const one=m.unit==='each'?m.size:m.container||m.size,packs=Math.round(m.size/one)||1,close=Math.abs(one-need.one)<=need.one*.15
+ if(!close&&(need.packs>1||packs>1||one>need.one*1.7||one<need.one*.45))return null
+ // A 200 g bag stands in for a 235 g one, but a 500 mL carton means buying two for 1 L.
+ const k=Math.max(1,Math.ceil(total/m.size-.2))
+ return {cost:price*k,k,exact:close&&Math.abs(m.size*k-total)<=total*.03}
+}
+// lines: [[{store,cost}, …best first], …]. A null cost is a price without a size and never enters a total.
+const priced=rows=>rows.filter(r=>r.cost>0&&!r.skip)
+function planCheapest(lines){
+ const picks=lines.map(rows=>priced(rows).reduce((a,b)=>!a||b.cost<a.cost?b:a,null)),got=picks.filter(Boolean)
+ return {picks,total:got.reduce((n,r)=>n+r.cost,0),found:got.length,stops:[...new Set(got.map(r=>r.store))]}
+}
+// Every store, most of the list first, then the lowest total.
+function planStores(lines){
+ return [...new Set(lines.flatMap(rows=>priced(rows).map(r=>r.store)))].map(store=>{
+  const picks=lines.map(rows=>priced(rows).filter(r=>r.store===store).reduce((a,b)=>!a||b.cost<a.cost?b:a,null)),got=picks.filter(Boolean)
+  return {store,picks,total:got.reduce((n,r)=>n+r.cost,0),found:got.length}
+ }).sort((a,b)=>b.found-a.found||a.total-b.total)
+}
+// Basket end.
 const limits=new Map()
 const settingsKey='marketlist.package.limits.v1'
 try{
@@ -2616,7 +2971,7 @@ function packageMeasure(name){
  if(/\d\s*[-–/]\s*\d|(?:\/|\bper)\s*(?:\d+\s*)?(?:kg|g|lb|ml|l)\b|\b\d+\s+for\b/.test(text))return null
  if(/\d.*\b(?:or|to)\b.*\d/.test(text))return null
  const sizes=[...text.matchAll(/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*(ml|l|litres?|liters?|kg|g|grams?|lbs?)\b(?:\s*[x×]\s*(\d+)\b)?/g)]
- const count=text.match(/\b(\d+)\s*[- ]?(?:pk|ct|count|pack|each|ea|eggs?|pieces?|pcs?|cans?|bottles?)\b/)?.[1]||text.match(/\bpack of\s+(\d+)\b/)?.[1]
+ const count=text.match(/\b(\d+)\s+(?:(?:mega|double|triple|giant|jumbo|huge|ultra|regular|super|big|family|plus|strong)\s+)*rolls\b/)?.[1]||text.match(/\b(\d+)\s*[- ]?(?:pk|ct|count|pack|each|ea|eggs?|pieces?|pcs?|cans?|bottles?)\b/)?.[1]||text.match(/\bpack of\s+(\d+)\b/)?.[1]
  if(!sizes.length)return +count>0?{unit:'each',size:+count,container:+count}:null
  // Stores often repeat the size ("Milk 2l 2 L", "355 mL, 12 Pack 355 mL"), so agreeing sizes count once.
  const read=sizes.map(([,front,n,u,back])=>({
@@ -2732,5 +3087,5 @@ loadSharedPrices()
 loadCatalogue()
 loadCollected()
 checkWorker()
-drawBasket()
+drawPrefs();drawBasket()
 </script></html>

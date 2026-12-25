@@ -169,10 +169,30 @@ response counts as an attempt only. Online prices may differ from branch prices.
 
 ## Page layout
 
-Three tabs. List opens first: type an item, choose a size or any size, and it is
-added with its best current price. Shop has search, aisles and product cards. More has
+Three tabs. List opens first: type what you need, choose a kind or size, and its price at
+every store appears. Browse has search, aisles and product cards. More has
 nearby stores, price sources and raw flyers. The list is saved on the device.
 Ended flyer deals are hidden, and the page fetches new flyers when most have ended.
+
+## Comparing a whole list
+
+The code between `// Basket start.` and `// Basket end.` holds brands, food preferences and
+the sums. `compareLine` finds one offer per store for the amount needed. **Where to shop**
+then shows the cheapest price for each item at any number of stores, or one store ranked by
+how many items it has a price for, then by total.
+
+- Sizes must match within 15%, or several smaller packs are counted. Fresh food compares per lb.
+- A price with no size is marked `*` and is left out of totals when it looks like a different amount.
+- Items of a different kind (margarine for butter) are listed but never counted.
+- "Only this brand" starts on when a brand is typed. Off, it accepts other brands of the same food.
+- Food preferences go by words in the product name and only affect foods they matter for.
+- A store between flyers uses its next flyer if that starts within three days, marked "Starts".
+- In Alberta, BC price book entries fill gaps as labelled estimates. A preference turns this off.
+
+## Superstore
+
+Superstore's website refuses automated requests, so the app does not read it. Its prices come
+from its weekly flyer, from shopper reports, and from the BC price book (about 485 products).
 
 ## Brand-wide sales
 
@@ -197,7 +217,8 @@ Chip, sports drink, ice cream and yogurt brands cover all their flavours. Cards 
 
 - `backend/regions.mjs` lists 31 cities. `backend/refresh-flyers.mjs` gathers their
   grocery and drugstore flyers, plus Open Prices shopper reports from the past 90 days,
-  into `flyer-prices.json`.
+  into `flyer-prices.json`. It also searches the feed for about 60 common foods, because
+  only search results say "per lb" or "2 for". These join flyer rows by item id, as `sold`.
 - `backend/refresh-shelf.mjs` gathers online prices into `shelf-prices.json`.
 - The "Refresh prices" workflow runs both on Monday, Thursday and Friday at 14:17 UTC.
 - The page can show one city or a whole province. In a province view, a deal names its

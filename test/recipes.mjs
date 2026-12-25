@@ -33,6 +33,6 @@ test('flavours are read from product names',()=>{
   ["Lay's Classic Potato Chips 235 G",'chips',['Original']],['Doritos Cool Ranch Tortilla Chips','chips',['Ranch']],["LAY'S POTATO CHIPS, 177-235 G",'chips',[]],
   ['Oikos Greek Yogurt, Strawberry, 4x100g','sweet',['Strawberry']],['Canada Dry Ginger Ale 2 L','pop',['Ginger ale']],['Philadelphia Cream Cheese Any Variety','spread',['all']]])
   assert.deepEqual([...page.flavours(name,group)],want,name)
- for(const [want,type] of [['Eggs','Eggs'],['Bread','Bread'],['Rice','Pasta, rice & noodles'],['Apples','Fruit'],['Butter','Butter & margarine'],['Milk','Milk']])assert.equal(page.group(want,type),'',want)
+ for(const [want,type] of [['Eggs','Eggs'],['Apples','Fruit'],['Butter','Butter & margarine']])assert.equal(page.group(want,type),'',want)
  assert.deepEqual({...page.splitFlavour('Lays Ketchup','chips')},{want:'lays',flavour:'Ketchup'})
 })

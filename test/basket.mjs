@@ -1,0 +1,43 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+const between=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b))
+const page=runInNewContext(html.match(/const norm=.*/)[0]+'\n'+between('// Basket start.','// Basket end.')+
+ ';({brands:n=>[...brandsIn(n)],plain:plainSearch,diets:(t,w)=>[...dietsFor(t,w)],ok:dietOk,cost:offerCost,cheap:planCheapest,stores:planStores})')
+const plainObject=x=>JSON.parse(JSON.stringify(x))
+
+test('brands are found in product names, and everyday words are not brands',()=>{
+ for(const [name,want] of [["Lay's Classic Potato Chips 235 G",["Lay's"]],['LAYS KETCHUP',["Lay's"]],['Natrel 2% Milk',['Natrel']],['Old Dutch or Lay\'s Potato Chips',['Old Dutch',"Lay's"]],
+  ['PC® COFFEE PODS',["President's Choice"]],['Organic silk tofu',[]],['Bananas',[]],['Coke Zero',['Coca-Cola']],['Free from secret spices',[]]])
+  assert.deepEqual([...page.brands(name)].sort(),[...want].sort(),name)
+})
+test('switching a brand off searches for the kind of food',()=>{
+ assert.equal(page.plain('Lays'),'potato chips');assert.equal(page.plain('Natrel milk'),'milk');assert.equal(page.plain('Doritos'),'tortilla chips');assert.equal(page.plain('eggs'),'eggs')
+})
+test('food preferences only touch foods they matter for',()=>{
+ assert.ok(page.diets('Eggs').includes('range'));assert.ok(!page.diets('Toilet paper').length);assert.ok(!page.diets('Fruit').includes('halal'))
+ assert.ok(page.ok('Free Range Large Brown Eggs',['range','run']));assert.ok(!page.ok('Free Run Eggs',['range']));assert.ok(page.ok('Free-Run Eggs',['run']))
+ assert.ok(!page.ok('Large White Eggs',['organic']));assert.ok(page.ok('Anything',[]))
+})
+test('prices are for the amount needed',()=>{
+ const need={unit:'mL',one:2000,packs:1},m=(size,container=size)=>({unit:'mL',size,container})
+ assert.deepEqual(plainObject(page.cost(m(2000),500,need)),{cost:500,k:1,exact:true})
+ assert.equal(page.cost(m(1000),300,need).cost,600)
+ assert.equal(page.cost(m(1890),500,need).k,1)
+ assert.equal(page.cost(m(2000),500,need,3).cost,1500)
+ assert.equal(page.cost(m(4000),600,need),null);assert.equal(page.cost(m(355),100,need),null)
+ assert.equal(page.cost({unit:'g',size:2000},500,need),null)
+ assert.equal(page.cost({unit:'g',rate:500/453.59237},500,{unit:'g',one:907.18474,packs:1}).cost,1000)
+})
+const row=(store,cost,more)=>({store,cost,...more})
+test('cheapest overall takes the best price anywhere, one store ranks by coverage then total',()=>{
+ const lines=[[row('A',100),row('B',200)],[row('B',300),row('A',500)],[row('A',400),row('C',90,{skip:true}),row('D',null)]]
+ const cheap=page.cheap(lines),stores=page.stores(lines)
+ assert.equal(cheap.total,800);assert.deepEqual([...cheap.stops],['A','B'])
+ assert.deepEqual(plainObject(stores.map(s=>[s.store,s.found,s.total])),[['A',3,1000],['B',2,500]])
+ assert.ok(cheap.total<=stores[0].total)
+ assert.equal(page.cheap([[]]).found,0)
+})
