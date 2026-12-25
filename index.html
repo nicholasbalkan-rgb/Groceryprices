@@ -14,6 +14,8 @@
 <div class=row><h2>Find groceries</h2><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></div>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
 <div class=bar><input type=search class=grow id=find placeholder="Search for eggs, apples, Pepsi…" autocomplete=off aria-label="Search groceries"><select id=chain aria-label="Store"></select></div>
+<div class=bar><label>Sort <select class=sortOffers id=findSort aria-label="Sort groceries"></select></label><button class=tiny onclick="openLimit('find')">Max container size</button></div>
+<small>Prices are grouped by mL, gram or item. Check sizes read from product labels.</small>
 <button id=refreshFlyers hidden>Load latest local flyers</button>
 <div class=bar id=quick></div>
 <details id=references>
@@ -25,6 +27,7 @@
 <input hidden type=file id=priceFile accept=".json,application/json"><button id=forgetPrices hidden>Clear imports</button></div>
 <small><a href="https://github.com/ameerhamzagh3-png/weekday-fork-prices" target=_blank rel=noopener>Weekday Fork</a> · <a href="https://prices.openfoodfacts.org/" target=_blank rel=noopener>Open Prices (ODbL)</a> · Nearby checks up to 100 reports within 25 km of Calgary or Kelowna in the past 90 days. · BC reference prices may differ from your store. Imported prices stay on this device.</small>
 <div class=bar><input class=grow id=refQuery type=search placeholder="Search collected prices" aria-label="Search collected prices"><select id=refStore aria-label="Filter collected prices by store"></select></div>
+<div class=bar><label>Sort <select class=sortOffers id=refQuerySort aria-label="Sort regular prices"></select></label><button class=tiny onclick="openLimit('refQuery')">Max container size</button></div>
 <small id=sharedStatus></small><small id=refStatus role=status></small><div id=refList class=scroll></div>
 </details>
 <details><summary>Check regular &amp; sale prices</summary>
@@ -73,7 +76,8 @@
 <div><section><h2>Your shopping plan</h2><div id=plan></div></section>
 <section><div class=row><h2>Best unit price</h2><select id=unitItem></select></div><p class=sub id=unitInfo></p><div id=ranking class=scroll></div></section></div></div>
 <section id=browse><h2>Search all flyer listings</h2><p class=sub>These are raw ad entries. Some include non-food products, duplicate ads or prices for multiple units. Confirm size, price and eligibility before adding to the comparison.</p>
-<div class=bar><input id=search class=grow placeholder="Try chicken, coffee or apples"><select id=filter></select></div><div id=found class=list></div>
+<div class=bar><input id=search class=grow placeholder="Try chicken, coffee or apples"><select id=filter></select></div><div class=bar><label>Sort <select class=sortOffers id=searchSort aria-label="Sort flyers"></select></label><button class=tiny onclick="openLimit('search')">Max container size</button></div>
+<div id=found class=list></div>
 <details id=editor><summary>Confirm a listing or enter a shelf price</summary>
 <form id=edit><div class=bar>
 <input required id=group placeholder="List item e.g. Chicken" list=groups><datalist id=groups></datalist>
@@ -293,8 +297,9 @@ function showPrices(message=''){
  $('refStore').replaceChildren(new Option('All stores',''),...stores.map(s=>new Option(s,s)))
  if(stores.includes(store))$('refStore').value=store
  const words=norm($('refQuery').value).split(' ')
- const hits=all.filter(x=>(!$('refStore').value||x.store===$('refStore').value)&&
-   words.every(w=>norm([x.name,x.group,x.store,x.area,x.sku].join(' ')).includes(w)))
+ const hits=sortOffers(all.filter(x=>(!$('refStore').value||x.store===$('refStore').value)&&
+   words.every(w=>norm([x.name,x.group,x.store,x.area,x.sku].join(' ')).includes(w))).filter(rawFits),$('refQuerySort').value)
+ suggestedUnits.refQuery=hits.map(measureOffer).find(Boolean)?.unit
  $('refStatus').textContent=message+' '+hits.length+' matches · '+published.length+' shared · '+fromCollector.length+' from Chrome · '+nearbyPrices.length+' nearby · '+captures.length+' imported · '+bcPrices.length+' BC entries'
  $('forgetPrices').hidden=!captures.length
  const list=$('refList')
@@ -314,7 +319,9 @@ function showPrices(message=''){
   label.textContent=x.nearby?'Reported regular':x.bc?'BC regular':comparison(x.current,x.regular)||'Online · regular unknown'
   const action=document.createElement('small')
   action.textContent='Review →'
-  info.append(title,meta,label)
+  const rate=document.createElement('small')
+  rate.textContent=unitLabel(unitInfoFor(x))
+  info.append(title,meta,label,rate)
   price.append(action)
   button.append(info,price)
   button.onclick=()=>{
@@ -325,6 +332,7 @@ function showPrices(message=''){
    $('cost').value=x.current/100
    $('regular').value=x.regular?x.regular/100:''
    $('terms').value='Online · '+x.at.slice(0,10)+(x.size?' · '+x.size:'')
+   fillMeasure(x)
    $('group').value=groups().find(g=>norm(g)===norm(x.group||''))||''
    previewSavings()
    $('editor').open=true
@@ -524,13 +532,14 @@ $('edit').oninput=previewSavings
 $('edit').onreset=()=>{$('saving').textContent=''}
 function browse(){
  const match=productMatcher($('search').value)
- const matches=market.offers.concat(market.upcoming||[]).map((x,i)=>({x,i})).filter(({x,i})=>($('filter').selectedIndex===0||$('filter').value===x[0])&&match(flyerIndex[i])&&rawFits(flyerIndex[i]))
- $('found').innerHTML='<small>'+matches.length+' matches · showing up to 100</small>'+matches.slice(0,100).map(({x,i})=>'<div class="line row"><div class=grow><b>'+esc(x[0])+'</b> · '+esc(x[1])+'<small>Ad field '+esc(x[2])+' · ends '+esc(x[3].slice(0,10))+' · <a target=_blank rel=noopener href="https://flipp.com/en-ca/flyer/'+Number(x[4])+'">Flyer</a></small>'+priceLine(Math.round(x[2]*100),x[6])+'</div>'+(x[5]?'<span class=tag>Starts '+esc(x[5].slice(0,10))+'</span>':'<button class=tiny onclick="review('+i+')">Review</button>')+'</div>').join('')
+ const matches=sortOffers(market.offers.concat(market.upcoming||[]).map((x,i)=>({x,i,name:x[1],price:Math.round(x[2]*100),preview:!!x[5]})).filter(({x,i})=>($('filter').selectedIndex===0||$('filter').value===x[0])&&match(flyerIndex[i])&&rawFits(flyerIndex[i])),$('searchSort').value)
+ suggestedUnits.search=matches.map(measureOffer).find(Boolean)?.unit
+ $('found').innerHTML='<small>'+matches.length+' matches · showing up to 100</small>'+matches.slice(0,100).map(({x,i})=>'<div class="line row"><div class=grow><b>'+esc(x[0])+'</b> · '+esc(x[1])+'<small>'+unitLabel(unitInfoFor({name:x[1],price:Math.round(x[2]*100)}))+' · Ad field '+esc(x[2])+' · ends '+esc(x[3].slice(0,10))+' · <a target=_blank rel=noopener href="https://flipp.com/en-ca/flyer/'+Number(x[4])+'">Flyer</a></small>'+priceLine(Math.round(x[2]*100),x[6])+'</div>'+(x[5]?'<span class=tag>Starts '+esc(x[5].slice(0,10))+'</span>':'<button class=tiny onclick="review('+i+')">Review</button>')+'</div>').join('')
 }
 function review(i){
  reviewing=i
  const x=market.offers[i];$('edit').reset();$('editor').open=true;$('shop').value=x[0];$('product').value=x[1];$('cost').value=Number(x[2])||'';$('regular').value=x[6]?x[6]/100:'';previewSavings();const group=sizeGroups().filter(g=>limitFor(sizeGroup(g))&&productMatcher(g)(flyerIndex[i])).sort((a,b)=>b.length-a.length)[0]
- $('group').value=group||x[1];$('amount').value=group?'':1;$('measure').value=group?sizeGroup(group).unit:'each';$('group').focus()
+ $('group').value=group||x[1];$('amount').value=group?'':1;$('measure').value=group?sizeGroup(group).unit:'each';fillMeasure({name:x[1]});$('group').focus()
 }
 $('edit').onsubmit=e=>{
  e.preventDefault()
@@ -615,8 +624,7 @@ function lookup(){
  const q=norm($('find').value),terms=tokens(q)
  const chain=$('chain').value
  const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store))
- const score=x=>(x.preview?10:x.ready?0:5)+(x.first.startsWith(q)?0:x.first.includes(q)?2:4)
- results=available.filter(productMatcher(q)).filter(x=>x.ready?fits(x):rawFits(x)).sort((a,b)=>score(a)-score(b)||(near.get(a.store)?.km??1e6)-(near.get(b.store)?.km??1e6)||a.price-b.price)
+ results=sortOffers(available.filter(productMatcher(q)).filter(x=>x.ready?fits(x):rawFits(x)),$('findSort').value)
  const show=q||chain!=='All stores'||+$('radius').value
  $('count').textContent=show?results.length+' matches across '+uniq(results.map(x=>x.store)).length+' stores':'Search '+available.length.toLocaleString()+' options from '+uniq(available.map(x=>x.store)).length+' stores. Tap a suggestion above or type any product.'
  const host=$('results')
@@ -632,7 +640,7 @@ function lookup(){
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
   const el=document.createElement('button')
   el.className='hit'
-  el.innerHTML='<span><b>'+esc(x.name)+'</b><small>'+esc(x.store+where)+'</small><small>'+esc((x.ready?packText(x)+' · ':'')+x.note)+'</small>'+priceLine(x.price,x.regular)+'</span><span class=price><b>'+price+'</b><small>+ Add</small></span>'
+  el.innerHTML='<span><b>'+esc(x.name)+'</b><small>'+esc(x.store+where)+'</small><small>'+esc((x.ready?packText(x)+' · ':'')+x.note)+'</small>'+priceLine(x.price,x.regular)+'<small><strong>'+unitLabel(unitInfoFor(x))+'</strong></small></span><span class=price><b>'+price+'</b><small>+ Add</small></span>'
   if(x.preview){el.disabled=true;el.querySelector('.price small').textContent='Preview';el.style.background='#faf7ed'}
   else el.onclick=()=>selectHit(i)
   host.append(el)
@@ -861,7 +869,13 @@ function packDetails(x){
  return {one,count:x.size/one}
 }
 function fits(x){
- const l=limitFor(x)
+ let l=limitFor(x)
+ if(!l&&activeMatchers.length){
+  const candidate={name:x.name||x.item,store:x.store||'',item:x.item,first:norm(x.name||x.item)}
+  indexProduct(candidate)
+  const match=activeMatchers.find(g=>g.unit===x.unit&&g.test(candidate))
+  if(match)l=limitFor(match)
+ }
  if(!l)return true
  const {one,count}=packDetails(x)
  return (!l.size||one<=l.size)&&(!l.pack||x.size<=l.pack)&&(!l.count||count<=l.count)
@@ -877,8 +891,8 @@ function packText(x){
 }
 const customSizes=new Map()
 try{for(const [item,unit] of JSON.parse(localStorage.getItem('marketlist.customSizes')||'[]'))if(typeof item==='string'&&['mL','g','each'].includes(unit))customSizes.set(item,unit)}catch{}
-const sizeGroups=()=>uniq([...groups(),...customSizes.keys()]).sort()
-const sizeGroup=item=>rows.find(x=>x.item===item)||{item,unit:customSizes.get(item)}
+const sizeGroups=()=>uniq([...groups(),...initial.map(x=>x.item),...customSizes.keys()]).sort()
+const sizeGroup=item=>rows.find(x=>x.item===item)||initial.find(x=>x.item===item)||{item,unit:customSizes.get(item)}
 $('newLimit').onclick=()=>{
  const name=$('newName').value.trim()
  if(!name)return $('newName').focus()
@@ -890,9 +904,10 @@ $('newLimit').onclick=()=>{
  showSizeGroups();$('sizeCategory').value=g;sizeControls();$('sizeMessage').textContent='Select a limit, then apply it.';$('customSection').open=false
 }
 function showSizeGroups(){
+ rebuildMatchers();showPrices()
  const selected=$('sizeCategory').value
  $('sizeCategory').innerHTML=options(sizeGroups(),selected)
- if(!selected&&groups().includes('Milk'))$('sizeCategory').value='Milk'
+ if(!selected)$('sizeCategory').value=activeMatchers[0]?.item||'Milk'
  sizeControls()
 }
 function sizeControls(){
@@ -945,31 +960,111 @@ function commitLimit(clear){
  let msg=x.item+' · '+describe(x)
  try{localStorage.setItem(settingsKey,JSON.stringify([...limits]))}catch{msg+=' · session only'}
  for(const c of cart)if(c.pin!=null&&!fits(rows[c.pin])){delete c.pin;msg+=' · comparing other sizes'}
- sizeControls();draw();browse();$('unitItem').value=x.item;rank()
+ rebuildMatchers();sizeControls();draw();browse();showPrices();$('unitItem').value=x.item;rank()
  $('sizeMessage').textContent=msg+' · '+rows.filter(y=>y.item===x.item&&fits(y)).length+' confirmed packages fit. Check search for flyer offers.'
 }
 $('sizeCategory').onchange=()=>{sizeControls();$('sizeMessage').textContent=''}
 $('limitForm').onsubmit=e=>{e.preventDefault();commitLimit(false)}
 $('sizeReset').onclick=()=>commitLimit(true)
-function rawFits(x){
- if(!limits.size)return true
- const matches=sizeGroups().filter(g=>productMatcher(g)(x)).sort((a,b)=>b.length-a.length)
- if(!matches.length)return true
- const group=sizeGroup(matches[0])
- if(!limitFor(group))return true
- const s=x.name.toLowerCase().replace(/(\d),(\d)/g,'$1.$2')
- if(/\d\s*[-/]\s*\d/.test(s))return false
- if(group.unit==='each'){
-  const qty=s.match(/\b(\d+)\s*(?:pk|count|ct|pack|eggs?)\b/)
-  return !!qty&&fits({...group,container:0,size:+qty[1]})
+// Use the total quantity for price comparisons and one container for size limits.
+function packageMeasure(name){
+ const text=String(name).toLowerCase().replace(/(\d),(\d)/g,'$1.$2')
+ if(/\d\s*[-–/]\s*\d|(?:\/|\bper)\s*(?:\d+\s*)?(?:kg|g|lb|ml|l)\b|\b\d+\s+for\b/.test(text))return null
+ if(/\d.*\b(?:or|to)\b.*\d/.test(text))return null
+ const sizes=[...text.matchAll(/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*(ml|l|litres?|liters?|kg|g|grams?|lbs?)\b(?:\s*[x×]\s*(\d+)\b)?/g)]
+ const count=text.match(/\b(\d+)\s*[- ]?(?:pk|ct|count|pack|each|ea|eggs?|pieces?|pcs?|cans?|bottles?)\b/)?.[1]||text.match(/\bpack of\s+(\d+)\b/)?.[1]
+ if(!sizes.length)return +count>0?{unit:'each',size:+count,container:+count}:null
+ if(sizes.length!==1)return null
+ const [,front,n,u,back]=sizes[0]
+ if(front&&back)return null
+ const unit=/^(ml|l|litres?|liters?)$/.test(u)?'mL':'g'
+ const one=+n*(u.startsWith('lb')?453.59237:u==='kg'||u.startsWith('l')?1000:1)
+ const packs=Number(front||back||count||1)
+ return one>0&&packs>0?{unit,size:one*packs,container:one}:null
+}
+function measureOffer(x){
+ if(x.ready)return x
+ if(x.size==='per kg'||x.size==='per litre')return null
+ if(x.per || /^(?:per |approx\.)/i.test(x.size))return null
+ const named=packageMeasure(x.name)
+ const listed=typeof x.size==='string'?packageMeasure(x.size):null
+ if(named&&listed&&named.unit===listed.unit&&named.size!==listed.size&&named.container!==listed.size)return null
+ return named||listed
+}
+function unitInfoFor(x){
+ const price=x.price??x.current
+ if((x.size==='per kg'||x.size==='per litre')&&price>0){
+  return {unit:x.size==='per kg'?'g':'mL',rate:price/1000,container:null}
  }
- const m=[...s.matchAll(/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*(ml|l|litres?|liters?|kg|g|lb)\b/g)]
- if(m.length!==1)return false
- const [,count,n,u]=m[0]
- if((group.unit==='mL')!==/^(ml|l|litres?|liters?)$/.test(u))return false
- const one=Math.round(+n*(u==='lb'?453.592:u==='kg'||u.startsWith('l')?1000:1))
- const packs=+(count||s.match(/(?:pack of\s+)(\d+)/)?.[1]||s.match(/(\d+)\s*(?:pk|pack)\b/)?.[1]||1)
- return fits({...group,container:one,size:one*packs})
+ const measure=measureOffer(x)
+ if(!measure||!(price>0)||!Number.isFinite(price))return null
+ return {...measure,rate:price/measure.size}
+}
+function fillMeasure(x){
+ const measure=measureOffer(x)
+ if(!measure||!Number.isInteger(measure.size)||measure.size>100000)return
+ $('measure').value=measure.unit
+ $('amount').value=measure.size
+ $('containers').value=Math.round(measure.size/measure.container)
+}
+function unitLabel(info){
+ if(!info)return 'Unit price unavailable'
+ const rate=info.rate
+ return Number(rate.toFixed(4))+'¢/'+(info.unit==='each'?'item':info.unit)
+}
+function sortOffers(items,mode){
+ const order={mL:0,g:1,each:2}
+ return items.map(x=>({x,m:unitInfoFor(x)})).sort((a,b)=>{
+  const preview=Number(!!a.x.preview)-Number(!!b.x.preview)
+  if(preview)return preview
+  if(mode==='price')return (a.x.price||a.x.current||Infinity)-(b.x.price||b.x.current||Infinity)
+  if(!a.m||!b.m)return Number(!a.m)-Number(!b.m)
+  if(a.m.unit!==b.m.unit)return order[a.m.unit]-order[b.m.unit]
+  if(mode==='small'||mode==='large'){
+   if(!a.m.container||!b.m.container)return Number(!a.m.container)-Number(!b.m.container)
+   const delta=a.m.container-b.m.container
+   if(delta)return mode==='large'?-delta:delta
+  }
+  return a.m.rate-b.m.rate
+ }).map(entry=>entry.x)
+}
+function rawFits(x){
+ if(!activeMatchers.length)return true
+ let match=x
+ if(!match.keys){
+  match={name:x.name,store:x.store,first:norm(x.name),item:x.group}
+  indexProduct(match)
+ }
+ const g=activeMatchers.find(entry=>entry.test(match))
+ if(!g)return true
+ const m=measureOffer(x)
+ return !!m&&g.unit===m.unit&&fits({...m,item:g.item})
+}
+const suggestedUnits={}
+let activeMatchers=[]
+function rebuildMatchers(){
+ activeMatchers=sizeGroups().map(sizeGroup).filter(x=>limitFor(x))
+   .sort((a,b)=>b.item.length-a.item.length).map(x=>({item:x.item,unit:x.unit,test:productMatcher(x.item)}))
+}
+function openLimit(input){
+ const query=$(input).value.trim()
+ const index=sizeGroups().findIndex(item=>norm(item)===norm(query))
+ if(!query||index>=0)return editSize(index<0?Math.max(0,$('sizeCategory').selectedIndex):index)
+ $('sizePanel').open=true
+ $('customSection').open=true
+ $('newName').value=query
+ const unit=input==='find'?results.map(measureOffer).find(Boolean)?.unit:suggestedUnits[input]
+ $('newUnit').value=unit||'each'
+ $('newUnit').focus()
+ $('sizePanel').scrollIntoView({block:'center'})
+}
+for(const select of document.querySelectorAll('.sortOffers')){
+ select.innerHTML='<option value="unit">Lowest unit price</option><option value="price">Lowest package price</option><option value="small">Smallest container</option><option value="large">Largest container</option>'
+ select.onchange=()=>{
+  for(const other of document.querySelectorAll('.sortOffers'))other.value=select.value
+  limit=35;refLimit=30;lookup();browse();showPrices()
+  for(const id of ['results','found','refList'])$(id).scrollTop=0
+ }
 }
 
 setup()
