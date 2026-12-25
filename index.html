@@ -1256,6 +1256,18 @@ function searchCatalog(spoken,available,loose=false){
  if(ask.without.length)pool=pool.filter(x=>!ask.without.some(w=>x.words?.has(w)))
  const run=text=>{
   const own={texts:[text],...searchEveryday(text,pool)},brand=onlyBrand(text)
+  // Few stores write "frozen" on frozen peas or "canned" on canned corn, so go by where they are kept.
+  const kept=norm(text).match(/^(?:(frozen|canned) (.+)|(.+) (frozen|canned))$/)
+  if(kept){
+   const shelf=(kept[1]||kept[4])==='frozen'?x=>x.aisle==='Frozen':x=>/^Canned/.test(x.type)
+   const plain=searchEveryday(kept[2]||kept[3],pool.filter(shelf)),same=new Set([...own.exactKind,...own.matched].filter(shelf)),all=[...new Set([...same,...plain.matched])]
+   if(all.length){
+    const count=new Map()
+    for(const x of all)count.set(x.type,(count.get(x.type)||0)+1)
+    const kind=own.kind&&count.has(own.kind)?own.kind:[...count].sort((a,b)=>b[1]-a[1])[0][0]
+    return {...own,texts:[text,kept[2]||kept[3]],matched:[...new Set([...own.matched,...all])],kind,exactKind:all.filter(x=>x.type===kind)}
+   }
+  }
   if(!brand)return own
   // "Old Spice" is not a spice. A brand alone means everything it makes, led by its main product.
   const seen=new Set(),matched=[...own.matched.filter(x=>x.wanted),...pool.filter(x=>hasBrand(x,brand))]
@@ -1789,27 +1801,37 @@ function compareLine(line){
  const known=[],loose=[]
  const words=(info.want||info.product)+' '+info.flavour+' '+diets.map(d=>dietRules[d].name).join(' '),odd=new Map(list.map(x=>[x,oddOne(x.name,words,type)]))
  const plain=list.filter(x=>!odd.get(x)),need=needFor(info,plain.length?plain:list)
+ const any=!info.size,others=[]
  for(const x of list){
   // "177-235 g" on a brand-wide sale covers the 235 g bag.
   const m=unitInfoFor(x),spans=isDeal(x)&&!m&&need?sizeSpans(x.name):[]
+  if(any){
+   // "177-235 g" covers any size in between, so take the one nearest the usual.
+   const span=spans.find(s=>s[2]===need.unit),pack=packCount(x.name)||1,low=span&&[Math.min(span[1],Math.max(span[0],need.one*need.packs/pack)),0,span[2]]
+   known.push({x,store:x.store,...anySizeCost(low?{unit:low[2],size:low[0]*pack,rate:x.price/low[0]/pack}:m,x.price,need,line.n),unsure:!m&&!low,odd:odd.get(x)})
+   continue
+  }
   const span=spans.some(([lo,hi,u])=>u===need.unit&&lo<=need.one*1.03&&hi>=need.one*.97)&&(packCount(x.name)||1)===need.packs
   const c=span?{cost:x.price*line.n,k:line.n,exact:true}:need&&offerCost(m,x.price,need,line.n)
   if(c)known.push({x,store:x.store,...c,odd:odd.get(x)})
   else if(!m&&!spans.length&&!/\d\s*(?:ml|l|g|kg|oz|lbs?)(?![a-wyz])/i.test(x.name))loose.push({x,store:x.store,cost:x.price*line.n,k:line.n,unsure:true,odd:odd.get(x)})
+  // The right product in another size is shown, so a store never looks as if it has none.
+  else others.push({x,store:x.store,cost:null,k:line.n,other:true,odd:odd.get(x)})
  }
- const sure=known.filter(r=>!r.odd).map(r=>r.cost).sort((a,b)=>a-b),mid=sure[sure.length>>1]||0,rows=new Map()
+ const sure=known.filter(r=>!r.odd&&!r.unsure&&!r.tier).map(r=>r.rank||r.cost).sort((a,b)=>a-b),mid=sure[sure.length>>1]||0,rows=new Map()
  // A bare flyer price far below the rest is usually for a smaller thing.
  // Priced per lb elsewhere, a lone price could be one apple or a tray, so it stays out of the totals.
  const maybe=loose.map(r=>need?.lb||mid&&(r.cost<mid*.55||r.cost>mid*2.2)?{...r,cost:null}:r).filter(r=>r.cost||info.size||need?.lb)
  const style=x=>type!=='Pop'?0:(norm(x.name).match(/\b(?:diet|zero|caffeine free)\b/g)||[]).reduce((n,w)=>n+(norm(words).includes(w)?-1:1),0)
- const rank=(a,b)=>a.odd-b.odd||Number(!!a.x.away)-Number(!!b.x.away)||Number(!!a.unsure)-Number(!!b.unsure)||(a.cost||a.x.price)-(b.cost||b.x.price)||style(a.x)-style(b.x)
- for(const r of [...known,...maybe].sort(rank))
+ const rank=(a,b)=>a.odd-b.odd||Number(a.tier===2)-Number(b.tier===2)||Number(!!a.x.away)-Number(!!b.x.away)||Number(!!a.unsure)-Number(!!b.unsure)||(a.rank||a.cost||a.x.price)-(b.rank||b.cost||b.x.price)||style(a.x)-style(b.x)
+ if(any)for(const r of known)if(r.unsure&&(need?.lb||mid&&(r.cost<mid*.55||r.cost>mid*2.2)))r.tier=2
+ for(const r of [...[...known,...maybe].sort(rank),...others.sort(rank)])
   if(!rows.has(r.store))rows.set(r.store,{...r,ships:shipsOnly.has(r.store),kind:!!r.odd,skip:!!r.odd||shipsOnly.has(r.store)&&!prefs.shipped})
  // When every store is vague, the cheapest price is still the best answer there is.
  const fit=[...rows.values()].filter(r=>!r.kind&&!r.skip)
  if(!fit.some(r=>r.cost))for(const r of fit)r.cost=r.x.price*line.n
  const result={info,type,diets,need,without:diets.length?all.length:0,brands:info.product?[]:brandChoices(info.want),
-  rows:[...rows.values()].filter(r=>!prefs.skip.includes(r.store)).sort((a,b)=>Number(!a.cost||a.kind)-Number(!b.cost||b.kind)||(a.cost||a.x.price)-(b.cost||b.x.price))}
+  rows:[...rows.values()].filter(r=>!prefs.skip.includes(r.store)).sort((a,b)=>Number(!a.cost||a.kind)-Number(!b.cost||b.kind)||Number(!!a.other)-Number(!!b.other)||(a.cost?rankOf(a):a.x.price)-(b.cost?rankOf(b):b.x.price))}
  compared.set(key,result)
  return result
 }
@@ -1841,12 +1863,13 @@ $('clearGot').onclick=()=>removeLines(basket.filter(l=>l.got))
 $('untick').onclick=()=>{for(const l of basket)delete l.got;saveBasket()}
 $('goShop').onclick=()=>{$('feedback').textContent='';go('trip');scrollTo(0,0)}
 const priceDay=x=>new Date(x.ref.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})
-const rowNote=r=>[r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
+const packLabel=x=>{const s=sizeOf(x),span=!s&&sizeSpans(x.name)[0];return s?sizeName(s):span?(span[1]>span[0]?sizeName({unit:span[2],one:span[0],packs:1})+' to ':'')+sizeName({unit:span[2],one:span[1],packs:1}):''}
+const rowNote=r=>[r.other?'A different size, not counted':'',r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
 function itemCard(line,shown,pick){
  const {info,diets,need,rows,type,brands}=shown,key=lineKey(line),open=opened.has(key),card=el('div','item'+(line.got?' got':'')),top=el('div','row'),text=el('div','grow')
  const best=rows.find(r=>r.cost&&!r.skip)
  text.append(el('b','',line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name))
- const about=!info.size&&need?(need.lb?'Compared per lb':'Comparing about '+sizeName(need)):''
+ const about=!info.size&&need?(need.lb?'Compared per lb':'Any size'):''
  text.append(el('small','',line.got?'In your cart':best?about:holding?'Checking prices…':rows.some(r=>r.ships&&r.cost)?'Only found at stores that ship to you.':'No price found that fits. Try the switches below or another size.'))
  const more=()=>{open?opened.delete(key):opened.add(key);drawBasket()},see=act(open?'Close ▴':'See all '+rows.length+(rows.length===1?' price':' prices')+' ▾',more,'linky')
  see.setAttribute('aria-expanded',open);if(rows.length||open)text.append(see)
@@ -1857,6 +1880,7 @@ function itemCard(line,shown,pick){
   for(const r of rows.slice(0,8)){
    const b=act('',more,'banner'+(r===best?' low':'')+(r.skip||!r.cost?' faint':''))
    b.append(el('b','',money(r.cost||r.x.price)+(r.unsure?'*':'')),el('span','',r.store))
+   if((!info.size||r.other)&&(r.loose||packLabel(r.x)))b.append(el('span','',r.loose?'per '+(need?.lb?'lb':sizeName(need)):packLabel(r.x)))
    if(r.x.next)b.append(el('span','','Starts '+r.x.next))
    if(r.x.away)b.append(el('span','','BC price'))
    strip.append(b)
@@ -1915,7 +1939,7 @@ function tripLine(line,r,vague){
  l.line=line;l.setAttribute('role','checkbox');l.setAttribute('aria-checked',!!line.got)
  l.append(el('i','',line.got?'✓':''))
  t.append(el('b','',(line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name)+(r&&r.loose&&line.n>1?' × '+line.n:'')))
- t.append(el('small','',r?(r.loose?'':r.k+' × ')+r.x.name+(r.x.next?' · starts '+r.x.next:'')+(r.x.away?' · BC price':'')+(r.unsure?' · size not listed':''):vague?vague.store+' lists '+vague.x.name+' at '+priceText(vague.x)+(vague.kind?', a different kind':', size unknown')+'. Not counted.':'No price listed'))
+ t.append(el('small','',r?(r.loose?'':r.k+' × ')+r.x.name+(!r.loose&&!/\d\s*(?:ml|l|g|kg|lbs?|pack|pk)\b/i.test(r.x.name)&&packLabel(r.x)?', '+packLabel(r.x):'')+(r.x.next?' · starts '+r.x.next:'')+(r.x.away?' · BC price':'')+(r.unsure?' · size not listed':''):vague?vague.store+' lists '+vague.x.name+(vague.other&&packLabel(vague.x)&&!/\d\s*(?:ml|l|g|kg|lbs?)\b/i.test(vague.x.name)?', '+packLabel(vague.x):'')+' at '+priceText(vague.x)+(vague.kind?', a different kind':vague.other?', a different size':', size unknown')+'. Not counted.':'No price listed'))
  l.append(t,el('b','',r?money(r.cost):'–'))
  return l
 }
@@ -2731,7 +2755,7 @@ const aisleRules=[
  ['Snacks & sweets','Crackers','cracker|breadstick|triscuit|ritz|cheez it|wheat thin|vinta|premium plu|breton|goldfish|melba|crispbread|wasa|soda biscuit|rice thin|flatbread crisp|mary s organic|crostini|stoned wheat'],
  ['Snacks & sweets','Bars & snack packs','granola bar|chewy bar|protein bar|snack bar|cereal bar|fruit bar|energy bar|nature valley|clif|kind bar|larabar|rice krispie square|krispie square|quest|rxbar|protein bite|madegood|fruit snack|fruit leather|dunkaroo|lunchable|jerky|pepperette|meat stick|trail mix|fibre 1|made good|fruit roll|bear paw|welch|kirkland bar|apple ?sauce|gogo ?squeez|pudding cup|snack pack|jell o cup'],
  ['Pantry','Nut butters & spreads','(?:peanut|almond|cashew|nut|sunflower|pistachio|apple|cookie) (?:butter|spread)|hazelnut spread|nutella|jam|jelly|marmalade|preserve|marmite|vegemite|smucker|skippy|jif|biscoff spread|tahini|sesame paste'],
- ['Pantry','Honey & syrup','honey(?! nut| crisp| garlic| ham| dijon| mustard)|maple syrup|pancake syrup|table syrup|corn syrup|agave|molasse|aunt jemima|syrup'],
+ ['Pantry','Honey & syrup','honey(?! nut| bunch| crisp| garlic| ham| dijon| mustard)|maple syrup|pancake syrup|table syrup|corn syrup|agave|molasse|aunt jemima|syrup'],
  ['Snacks & sweets','Chocolate','chocolate(?! milk| cookie| chip| cake| croissant| cereal| pudding| granola| muffin| cupcake| drink| mix| beverage| syrup)|lindt|lindor|ferrero|toblerone|kinder|hershey(?! .*(?:chipit|syrup))|kitkat|kit kat|m m|reese|snicker|mar bar|cadbury|nestle turtle|turtle|after eight|truffle(?! oil| sauce| fry)|kisse|kiss|quality street|toffifee|merci|smarty|mar (?:multipack|bar)|nestle (?:cello|single)|caramilk|aero|coffee crisp|ghirardelli|godiva|whittaker|black magic|pot of gold|dairy milk|laura secord|purdy|advent|oh henry|crunchie|dove (?:chocolate|promise)'],
  ['Snacks & sweets','Candy & gum','candy|gum|gummy|gumball|licorice|twizzler|nib|skittle|starburst|haribo|maynard|sour patch|hi chew|lollipop|jelly bean|jujube|mint(?= |$)(?=.*(?:tic tac|altoid|mento|thin))|tic tac|mento|smart ?sweet|nerd|marshmallow|caramel|fudge|toffee|nougat|halva|werther|cotton candy|trident|excel|dentyne|juicy fruit|jolly rancher|life saver|life savers|brittle|turkish delight|barfi|laddu|soan'],
  ['Bakery','Cakes, pies & pastries','cake(?! mix| beauty| flour| pop maker)|cupcake|cheesecake|pie(?! filling| plate| shell| crust| pastry| spice)|tart|danish|croissant|cinnamon (?:bun|roll)|donut|doughnut|muffin(?! mix| pan| tin)(?<!english muffin)|pastry(?! sheet| flour)|strudel|cannoli|eclair|profiterole|brownie(?! mix)|scone|loaf cake|turnover|panettone|tiramisu|stollen|macaron|baklava|swiss roll|yule log|two bite|square|cream horn|streusel|butterhorn|gulab|fruitcake|vachon|jo loui'],
@@ -2776,7 +2800,7 @@ const aisleRules=[
  ['Dairy & eggs','Butter & margarine','butter(?!nut|milk|fly|y| lettuce| tart| gold| chicken)|margarine|becel|lactantia|spreadable|parkay|imperial marg|gay lea|i can t believe'],
  ['Dairy & eggs','Milk','milk|dairyland|lactose free|natrel|fairlife|lactaid|beatrice|neilson|lucerne dairy|chocolate milk'],
  ['Produce','Salads & herbs','salad|spring mix|lettuce|romaine|arugula|spinach|kale|cilantro|parsley|basil|mint|dill|thyme|rosemary|sage|herb|lemongrass|chard|coriander|fresh attitude|leafy|iceberg|microgreen|sprout(?<!brussel sprout)|mixed green|green(?= mix)|watercres s?|watercress|chive|makrut|curry leaf|curry leave|methi|collard|endive|radicchio'],
- ['Produce','Fruit','apple|banana|orange|mandarin|clementine|tangerine|satsuma|grape|berry|strawberry|blueberry|raspberry|blackberry|cranberry|cherry(?! tomato)|lemon|lime|mango|pineapple|melon(?! bitter)(?<!bitter melon)|watermelon|cantaloupe|honeydew|pear(?!l)|peach|nectarine|plum|apricot|kiwi|avocado|pomegranate|papaya|grapefruit|coconut|guava|passion ?fruit|persimmon|dragon ?fruit|lychee|longan|fig|pomelo|fruit|starfruit|jackfruit|durian|rambutan|quince|rhubarb|citru s?|citrus|navel'],
+ ['Produce','Fruit','apple|banana|orange|mandarin|clementine|tangerine|satsuma|grape(?! tomato)|berry|strawberry|blueberry|raspberry|blackberry|cranberry|cherry(?! tomato)|lemon|lime|mango|pineapple|melon(?! bitter)(?<!bitter melon)|watermelon|cantaloupe|honeydew|pear(?!l)|peach|nectarine|plum|apricot|kiwi|avocado|pomegranate|papaya|grapefruit|coconut|guava|passion ?fruit|persimmon|dragon ?fruit|lychee|longan|fig|pomelo|fruit|starfruit|jackfruit|durian|rambutan|quince|rhubarb|citru s?|citrus|navel'],
  ['Produce','Potatoes, onions & roots','radishe|potato|yam|onion|garlic|ginger|carrot|beet|turnip|rutabaga|parsnip|radish|daikon|shallot|taro|cassava|yuca|leek|sweet potato|galangal|celeriac|lotu root|turmeric root|jicama|sunchoke|eddo'],
  ['Produce','Vegetables','zucchini s?|zucchinis|vegetable|veggie|tomato|cucumber|pepper|broccoli|broccolini|cauliflower|celery|cabbage|asparagus|zucchini|squash|mushroom|corn|green bean|bean|pea|eggplant|brussel|brussels sprout|brussel sprout|okra|bok choy|artichoke|pumpkin|jalapeno|serrano|chayote|napa|kabocha|fennel|snap|plantain|chili|bitter melon|cactu s?|cactus|nopale|gai lan|choy|enoki|shiitake|karela|lauki|bhindi|gourd|yu choy|sprout|kohlrabi|cob|tindora|drum stick|produce'],
  // Vague leftovers.
@@ -3031,8 +3055,20 @@ function offerCost(m,price,need,n=1){
 }
 // lines: [[{store,cost}, …best first], …]. A null cost is a price without a size and never enters a total.
 const priced=rows=>rows.filter(r=>r.cost>0&&!r.skip)
+// "Any size" takes whatever each store sells. The rank keeps it fair: a small pack counts at its
+// price for a usual amount, so it cannot win only by being small, and a big one at what it costs.
+// Tier 0 is near the usual amount, 2 is far from it or sold another way.
+function anySizeCost(m,price,need,n=1){
+ if(!(price>0))return null
+ if(!m||!need||m.unit!==need.unit)return {cost:price*n,k:n,tier:m?2:0,rank:price*n}
+ const usual=need.one*need.packs
+ if(!m.size)return {cost:Math.round(m.rate*usual)*n,k:n,tier:0,rank:m.rate*usual*n,loose:true}
+ const share=m.size/usual
+ return {cost:price*n,k:n,tier:share>=.4&&share<=2.6?0:2,rank:Math.max(price,price/share)*n}
+}
+const rankOf=r=>(r.tier||0)*1e7+(r.rank??r.cost)
 function planCheapest(lines){
- const picks=lines.map(rows=>priced(rows).reduce((a,b)=>!a||b.cost<a.cost?b:a,null)),got=picks.filter(Boolean)
+ const picks=lines.map(rows=>priced(rows).reduce((a,b)=>!a||rankOf(b)<rankOf(a)?b:a,null)),got=picks.filter(Boolean)
  return {picks,total:got.reduce((n,r)=>n+r.cost,0),found:got.length,stops:[...new Set(got.map(r=>r.store))]}
 }
 // Every store, most of the list first, then the lowest total.

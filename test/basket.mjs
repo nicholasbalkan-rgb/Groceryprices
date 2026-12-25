@@ -41,3 +41,12 @@ test('cheapest overall takes the best price anywhere, one store ranks by coverag
  assert.ok(cheap.total<=stores[0].total)
  assert.equal(page.cheap([[]]).found,0)
 })
+test('any size counts what each store has, without letting a tiny pack win',()=>{
+ const from=html.indexOf('function anySizeCost('),anySizeCost=runInNewContext(html.slice(from,html.indexOf('\n}',from)+2)+';anySizeCost')
+ const need={unit:'mL',one:355,packs:12},at=(size,price)=>anySizeCost({unit:'mL',size,rate:price/size},price,need)
+ const big=at(2000,169),cans=at(4260,747),one=at(355,125)
+ assert.equal(big.cost,169);assert.equal(big.tier,0);assert.ok(big.rank<cans.rank)
+ assert.equal(one.tier,2)
+ assert.ok(anySizeCost({unit:'g',size:450,rate:1},250,{unit:'g',one:900,packs:1}).rank>327)
+ assert.equal(anySizeCost(null,250,need).cost,250)
+})
