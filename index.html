@@ -48,7 +48,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <div class=row id=where hidden><button id=back class=tiny></button><h2 id=whereName></h2></div>
 <div id=aisles role=group aria-label="Aisles"></div>
 <div id=types class=strip role=group aria-label="Product types" hidden></div>
-<div id=tools><select id=chain aria-label="Store"></select><select class=sortOffers id=findSort aria-label="Sort groceries"></select>
+<div id=tools><select id=chain autocomplete=off aria-label="Store"></select><select class=sortOffers id=findSort aria-label="Sort groceries"></select>
 <details id=filters><summary>Filters</summary>
 <label>Price type <select id=priceKind aria-label="Price type"><option value="">All prices</option><option value=flyer>Flyer deals</option><option value=regular>Regular &amp; online</option></select></label>
 <button class=tiny onclick="openLimit('find')">Max container size</button> <button id=refreshFlyers class=tiny hidden>Load latest local flyers</button>
