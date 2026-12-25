@@ -16,7 +16,7 @@
 #results.byAisle{max-height:620px}
 #quick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#quick button{flex-shrink:0;white-space:nowrap}
 .hit .photo{position:relative;flex:0 0 60px;height:60px;display:grid;place-items:center;border-radius:8px;background:#f0f4ee;font-size:26px;overflow:hidden}.hit .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}.hit .what{flex:1;min-width:0}
-body{padding-bottom:84px}main{padding-top:0}header{padding:12px 0 8px;flex-wrap:nowrap}header b{font-size:22px;white-space:nowrap}
+body{padding-bottom:84px}main{padding-top:0}header{padding:12px 0 8px;flex-wrap:nowrap}#title{border:0;background:none;padding:4px 0;font:bold 24px Georgia;letter-spacing:-1px;white-space:nowrap}
 #finder{border:0}#finder h2{font-size:18px;margin:14px 0 8px}
 #searchBar{position:sticky;top:0;z-index:5;background:#f4f5ee;padding:6px 0 10px}#find{width:100%;border-radius:26px;padding:13px 18px;border:1px solid #85b1a3}
 .strip{display:flex!important;flex-wrap:nowrap!important;gap:8px;overflow-x:auto;padding:2px 0 8px!important;margin:0!important;background:none!important;scrollbar-width:none}.strip[hidden]{display:none!important}.strip::-webkit-scrollbar{display:none}.strip button{flex-shrink:0;white-space:nowrap;border-radius:18px;padding:8px 13px;font-size:14px}
@@ -39,9 +39,10 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #browse .bar select,#references .bar select{flex:0 1 auto;max-width:50%}#browse #search{flex:1 1 140px}
 .card .also{color:#216341;font-weight:600}.card .best{align-self:flex-start;background:#e4f3cc;color:#183e35;border-radius:6px;padding:2px 7px;font-weight:700}
 #ranking .row{flex-wrap:nowrap;margin:0}#ranking .stepper{padding:0}
+#back{font-size:15px;padding:9px 14px;border-radius:18px;color:#115742;border-color:#115742}
 </style>
 <main>
-<header><b>Market List</b><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></header>
+<header><button id=title aria-label="Market List, back to all aisles">Market List</button><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></header>
 <div data-view=shop>
 <div id=finder>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
@@ -881,7 +882,7 @@ function lookup(){
  const shown=strict?exactKind:matched
  showAisles(shown)
  results=sortOffers(shown.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
- const show=q||aisle||$('priceKind').value||chain!=='All stores'||+$('radius').value
+ const show=q||aisle||$('priceKind').value||chain!=='All stores'
  $('count').textContent=show?countText():available.length.toLocaleString()+' prices from '+uniq(available.map(x=>x.store)).length+' stores'
  const host=$('results')
  host.innerHTML=''
@@ -889,13 +890,14 @@ function lookup(){
  $('tools').hidden=!show
  $('aisles').className=show?'strip':'tiles'
  $('aisles').hidden=!!aisle||(q&&uniq(shown.map(x=>x.aisle)).length<2)
- $('where').hidden=!aisle
+ $('where').hidden=!show
  $('whereName').textContent=type||aisle
  $('back').textContent=type?'← '+aisle:'← All aisles'
- $('back').onclick=()=>type?pick(aisle):pick('')
+ $('back').onclick=()=>type?pick(aisle):goHome()
  $('widen').hidden=!hidden
  $('widen').textContent='Show '+hidden+' other products that mention “'+$('find').value.trim()+'”'
  $('widen').onclick=()=>{wideQuery=q;lookup()}
+ track()
  if(!show)return
  const exact=groups().filter(g=>terms.length&&terms.every(t=>tokens(g).includes(t))&&results.some(x=>x.ready&&x.item===g))
  host.innerHTML=exact.map(g=>'<button class="hit compare" onclick="compare('+groups().indexOf(g)+')"><b>Compare '+esc(g)+' across stores</b><span>+</span></button>').join('')
@@ -980,9 +982,34 @@ function drawBasket(){
   })]
  }))
 }
-function go(view){
+let view='shop',restoring=false
+function goHome(){
+ aisle=type='';wideQuery=null;limit=35
+ $('find').value='';$('chain').selectedIndex=0;$('priceKind').value=''
+ go('shop');lookup();scrollTo(0,0)
+}
+// Let the phone's back button step through aisles, searches and tabs.
+function track(){
+ if(restoring)return
+ const now={view,q:$('find').value,aisle,type},old=history.state
+ const home=s=>!s.q&&!s.aisle
+ try{
+  if(!old||old.view===undefined)history.replaceState(now,'')
+  else if(old.view!==view||old.aisle!==aisle||old.type!==type||home(old)!==home(now))history.pushState(now,'')
+  else if(old.q!==now.q)history.replaceState(now,'')
+ }catch{ /* Some browsers limit history writes. Buttons still work. */ }
+}
+addEventListener('popstate',e=>{
+ const s=e.state
+ if(!s||s.view===undefined)return
+ restoring=true
+ try{aisle=s.aisle;type=s.type;limit=35;wideQuery=null;$('find').value=s.q;go(s.view);lookup()}finally{restoring=false}
+})
+function go(name){
+ view=name
  for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view
  for(const b of document.querySelectorAll('[data-go]')){b.classList.toggle('on',b.dataset.go===view);b.setAttribute('aria-current',b.dataset.go===view?'page':'false')}
+ track()
 }
 function reveal(id){
  const el=$(id)
@@ -991,7 +1018,8 @@ function reveal(id){
  el.scrollIntoView({block:'start'})
  if(el.matches('input'))el.focus()
 }
-for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{go(b.dataset.go);scrollTo(0,0)}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{if(b.dataset.go==='shop'&&view==='shop')goHome();else{go(b.dataset.go);scrollTo(0,0)}}
+$('title').onclick=goHome
 // The same item is often listed twice, once with its size repeated: "Cola 2l" and "Cola 2l 2 L".
 const sizeWord=/^(?:\d+[a-z]*|x|ml|l|kg|g|gram|lbs?|oz|ct|count|pack|each|ea|large|medium|small|xl|jumbo|s|m|size|eggs)$/
 function sameItem(p,q){
