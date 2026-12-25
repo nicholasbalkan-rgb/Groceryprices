@@ -204,3 +204,17 @@ Chip, sports drink, ice cream and yogurt brands cover all their flavours. Cards 
   cities when it does not cover all of that store's cities.
 - BC areas also load the Weekday Fork price book, with in-store prices at nine Metro
   Vancouver stores. There is no equivalent source for Alberta.
+
+## Stores near you and the postal map
+
+`places.json` holds 351 Alberta and BC postal areas (the first three characters) with a
+centre point, and about 4,000 grocery stores, markets and drugstores. `postal-shapes.json`
+holds area outlines for the map. Both come from Overture Maps places. The outlines are
+inferred from business addresses, so they are approximate and not Canada Post boundaries.
+
+To rebuild, install the Python packages `pyarrow requests shapely scipy numpy`,
+create a `work` folder, update the release date in `backend/places/*.py`, and run steps
+1 to 5 from the repository root.
+
+The page works out distances on the device. Only the three-character area is remembered.
+The map uses Leaflet (`vendor/`) with OpenStreetMap tiles, loaded when the map is opened.

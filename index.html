@@ -46,9 +46,10 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 .unsure{color:#8a5a12!important}
 #saved .photo{position:relative;flex:0 0 52px;height:52px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:24px;overflow:hidden}#saved .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}#saved .row{align-items:flex-start;gap:10px}#saved .stepper{align-self:center}
 #searchBar #suggest{margin:10px 0 0}#suggest[hidden]{display:none!important}#suggest button{font-size:14px;padding:8px 13px}
+#nearList .line{display:flex;justify-content:space-between;gap:12px}#nearList small{display:block}#nearList .km{white-space:nowrap;font-weight:600}#map{height:min(70vh,520px);border-radius:14px;overflow:hidden;background:#dfe9e4;z-index:0}#map .code{background:none;border:0;box-shadow:none;font:700 12px system-ui;color:#103e33;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}#map .code:before{display:none}#nearMe{flex:none;border-radius:18px;padding:8px 11px}header #area{min-width:0}#mapKey{display:block;margin:6px 0}#mapKey i{font-style:normal}
 </style>
 <main>
-<header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select></header>
+<header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select><button id=nearMe aria-label="Stores near you">📍</button></header>
 <div data-view=shop hidden>
 <div id=finder>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
@@ -101,14 +102,19 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <section><div class=row><h2>Best unit price</h2><select id=unitItem></select></div><p class=sub id=unitInfo></p><div id=ranking class=scroll></div></section></div></div></details>
 </div>
 <div data-view=more hidden>
-<section><h2>Stores near you</h2><details><summary>Nearby stores and postal code</summary>
-<div class=bar id=locform><input id=postcode maxlength=7 placeholder="Canadian postal code"><button id=getarea>Find local flyers</button></div>
-<small id=localhelp></small>
+<section id=nearSection><h2>Stores near you</h2>
+<form class=bar id=locform><input class=grow id=postcode maxlength=7 autocomplete=postal-code autocapitalize=characters placeholder="Postal code, e.g. T2G" aria-label="Postal code, first three characters are enough"><button id=getarea class=primary>Find stores</button><button type=button id=gps>Use my location</button></form>
+<small id=distance>The first three characters are enough. For Alberta and BC they stay on this device.</small>
+<div class=bar><button id=openMap>Show postal code map</button></div>
+<div id=mapBox hidden><div id=map role=application aria-label="Map of postal areas and grocery stores"></div>
+<small id=mapKey><i style="color:#b3401c">●</i> Chains <i style="color:#1d6fa5">●</i> Independents <i style="color:#5b8c1a">●</i> Markets <i style="color:#7a4b9d">●</i> Drugstores. Zoom in to see stores.</small><small>Tap an area to see its stores. Outlines are approximate, drawn from business addresses. They are not official Canada Post boundaries.</small></div>
+<div id=nearBox hidden><div class=bar><select id=nearKind aria-label="Kind of store"><option value="">All stores</option><option value=chain>Grocery chains</option><option value=local>Independent grocers</option><option value=market>Farmers’ markets</option><option value=drug>Drugstores</option></select>
+<select id=radius aria-label="Only show prices from stores this close"><option value=0>Prices: any distance</option><option value=5>Prices: within 5 km</option><option value=10>Prices: within 10 km</option><option value=25>Prices: within 25 km</option><option value=50>Prices: within 50 km</option></select></div>
+<b id=nearCount role=status></b><div id=nearList></div><button id=nearMore class=tiny>Show more stores</button></div>
+<small>Stores and addresses: <a href="https://docs.overturemaps.org/attribution/" target=_blank rel=noopener>© OpenStreetMap contributors, Overture Maps Foundation</a>. Some stores may be missing, moved or closed.</small>
+<details><summary>Other areas and past flyers</summary><small id=localhelp></small>
 <div id=historyBox hidden><label>Saved flyers <select id=historyDay></select></label>
-<button id=historyLoad>View date</button></div>
-<div class=bar><button id=gps>Use my location</button><select id=radius aria-label="Maximum distance"><option value=0>All local flyers</option><option value=5>Within 5 km</option><option value=10>Within 10 km</option><option value=25>Within 25 km</option><option value=50>Within 50 km</option></select></div>
-<small id=distance>Distances are available for some chains. Radius filters hide unknown distances and online-only listings. Branch stock is unverified.</small>
-</details></section>
+<button id=historyLoad>View date</button></div></details></section>
 <section><h2>Prices</h2><small id=stamp></small><details id=references>
 <summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
 <p id=autoStatus role=status>Checking automatic updates…</p>
@@ -897,21 +903,38 @@ let here=null,near=new Map(),catalog=[],limit=35,results=[],reviewing=-1,unprice
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim()
 let sayTimer
 const say=s=>{$('feedback').textContent=s;clearTimeout(sayTimer);sayTimer=setTimeout(()=>$('feedback').textContent='',6000)}
-function distances(){
- near=new Map()
- if(!here)return
+// Stores and postal areas from Overture Maps. Built by backend/places/build.py.
+let places=null,placesLoad=null,nearby=[],nearLimit=15,hereName=''
+const dataFile=async(name,wait=25000)=>{
+ const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/'+name,{credentials:'omit',signal:AbortSignal.timeout(wait)})
+ if(!r.ok)throw Error()
+ return r.json()
+}
+const loadPlaces=()=>placesLoad??=dataFile('places.json').then(d=>{
+ if(d.places!==1||!Array.isArray(d.stores)||!d.areas)throw Error()
+ places=d
+}).catch(e=>{placesLoad=null;throw e})
+function kmBetween([lat1,lng1],[lat2,lng2]){
  const rad=x=>x*Math.PI/180
- for(const [store,branches] of Object.entries(directory)){
-  for(const [,label,city,,lat,lng] of branches){
-   const a=Math.sin(rad(lat-here[0])/2)**2+Math.cos(rad(here[0]))*Math.cos(rad(lat))*Math.sin(rad(lng-here[1])/2)**2
-   const km=12742*Math.asin(Math.sqrt(a))
-   if(!near.has(store)||km<near.get(store).km)near.set(store,{km,label:label+' · '+city})
-  }
- }
+ const a=Math.sin(rad(lat2-lat1)/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(rad(lng2-lng1)/2)**2
+ return 12742*Math.asin(Math.sqrt(a))
+}
+const storeKey=s=>norm(s).replace(/ (market|markets|foods|food store|supermarket)$/,'')
+const kmText=km=>km<1?'under 1 km':km<10?km.toFixed(1)+' km':Math.round(km)+' km'
+// The first three characters of a postal code, when they are a known Alberta or BC area.
+const postalArea=s=>{const code=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);return places?.areas[code]?code:''}
+function distances(){
+ near=new Map();nearby=[]
+ if(!here)return
+ const add=(store,km,label)=>{const k=storeKey(store);if(!near.has(k)||km<near.get(k).km)near.set(k,{km,label})}
+ if(places){
+  nearby=places.stores.map(x=>({name:x[0],address:x[1],city:x[2],kind:x[7],at:[x[5],x[6]],km:kmBetween(here,[x[5],x[6]])})).sort((a,b)=>a.km-b.km)
+  for(const x of nearby)add(x.name,x.km,x.address||x.city)
+ }else for(const [store,branches] of Object.entries(directory))for(const [,label,city,,lat,lng] of branches)add(store,kmBetween(here,[lat,lng]),label+' · '+city)
 }
 function within(store,online=false){
  const r=+$('radius').value
- return !r||(!online&&near.has(store)&&near.get(store).km<=r)
+ return !r||!here||(!online&&(near.get(storeKey(store))?.km??Infinity)<=r)
 }
 function rebuild(){
  const uniqs=new Set()
@@ -1231,8 +1254,8 @@ function lookup(){
  const bestUnit=lead?(lead.unit==='each'?'item':lead.unit==='g'?(byWeight(results[0])?'lb':'gram'):'mL'):''
  for(const [i,x] of (grouped?sectionPicks(results):[...results.slice(0,limit).entries()])){
   if(grouped&&!heads.has(x.type)){heads.set(x.type,true);host.append(typeHeading(x.type))}
-  const d=near.get(x.store)
-  const where=d&&!x.online&&!x.ref?' · '+d.km.toFixed(1)+' km to '+d.label:''
+  const d=near.get(storeKey(x.store))
+  const where=d&&!x.online&&(!x.ref||x.ref.flyer)?' · '+kmText(d.km):''
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
   const el=document.createElement('article')
   el.className='card'
@@ -1560,6 +1583,7 @@ function setArea(m){
  if(![...$('area').options].some(x=>x.value===areaOf(m)))$('area').add(new Option(m.postal,m.postal))
  $('area').value=areaOf(m);setup();say('Now searching '+placeName(m)+'.')
  if(inBC(m))loadBook()
+ if(here)showNear()
 }
 const originalTime=market.at
 function canSwitch(){return !(cart.length||unpriced.length)||confirm('Changing areas clears your current basket. Continue?')}
@@ -1577,7 +1601,7 @@ $('area').onchange=async e=>{
  setArea(m)
  try{localStorage.setItem(areaKey,area)}catch{}
 }
-$('getarea').onclick=async()=>{
+async function farFlyers(){
  const postal=$('postcode').value.toUpperCase().replace(/\s/g,'')
  if(!/^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(postal))return say('Enter a full Canadian postal code.')
  if(!canSwitch())return
@@ -1592,20 +1616,132 @@ $('getarea').onclick=async()=>{
  }catch{say('Could not load this area. Your previous listings are still available.')}
  finally{$('refreshFlyers').disabled=$('getarea').disabled=false}
 }
-$('gps').onclick=()=>{
- if(!navigator.geolocation)return say('Location is unavailable here. Use your flyer area.')
- navigator.geolocation.getCurrentPosition(p=>{
- here=[p.coords.latitude,p.coords.longitude];distances()
- $('distance').textContent='Straight-line distance to the nearest mapped branch. Check your flyer area above. Radius filters exclude stores without coordinates.'
- update();say('Location applied. Choose a radius to filter stores.')
- },()=>say('Location unavailable. Select your flyer area instead.'),{timeout:9000})
+const hereKey='market-list-near'
+// Where the shopper is: the middle of a postal area, or a GPS point that is never saved.
+async function setHere(point,name,code='',move=true){
+ here=point;hereName=name;nearLimit=15;distances()
+ try{if(code)localStorage.setItem(hereKey,code);else localStorage.removeItem(hereKey)}catch{}
+ if(move)await useClosestFlyers()
+ showNear();update();lookup()
 }
-$('radius').onchange=()=>{if(!here&&+$('radius').value){$('radius').value='0';say('Tap Use my location first.')}update()}
+// Flyers follow the closest collected city, unless a whole province was picked.
+async function useClosestFlyers(){
+ try{if(!regional)await (regionalLoad??=loadRegional())}catch{return}
+ const spot=c=>places?.areas[c.postal.slice(0,3)]
+ const city=regional.cities.filter(spot).map(c=>({c,km:kmBetween(here,spot(c))})).sort((a,b)=>a.km-b.km)[0]?.c
+ if(!city||market.area===city.postal||market.area===city.province||!canSwitch())return
+ const m=regionalMarket(regional,city.postal)
+ if(!m)return
+ setArea(m)
+ try{localStorage.setItem(areaKey,city.postal)}catch{}
+}
+function showNear(){
+ $('nearBox').hidden=!nearby.length
+ if(!nearby.length)return
+ const kind=$('nearKind').value,list=nearby.filter(x=>!kind||x.kind===kind),priced=new Set(catalog.filter(x=>!x.online&&(!x.ref||x.ref.flyer||x.ref.nearby||x.ref.bc)).map(x=>storeKey(x.store)))
+ const close=list.filter(x=>x.km<=5).length
+ $('nearCount').textContent=(close?close+' within 5 km of ':'Closest to ')+hereName+(/^[TV]0/.test(hereName)?'. This rural code covers a large area. Use my location is more accurate.':'')
+ $('nearList').innerHTML=list.slice(0,nearLimit).map(x=>'<div class=line><div><b>'+esc(x.name)+'</b><small>'+esc([x.address,x.city].filter(Boolean).join(', '))+'</small>'+
+  (priced.has(storeKey(x.name))?'<button class=tiny data-shop="'+esc(x.name)+'">See prices</button> ':'')+
+  '<a target=_blank rel=noopener href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([x.name,x.address,x.city].join(' '))+'">Directions</a></div><span class=km>'+kmText(x.km)+'</span></div>').join('')
+ for(const b of $('nearList').querySelectorAll('[data-shop]'))b.onclick=()=>{
+  const option=[...$('chain').options].find(o=>storeKey(o.value)===storeKey(b.dataset.shop))
+  if(!option)return say('No prices for that store in this area.')
+  go('shop');goHome();$('chain').value=option.value;$('chain').onchange();scrollTo(0,0)
+ }
+ $('nearMore').hidden=list.length<=nearLimit
+}
+$('nearKind').onchange=()=>{nearLimit=15;showNear()}
+$('nearMore').onclick=()=>{nearLimit+=25;showNear()}
+$('nearMe').onclick=()=>{go('more');$('nearSection').scrollIntoView({block:'start'});if(!here)$('postcode').focus()}
+async function pickArea(code){
+ $('postcode').value=code
+ const [lat,lng,city]=places.areas[code]
+ await setHere([lat,lng],code+' ('+city+')',code)
+}
+$('locform').onsubmit=async e=>{
+ e.preventDefault()
+ const typed=$('postcode').value
+ $('getarea').disabled=true
+ try{await loadPlaces()}catch{return say('Could not load the store list. Check your connection and try again.')}
+ finally{$('getarea').disabled=false}
+ const code=postalArea(typed)
+ if(code){await pickArea(code);if(map)focusArea(code);return}
+ const full=typed.toUpperCase().replace(/\s/g,'')
+ if(/^[TV]/.test(full))return say('That postal code is not in the Alberta and BC list. Check the first three characters.')
+ if(web&&/^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(full))return farFlyers()
+ say('Stores are mapped for Alberta and BC. Elsewhere, enter a full postal code for flyers.')
+}
+$('gps').onclick=async()=>{
+ if(!navigator.geolocation)return say('Location is unavailable here. Enter your postal code instead.')
+ try{await loadPlaces()}catch{return say('Could not load the store list. Check your connection and try again.')}
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const point=[p.coords.latitude,p.coords.longitude]
+  if(places.stores.every(x=>kmBetween(point,[x[5],x[6]])>150))return say('No Alberta or BC stores near you. Enter a postal code instead.')
+  await setHere(point,'you')
+  if(map)map.setView(here,13)
+ },()=>say('Location unavailable. Enter your postal code instead.'),{timeout:9000})
+}
+// The postal area is remembered. Only the area code is stored, never a location.
+async function restoreHere(){
+ let code=''
+ try{code=localStorage.getItem(hereKey)||''}catch{}
+ if(!code)return
+ try{await loadPlaces()}catch{return}
+ if(here||!places.areas[code])return
+ $('postcode').value=code
+ const [lat,lng,city]=places.areas[code]
+ await setHere([lat,lng],code+' ('+city+')',code,false)
+}
+let map=null,areaShapes={},areaLabels=null,picked=null
+function focusArea(code){
+ if(picked)picked.setStyle({weight:1,fillOpacity:.06})
+ picked=areaShapes[code]||null
+ if(picked){picked.setStyle({weight:3,fillOpacity:.25});map.fitBounds(picked.getBounds(),{maxZoom:14})}
+ else if(places.areas[code])map.setView(places.areas[code].slice(0,2),13)
+}
+const addTag=(tag,props)=>new Promise((done,fail)=>document.head.append(Object.assign(document.createElement(tag),props,{onload:done,onerror:fail})))
+$('openMap').onclick=async()=>{
+ if(map){$('mapBox').hidden=!$('mapBox').hidden;$('openMap').textContent=$('mapBox').hidden?'Show postal code map':'Hide map';map.invalidateSize();return}
+ $('openMap').disabled=true;say('Loading the map…')
+ try{
+  const [shapes]=await Promise.all([dataFile('postal-shapes.json'),loadPlaces(),window.L||Promise.all([addTag('link',{rel:'stylesheet',href:'vendor/leaflet.css'}),addTag('script',{src:'vendor/leaflet.js'})])])
+  $('mapBox').hidden=false
+  map=L.map('map',{preferCanvas:true}).fitBounds([[48.3,-128],[57,-110]])
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)
+  for(const [code,rings] of Object.entries(shapes.areas)){
+   areaShapes[code]=L.polygon(rings.map(r=>[r]),{color:'#115742',weight:1,fillOpacity:.06}).on('click',()=>{pickArea(code).then(()=>focusArea(code))}).addTo(map)
+  }
+  // Far out there is no room for every code or store.
+  areaLabels=L.layerGroup()
+  const dots=L.layerGroup(),colours={chain:'#b3401c',local:'#1d6fa5',market:'#5b8c1a',drug:'#7a4b9d'}
+  for(const [name,address,city,,,lat,lng,kind] of places.stores)
+   L.circleMarker([lat,lng],{radius:6,color:'#fff',weight:1,fillColor:colours[kind],fillOpacity:.95}).bindPopup('<b>'+esc(name)+'</b><br>'+esc([address,city].filter(Boolean).join(', '))).addTo(dots)
+  const redraw=()=>{
+   const zoom=map.getZoom(),box=map.getBounds()
+   areaLabels.clearLayers()
+   const shown=Object.entries(places.areas).filter(([,a])=>box.contains([a[0],a[1]])),used=[]
+   for(const [code,[lat,lng]] of shown){
+    const p=map.latLngToContainerPoint([lat,lng])
+    if(used.some(o=>Math.abs(o.x-p.x)<34&&Math.abs(o.y-p.y)<17))continue
+    used.push(p)
+    L.tooltip({permanent:true,direction:'center',className:'code',interactive:false}).setLatLng([lat,lng]).setContent(code).addTo(areaLabels)
+   }
+   zoom>=11?dots.addTo(map):dots.remove()
+  }
+  areaLabels.addTo(map);map.on('moveend',redraw);redraw()
+  $('openMap').textContent='Hide map'
+  const code=postalArea($('postcode').value)
+  if(here&&code)focusArea(code);else if(here)map.setView(here,13)
+  say('Tap an area to see its stores.')
+ }catch(e){map?.remove();map=null;areaShapes={};picked=null;$('mapBox').hidden=true;say('The map could not load. The store list still works.')}
+ finally{$('openMap').disabled=false}
+}
+$('radius').onchange=()=>{if(!here&&+$('radius').value){$('radius').value='0';say('Enter your postal code first.')}update()}
 $('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;wideQuery=null;swapping=null;lookup()}
 $('find').onkeydown=e=>{if(e.key==='Enter')$('find').blur()}
 $('notice').hidden=true
 function showConnection(){
-$('locform').hidden=!web
 $('searchMore').hidden=!web
 $('refreshFlyers').hidden=!web
 $('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Flyers for the Alberta and BC cities above are gathered every Monday, Thursday and Friday. Coverage varies.':'Choose a city above. Live flyer lookup is offline.'
@@ -1643,7 +1779,7 @@ $('refreshFlyers').onclick=()=>{
  if($('getarea').disabled)return
  if(market.regional)return openRegionalAgain()
  $('postcode').value=market.postal
- $('getarea').click()
+ farFlyers()
 }
 async function openRegionalAgain(){
  if(!canSwitch())return
@@ -2320,7 +2456,7 @@ for(const select of document.querySelectorAll('.sortOffers')){
 
 setup()
 showPrices()
-openRegional()
+openRegional().then(restoreHere,restoreHere)
 loadShelf()
 $('bcBook').click()
 loadSharedPrices()
