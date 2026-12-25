@@ -752,7 +752,8 @@ $('forgetPrices').onclick=()=>{
 }
 $('nearBook').onclick=async()=>{
  const postal=market.postal
- if(!['T2G0G1','V1Y1A1'].includes(postal))return showPrices('Choose Calgary or Kelowna first.')
+ if(market.regional)return useReports()
+ if(!['T2G0G1','V1Y1A1'].includes(postal))return showPrices('Choose a city from the menu first.')
  $('nearBook').disabled=true
  $('refStatus').textContent='Checking community reports…'
  try{
