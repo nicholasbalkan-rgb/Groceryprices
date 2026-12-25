@@ -42,7 +42,7 @@
 <details><summary>Nearby stores and postal code</summary>
 <div class=bar id=locform><input id=postcode maxlength=7 placeholder="Canadian postal code"><button id=getarea>Find local flyers</button></div>
 <small id=localhelp></small>
-<div id=historyBox hidden><label>Saved daily flyers <select id=historyDay></select></label>
+<div id=historyBox hidden><label>Saved flyers <select id=historyDay></select></label>
 <button id=historyLoad>View date</button></div>
 <div class=bar><button id=gps>Use my location</button><select id=radius aria-label="Maximum distance"><option value=0>All local flyers</option><option value=5>Within 5 km</option><option value=10>Within 10 km</option><option value=25>Within 25 km</option><option value=50>Within 50 km</option></select></div>
 <small id=distance>Distances are available for some chains. Radius filters hide unknown distances and online-only listings. Branch stock is unverified.</small>
@@ -348,7 +348,7 @@ function useReports(){
  const city=reports[market.postal]
  nearbyPrices=(city?.rows||[]).map(x=>({...x,nearby:true}))
  $('cityStatus').textContent=city?(city.rows===null?'Community lookup failed':nearbyPrices.length+' nearby reports')+
-   ' · Checked '+new Date(city.checked).toLocaleString():'No automatic community report for this area in the past day.'
+   ' · Checked '+new Date(city.checked).toLocaleString():'No recent community report for this area.'
  showPrices()
 }
 async function loadCatalogue(){
@@ -358,10 +358,9 @@ async function loadCatalogue(){
   const data=await r.json()
   automatic=data.rows
   reports=data.nearby
-  const regular=automatic.filter(x=>x.regular!=null).length
   $('autoStatus').textContent=data.last?
-    'Past 24 hours · '+data.checked+' of '+data.total+' products checked · '+automatic.length+' online prices · '+regular+' with regular prices. Last check '+new Date(data.last).toLocaleString():
-    'Waiting for the first automatic check. One product is checked every 15 minutes.'
+    data.period+' · '+data.checked+' of '+data.total+' products checked · '+data.successful+' online prices · '+data.regular+' with regular prices. Last check '+new Date(data.last).toLocaleString()+'. Check dates for prior-month listings.':
+    'Waiting for the monthly product check. The full list refreshes on the first of each month.'
   useReports()
  }catch{$('autoStatus').textContent='Automatic updates unavailable. Other price sources still work.'}
 }
@@ -713,7 +712,7 @@ $('notice').hidden=true
 function showConnection(){
 $('locform').hidden=!web
 $('refreshFlyers').hidden=!web
-$('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Calgary and Kelowna use daily updates. Coverage varies.':'Choose Calgary or Kelowna above. Live flyer lookup is offline.'
+$('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Calgary and Kelowna flyers refresh on Thursdays. Coverage varies.':'Choose Calgary or Kelowna above. Live flyer lookup is offline.'
 $('recipehelp').textContent=web?'Paste a link from Allrecipes, Budget Bytes, Spend With Pennies, RecipeTin Eats, Love and Lemons, Simply Recipes, Food Network, Sally’s Baking Addiction, Cookie and Kate or Ricardo. You can also paste ingredient lines.':'Paste ingredients here, one per line. Recipe links are offline.'
 }
 showConnection()

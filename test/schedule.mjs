@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {refresh,catalogue,target} from '../backend/schedule.mjs'
+import {runBatch,catalogue,total,batchSize,month} from '../backend/schedule.mjs'
 
 function database(){
   const sql=new DatabaseSync(':memory:')
@@ -14,27 +14,47 @@ function database(){
     batch:commands=>commands.forEach(x=>x.run())
   }
 }
-test('96 daily slots cover four chains with 24 distinct products each',()=>{
-  const urls=Array.from({length:96},(_,i)=>target(420000+i*900000).url)
-  assert.equal(new Set(urls).size,96)
-  const counts=Object.values(Object.groupBy(urls,x=>new URL(x).hostname)).map(a=>a.length)
-  assert.deepEqual(counts,[24,24,24,24])
+test('initial sweep covers all URLs once, waits, then restarts on the first',async t=>{
+  const db=database(),start=Date.UTC(2026,10,10,15)
+  const visited=[],flyers=[]
+  const tick=time=>runBatch(db,time,city=>flyers.push(city))
+  t.mock.method(globalThis,'fetch',async input=>{
+    const url=String(input)
+    if(url.includes('openfoodfacts.org'))return Response.json({items:[]})
+    visited.push(url)
+    return new Response('<script type="application/ld+json">{"@type":"Product","name":"Test","offers":{"priceCurrency":"CAD","price":4.15}}</script>')
+  })
+  const n=4+Math.ceil(total/batchSize)
+  for(let i=0;i<n;i++)await tick(start+i*60000)
+  assert.deepEqual(flyers,['T2G0G1','V1Y1A1'])
+  assert.equal(new Set(visited).size,total)
+  assert.equal(visited.length,total)
+  const data=await catalogue(db,start+n*60000)
+  assert.equal(data.checked,total)
+  assert.equal(data.successful,total)
+  assert.equal(data.regular,0)
+  assert.deepEqual(data.nearby.V1Y1A1.rows,[])
+  const next=Date.UTC(2026,11,1,9)
+  await tick(next-60000)
+  assert.equal(visited.length,total)
+  assert.equal(month(next-1),'2026-11')
+  assert.equal(month(next),'2026-12')
+  await tick(next)
+  await tick(next+60000)
+  await tick(next+120000)
+  await tick(next+120000)
+  assert.equal(visited.length,total+batchSize)
+  assert.equal(flyers.length,2)
+  const partial=await catalogue(db,next+120000)
+  assert.equal(partial.checked,batchSize)
+  assert.equal(partial.rows.length,total)
 })
-test('scheduled prices preserve history and failures never become fresh prices',async t=>{
-  const db=database(),time=Date.UTC(2026,10,1,0,7)
-  const fn=t.mock.method(globalThis,'fetch',async()=>new Response(
-    '<script type="application/ld+json">{"@type":"Product","name":"Milk","offers":{"priceCurrency":"CAD","price":4.15}}</script>'))
-  await refresh(db,time)
-  fn.mock.mockImplementation(async()=>new Response('',{status:403}))
-  await refresh(db,time+900000)
-  const data=await catalogue(db,time+910000)
-  assert.equal(data.checked,2)
-  assert.equal(data.rows.length,1)
-  assert.equal(data.rows[0].current,415)
-  assert.equal(data.rows[0].regular,null)
-  await refresh(db,time+86400000)
-  assert.equal((await catalogue(db,time+86400001)).rows.length,0)
-  fn.mock.mockImplementation(async()=>Response.json({items:[]}))
-  await refresh(db,time,'V1Y1A1')
-  assert.deepEqual((await catalogue(db,time+1)).nearby.V1Y1A1.rows,[])
+test('failed checks are counted separately and never produce prices',async t=>{
+  const db=database(),start=Date.UTC(2026,10,10)
+  t.mock.method(globalThis,'fetch',async()=>new Response('',{status:403}))
+  for(let i=0;i<5;i++)await runBatch(db,start+i*60000,()=>{})
+  const data=await catalogue(db,start+300000)
+  assert.equal(data.checked,batchSize)
+  assert.equal(data.rows.length,0)
+  assert.equal(data.nearby.T2G0G1.rows,null)
 })

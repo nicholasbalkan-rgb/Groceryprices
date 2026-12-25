@@ -1,4 +1,4 @@
-import {cities as areas,refresh,catalogue} from './schedule.mjs'
+import {cities as areas,runBatch,catalogue} from './schedule.mjs'
 import {collected} from './collected.mjs'
 import page from '../index.html'
 import {recipe, flyers, productPrice, communityPrices} from './feed.mjs'
@@ -16,7 +16,7 @@ async function market(db, postal, refresh=false) {
   await initialize(db)
   const latest = await db.prepare('SELECT data FROM snapshots WHERE postal=? ORDER BY day DESC LIMIT 1').bind(postal).first('data')
   const old = latest && JSON.parse(latest)
-  if (!refresh && old && Date.now()-Date.parse(old.at)<86400000) return old
+  if (!refresh && old && Date.now()-Date.parse(old.at)<7*86400000 && old.offers.every(row=>Date.parse(row[3])>=Date.now())) return old
   const result = await flyers(postal)
   const data = JSON.stringify(result)
   if (new TextEncoder().encode(data).length < 1900000) {
@@ -30,12 +30,10 @@ async function market(db, postal, refresh=false) {
 
 export default {
   scheduled(event,env,ctx) {
-    if(event.cron==='7,22,37,52 * * * *')return ctx.waitUntil(refresh(env.DB,event.scheduledTime))
-    if(event.cron==='10 11,12 * * *'){
-      const city=areas[new Date(event.scheduledTime).getUTCHours()-11]
-      return ctx.waitUntil(refresh(env.DB,event.scheduledTime,city))
-    }
-    ctx.waitUntil(market(env.DB,areas[event.cron.startsWith('15')?0:1],true))
+    const update=postal=>market(env.DB,postal,true)
+    if(event.cron==='* * * * *')return ctx.waitUntil(runBatch(env.DB,event.scheduledTime,update))
+    if(event.cron==='15 13 * * THU')return ctx.waitUntil(update(areas[0]))
+    if(event.cron==='45 13 * * THU')return ctx.waitUntil(update(areas[1]))
   },
   async fetch(request,env) {
     const url = new URL(request.url)

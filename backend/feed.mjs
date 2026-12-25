@@ -51,7 +51,7 @@ export async function recipe(input) {
 
 async function feed(path, query='') {
   const response = await fetch('https://backflipp.wishabi.com/flipp/flyers'+path+'?locale=en-ca'+query,
-    {redirect:'error',signal:AbortSignal.timeout(6000)})
+    {redirect:'manual',signal:AbortSignal.timeout(6000)})
   return JSON.parse(await read(response))
 }
 
@@ -117,7 +117,7 @@ export async function productPrice(input) {
   if (!store || url.protocol!=='https:' || url.port || url.username || url.password ||
       !/\/(ip|p|product|products)\//i.test(url.pathname)) throw Error('Unsupported product')
   url.search = url.hash = ''
-  const response = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(8000)})
+  const response = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)})
   const html = await read(response,6000000)
   const prices = []
   for (const [,body] of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
