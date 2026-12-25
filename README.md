@@ -141,7 +141,9 @@ Use the Chrome collector for Superstore, No Frills and Save-On-Foods shelf price
 Each product gets one aisle and one type from its name, for example
 Dairy & eggs → Cheese. The rules are `aisleRules` in index.html, first match wins.
 Put a specific rule above a general one, then add the product to test/aisles.mjs.
-Names that match nothing go to Other. The copied shopping list is grouped by aisle.
+Names that match nothing go to Other.
+A search shows only the type it names, so eggs lists eggs and egg whites lists egg
+whites. A button below the results shows other products that mention the words. The copied shopping list is grouped by aisle.
 
 ## Shopping
 

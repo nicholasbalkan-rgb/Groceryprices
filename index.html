@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Market List · Grocery search</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:#183e35;font:15px/1.42 system-ui}main{max-width:1130px;margin:auto;padding:20px}header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:10px 0 20px}header b{font: bold 27px Georgia;letter-spacing:-1px}small,.sub{font-size:13px;color:#526860;display:block}h1,h2,p{margin:0 0 10px}h2{font: bold 23px Georgia}h1{font:40px Georgia}button,select,input{border:1px solid #cdd7cd;border-radius:9px;padding:9px;background:white;color:inherit;font:inherit;max-width:100%;min-width:0}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#16805e}button.on,.primary{color:white;background:#115742}input[type=checkbox]{accent-color:#14684e}section,details.panel{background:#fff;border-radius:17px;padding:19px;border:1px solid #dbe1d7;margin:14px 0}.hero{background:#103e33;color:white;padding:24px;border-radius:19px}.hero small{color:#d2e9de}.hero b{color:#c7f599;font-size:17px}.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:start}.line{border-top:1px solid #e1e8df;padding:13px 0}.row{margin:7px 0}.bar{justify-content:flex-start}.grow{flex:1}.tag{background:#e4f3cc;border-radius:6px;padding:4px 8px;font-size:12px}.money{font-weight:bold;font-variant-numeric:tabular-nums}.warning{color:#944321}.tiny{font-size:13px;padding:6px}.pill{display:inline-block;margin:4px 4px 4px 0;font-size:13px}summary{padding:5px 0}.scroll{max-height:410px;overflow:auto}.list{max-height:280px;overflow:auto}.price{text-align:right}label{display:inline-block}#stores{columns:2}a{color:#14654b} @media(max-width:760px){.grid{display:block}main{padding:12px}section,details.panel{padding:14px}#stores{columns:1}h1{font-size:34px}input,select{font-size:16px}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:#f4f5ee;color:#183e35;font:15px/1.42 system-ui}main{max-width:1130px;margin:auto;padding:20px}header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:10px 0 20px}header b{font: bold 27px Georgia;letter-spacing:-1px}small,.sub{font-size:13px;color:#526860;display:block}h1,h2,p{margin:0 0 10px}h2{font: bold 23px Georgia}h1{font:40px Georgia}button,select,input{border:1px solid #cdd7cd;border-radius:9px;padding:9px;background:white;color:inherit;font:inherit;max-width:100%;min-width:0}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#16805e}button.on,.primary{color:white;background:#115742}input[type=checkbox]{accent-color:#14684e}section,details.panel{background:#fff;border-radius:17px;padding:19px;border:1px solid #dbe1d7;margin:14px 0}.hero{background:#103e33;color:white;padding:24px;border-radius:19px}.hero small{color:#d2e9de}.hero b{color:#c7f599;font-size:17px}.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:start}.line{border-top:1px solid #e1e8df;padding:13px 0}.row{margin:7px 0}.bar{justify-content:flex-start}.grow{flex:1}.tag{background:#e4f3cc;border-radius:6px;padding:4px 8px;font-size:12px}.money{font-weight:bold;font-variant-numeric:tabular-nums}.warning{color:#944321}.tiny{font-size:13px;padding:6px}.pill{display:inline-block;margin:4px 4px 4px 0;font-size:13px}summary{padding:5px 0}.scroll{max-height:410px;overflow:auto}.list{max-height:280px;overflow:auto}.price{text-align:right}label{display:inline-block}#stores{columns:2}a{color:#14654b} @media(max-width:760px){.grid{display:block}main{padding:12px}section,details.panel{padding:14px}#stores{columns:1}h1{font-size:34px}input,select{font-size:16px}}
 [hidden]{display:none!important}#find{min-width:190px;font-size:17px;padding:13px}#finder{border:1px solid #85b1a3}#results{max-height:380px;overflow:auto}#feedback{color:#176142;margin:5px 0}.hit{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;gap:12px;margin:5px 0;padding:12px}.hit:hover,.compare{background:#eaf6dd}.hit .price{flex-shrink:0}.hit span:first-child,.grow{overflow-wrap:anywhere}textarea{width:100%;padding:10px;font:inherit;border:1px solid #adc8bb;border-radius:10px}#quick{margin:8px 0}#finder h2{margin:0}#chain,#area{font-size:14px}#list .line,#extras .line{overflow-wrap:anywhere}#results button:focus{outline:2px solid #136852;outline-offset:-3px}#recipes summary{font-size:18px}#backRecipe{margin-top:8px}#sizePanel{padding:7px 10px;background:#f1f6ed;border-radius:10px;margin:9px 0}#sizeControls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}#sizeControls label{font-size:13px;flex:1;min-width:142px}#sizeControls select,#sizeControls input{display:block;width:100%;margin-top:5px}#sizeControls input[hidden]{display:none}#limitChips{margin-top:5px}#sizeMessage{margin-top:6px}.discount{font-weight:700;color:#216341}#priceURL{min-width:0;max-width:100%}#priceResult{overflow-wrap:anywhere}#orderItem{max-width:100%;width:100%;min-width:0}
 #orderQuery{min-width:0;width:100%}
 #shops{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px}
@@ -27,7 +27,7 @@
 <div class=bar id=quick></div>
 <div id=aisles role=group aria-label="Aisles"></div>
 <div id=types role=group aria-label="Product types" hidden></div>
-<p id=feedback role=status></p><button hidden id=viewlist onclick="document.getElementById('summary').scrollIntoView()">View shopping list ↓</button><small id=count></small><button id=searchMore class=tiny hidden>Search more stores</button><div id=results></div><button id=backRecipe hidden onclick="document.getElementById('panel').open=true;document.getElementById('recipes').scrollIntoView()">Back to recipe</button>
+<p id=feedback role=status></p><button hidden id=viewlist onclick="document.getElementById('summary').scrollIntoView()">View shopping list ↓</button><small id=count></small><button id=searchMore class=tiny hidden>Search more stores</button><div id=results></div><button id=widen class=tiny hidden></button><button id=backRecipe hidden onclick="document.getElementById('panel').open=true;document.getElementById('recipes').scrollIntoView()">Back to recipe</button>
 <details id=references>
 <summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
 <p id=autoStatus role=status>Checking automatic updates…</p>
@@ -627,7 +627,7 @@ const directory={"Real Canadian Superstore": [["1540", "Veterans Blvd NE", "Aird
 const apiBase = 'https://market-list-groceries.edmmerch.workers.dev'
 let web=false
 let refSources=[]
-let aisle='',type=''
+let aisle='',type='',wideQuery=null
 const stocked=rows.filter(x=>x.note.startsWith('Online'))
 const initial=rows.slice()
 let here=null,near=new Map(),catalog=[],limit=35,results=[],reviewing=-1,unpriced=[],needs=[],pasting=[],sourceTitle='',which=-1
@@ -689,26 +689,29 @@ function rebuild(){
  }
 }
 function queryFor(q){
- aisle=type='';$('find').value=q;limit=35;lookup();$('finder').scrollIntoView({block:'start'})
+ aisle=type='';wideQuery=null;$('find').value=q;limit=35;lookup();$('finder').scrollIntoView({block:'start'})
 }
 function lookup(){
  const q=norm($('find').value),terms=tokens(q)
  const chain=$('chain').value
  const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!x.ref))
  const matched=available.filter(productMatcher(q)).filter(x=>x.ready?fits(x):rawFits(x))
- showAisles(matched)
- results=sortOffers(matched.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
- // "eggs" lists eggs before dog food made with egg. Array sort keeps price order within each step.
- const meant=q&&!aisle?placeProduct(q):null
- if(meant&&meant.aisle!=='Other'){
-  const step=x=>x.type===meant.type?0:x.aisle===meant.aisle?1:2
-  results.sort((a,b)=>Number(!!a.preview)-Number(!!b.preview)||step(a)-step(b))
- }
+ // A search shows only the kind of product named. Everything else that mentions the word is one tap away.
+ const meant=q?placeProduct($('find').value):null
+ const exactKind=meant&&meant.aisle!=='Other'?matched.filter(x=>x.type===meant.type):[]
+ const strict=exactKind.length>0&&wideQuery!==q
+ const hidden=strict?matched.length-exactKind.length:0
+ const shown=strict?exactKind:matched
+ showAisles(shown)
+ results=sortOffers(shown.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
  const show=q||aisle||$('priceKind').value||chain!=='All stores'||+$('radius').value
  $('count').textContent=show?results.length+' matches across '+uniq(results.map(x=>x.store)).length+' stores':'Search '+available.length.toLocaleString()+' options from '+uniq(available.map(x=>x.store)).length+' stores. Pick an aisle or type any product.'
  const host=$('results')
  host.innerHTML=''
  host.classList.toggle('byAisle',!!aisle)
+ $('widen').hidden=!hidden
+ $('widen').textContent='Show '+hidden+' other products that mention “'+$('find').value.trim()+'”'
+ $('widen').onclick=()=>{wideQuery=q;lookup()}
  if(!show)return
  const exact=groups().filter(g=>terms.length&&terms.every(t=>tokens(g).includes(t))&&results.some(x=>x.ready&&x.item===g))
  host.innerHTML=exact.map(g=>'<button class="hit compare" onclick="compare('+groups().indexOf(g)+')"><b>Compare '+esc(g)+' across stores</b><span>+</span></button>').join('')
@@ -842,7 +845,7 @@ $('gps').onclick=()=>{
  },()=>say('Location unavailable. Select your flyer area instead.'),{timeout:9000})
 }
 $('radius').onchange=()=>{if(!here&&+$('radius').value){$('radius').value='0';say('Tap Use my location first.')}update()}
-$('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;lookup();$('results').scrollTop=0}
+$('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;wideQuery=null;lookup();$('results').scrollTop=0}
 $('find').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click()}
 $('notice').hidden=true
 function showConnection(){
@@ -989,6 +992,15 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
+ ['Deli & prepared','Plant-based & tofu','plant egg|eat just|just egg|egg (?:substitute|replacer)'],
+ ['Pantry','Pasta, rice & noodles','egg (?:pasta|noodle)'],
+ ['Frozen','Meals & entrees','burrito|el monterey'],
+ ['Pantry','Canned vegetables & beans','bread butter pick(?:le|el)'],
+ ['Health & beauty','Hair, skin & body','ampoule|exfoliating'],
+ ['Household','Dishwashing','dish butter|dishwashing'],
+ ['Drinks','Juice','(?:apple|orange|blackcurrant|fruit) concentrate'],
+ ['Snacks & sweets','Bars & snack packs','fruit strip'],
+ ['Dairy & eggs','Egg whites & liquid eggs','egg white(?! wrap| noodle| protein| powder)|liquid (?:\\w+ )*egg|egg (?:creation|beater)|simply egg'],
  // Names that a broader rule below would misplace.
  ['Health & beauty','Vitamins & nutrition','(?:capsule|softgel|tablet|serving|vcap|veggie cap)(?! .*(?:coffee|vinyl))|bcaa|eaa|creatine|pre workout|probiotic|superfood powder|beetroot|allmax|mutant|canprev|new root|genestra|organika|aor|nfh|vitamin(?!water| water| c d added)|protein powder|whey|tincture|elderberry syrup'],
  ['Health & beauty','Feminine & incontinence','(?:sanitary|maxi|thin|discreet|organyc|natracare|panty|radiant) (?:\\w+ )*pad|pad with wing|maxi regular|always (?!save)|liner'],
@@ -1130,6 +1142,7 @@ const aisleRules=[
 ].map(([aisle,type,words])=>({aisle,type,test:new RegExp('(?:^| )(?:'+words+')(?= |$)')}))
 const typeAisle=new Map(aisleRules.map(r=>[r.type,r.aisle]))
 const placed=new Map()
+const petFood=/(?:^| )(?:(?:cat|dog|kitten|puppy|pet|feline|canine) (?:\S+ ){0,3}(?:food|treat|litter|kibble|chew|topper|pate|biscuit|snack)|(?:food|treat|topper|recipe) for (?:\S+ )?(?:cat|dog|puppy|kitten)|purina|whiska|friskie)(?= |$)/
 function placeProduct(name,hint=''){
  const key=name+'\n'+hint
  if(placed.has(key))return placed.get(key)
@@ -1138,8 +1151,10 @@ function placeProduct(name,hint=''){
  // Drop diet claims and flavours so "Vegan Granola, Apple" stays with granola.
  const plain=String(name).replace(/\b(?:gluten|dairy|nut|sugar|lactose|soy|grain|wheat|peanut|caffeine|fat|scent)[- ]free\b|\bno (?:added )?(?:sugar|salt)(?: added)?\b|\bnon[- ]gmo\b|\b(?:vegan|kosher|halal|organic|keto|paleo)\b/gi,' ')
  const [lead]=plain.split(/\s-\s|,|;|\sor\s/i)
- let found
+ // Check the whole name for pet food first. "Chicken & Egg Recipe, Dry Dog Food" is not eggs.
+ let found=petFood.test(clean(plain))?aisleRules.find(r=>r.aisle==='Pets'):null
  for(const text of [clean(hint),clean(/\w\W+\w/.test(lead)?lead:''),clean(plain)]){
+  if(found)break
   found=text&&aisleRules.find(r=>r.test.test(text))
   if(found)break
  }

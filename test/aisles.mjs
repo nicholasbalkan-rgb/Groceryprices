@@ -30,6 +30,14 @@ test('products land in the right aisle and type',()=>{
   ['Whiskas Cat Food','Pets','Pet food & supplies'],
   ['Huggies Little Movers Diapers','Baby','Diapers & wipes'],
   ['LEGO ARCANINE','Not groceries','Toys & games'],
+  ['Beyond Grain Free Farm-Raised Chicken & Egg Recipe, Dry Dog Food 1.36kg','Pets','Pet food & supplies'],
+  ['Naturegg Simply Egg Whites™ Free Run Burnbrae Farms 500 G','Dairy & eggs','Egg whites & liquid eggs'],
+  ['egg whites','Dairy & eggs','Egg whites & liquid eggs'],
+  ['Great Value Omega-3 Large White 12 Eggs L','Dairy & eggs','Eggs'],
+  ['eggs','Dairy & eggs','Eggs'],
+  ['Great Value Hot Dog Buns','Bakery','Buns, rolls & bagels'],
+  ['Eat Just Plant Egg 227g','Deli & prepared','Plant-based & tofu'],
+  ['El Monterey Egg, Sausage & Cheese Frozen Breakfast Burrito','Frozen','Meals & entrees'],
   ['zzyzx','Other','Unsorted']
  ])assert.deepEqual({...place(name)},{aisle,type},name)
 })
