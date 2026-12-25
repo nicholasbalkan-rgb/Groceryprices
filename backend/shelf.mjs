@@ -14,10 +14,27 @@ potato chips,tortilla chips,popcorn,pretzels,crackers,cookies,chocolate,candy,gu
 coffee,k cups,instant coffee,tea,hot chocolate,orange juice,apple juice,cranberry juice,sparkling water,bottled water,cola,ginger ale,energy drink,sports drink,iced tea,
 toilet paper,paper towels,facial tissue,laundry detergent,fabric softener,dish soap,dishwasher detergent,all purpose cleaner,bleach,garbage bags,aluminum foil,freezer bags,batteries,
 shampoo,conditioner,body wash,hand soap,deodorant,toothpaste,toothbrush,razors,lotion,sunscreen,pads,tampons,pain relief,cold medicine,vitamins,protein powder,
-diapers,baby wipes,infant formula,baby food,dog food,cat food,cat litter,dog treats`
+diapers,baby wipes,infant formula,baby food,dog food,cat food,cat litter,dog treats,
+apple sauce,cherries,plums,watermelon,cantaloupe,grapefruit,dates,cranberries,radish,leeks,snap peas,bok choy,arugula,romaine,coleslaw,bean sprouts,parsley,basil,
+pork roast,pork belly,chicken drumsticks,rotisserie chicken,duck,meatballs,breakfast sausage,italian sausage,burgers,beef brisket,crab,lobster,scallops,tilapia,haddock,smoked salmon,sardines,salami,prosciutto,sliced turkey,
+chocolate milk,buttermilk,kefir,swiss cheese,brie,goat cheese,gouda,shredded cheese,string cheese,egg whites,ricotta,paneer,plant based cheese,
+rye bread,sourdough bread,gluten free bread,wraps,donuts,pie,garlic bread,breadcrumbs,pizza dough,
+popsicles,frozen berries,frozen fish,frozen shrimp,hash browns,frozen burritos,lasagna,onion rings,
+basmati rice,jasmine rice,brown rice,ramen,egg noodles,rice noodles,chow mein,barley,split peas,refried beans,diced tomatoes,canned peas,canned salmon,chicken broth,tomato soup,mushroom soup,chili,gravy,
+alfredo sauce,pesto,teriyaki sauce,fish sauce,oyster sauce,worcestershire sauce,ranch dressing,relish,horseradish,tahini,sesame oil,avocado oil,coconut oil,balsamic vinegar,apple cider vinegar,nutella,almond butter,syrup,
+icing sugar,baking soda,vanilla extract,cocoa powder,condensed milk,almond flour,coconut,icing,jello,pudding,garlic powder,paprika,cumin,turmeric,garam masala,oregano,chili powder,black pepper,stevia,
+corn flakes,cheerios,muesli,protein bars,rice cakes,trail mix,pistachios,walnuts,sunflower seeds,chia seeds,seaweed,chocolate bars,gummies,mints,marshmallows,nachos,cheese puffs,
+decaf coffee,espresso,green tea,herbal tea,lemonade,kombucha,coconut water,tomato juice,grape juice,root beer,diet pop,tonic water,drink mix,protein shake,
+napkins,plastic wrap,parchment paper,paper plates,sandwich bags,dishwasher pods,dryer sheets,stain remover,glass cleaner,toilet cleaner,disinfecting wipes,sponges,air freshener,light bulbs,
+bar soap,shaving cream,floss,mouthwash,lip balm,hair dye,body lotion,face wash,cotton swabs,bandages,allergy relief,antacid,cough syrup,melatonin,vitamin c,vitamin d,probiotics,fish oil,
+training pants,baby cereal,baby snacks,wet cat food,wet dog food,cat treats,bird seed`
   .split(',').map(x=>x.trim())
 
-const notGrocers=/^(?:staples|bureau en gros|rona\b.*|the lego store|ashley|best buy)$/i
+const notGrocers=/^(?:staples|bureau en gros|rona\b.*|the lego store|ashley|best buy|sharkninja canada|lcbo)$/i
+// Broad words such as "duck" and "walnut" also find furniture, tape and clothing.
+const notGroceries=/\b(?:furniture|duck brand|electronic arcade|toymendous|sofas?|ottoman|cabinet|headboard|night ?stand|vanity|chandelier|seat|stool|tv stand|desk|dresser|bookcase|rug|curtains?|pillows?|throw|bedding|jackets?|pants?(?! liner)|shirt|tee|sleeve|sleeper|sweater|hoodie|socks|vest|pajamas?|romper|onesie|shoes|boots|duct tape|duck tape|painter'?s tape|packing tape|contact paper|easyliner|yarn|cricut|vinyl|playset|playcentre|play-doh|leapfrog|puzzle|costume|headphones?|phone case|frost case|cordless phone|air filter|canon|insta360|kontrolfreek|dinner plate|salad plate|dinner bowl|wine glass|ornament|figurine|poster|necklace|earrings|eyeshadow|lipstick|lip butter balm)\b/i
+const babyPants=/training pants?|pull-?ups|incontinence|diaper/i
+export const isGrocery=name=>!notGroceries.test(name)||babyPants.test(name)
 const cents=n=>{const c=Math.round(Number(n)*100);return n!==null&&c>0&&c<=1000000?c:null}
 const photo=s=>typeof s==='string'&&s.length<2000&&/^https:\/\//.test(s)?s:null
 // "2/" or "3 for" ahead of a price means the total for that many.
@@ -48,7 +65,8 @@ export function parseSearch(data){
 }
 
 export async function search(q,postal){
-  const params=new URLSearchParams({locale:'en-ca',postal_code:postal,q})
+  // 200 is the most the feed returns at once.
+  const params=new URLSearchParams({locale:'en-ca',postal_code:postal,q,limit:200})
   const response=await fetch('https://backflipp.wishabi.com/flipp/items/search?'+params,
     {redirect:'manual',signal:AbortSignal.timeout(12000)})
   if(!response.ok)throw Error('Search unavailable: '+response.status)
@@ -65,7 +83,7 @@ export async function sweep(find=search,wait=250){
     while(queue.length){
       const term=queue.shift()
       try{
-        for(const x of (await find(term,'T2G0G1')).online)rows.set(x.store+'\n'+x.sku,x)
+        for(const x of (await find(term,'T2G0G1')).online)if(isGrocery(x.name))rows.set(x.store+'\n'+x.sku,x)
         worked++
       }catch{
         failed.push(term)

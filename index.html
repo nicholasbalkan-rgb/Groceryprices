@@ -48,7 +48,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #searchBar #suggest{margin:10px 0 0}#suggest[hidden]{display:none!important}#suggest button{font-size:14px;padding:8px 13px}
 </style>
 <main>
-<header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></header>
+<header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select></header>
 <div data-view=shop hidden>
 <div id=finder>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
@@ -116,7 +116,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <p class=sub>Online prices may differ from your branch. Check package sizes before adding items. Imported files stay private to your browser.</p>
 <div class=bar><button id=nearBook>Nearby prices</button><button id=bcBook>Load BC prices</button><button id=importButton>Import prices</button>
 <input hidden type=file id=priceFile accept=".json,application/json"><button id=forgetPrices hidden>Clear imports</button></div>
-<small><a href="https://github.com/ameerhamzagh3-png/weekday-fork-prices" target=_blank rel=noopener>Weekday Fork</a> · <a href="https://prices.openfoodfacts.org/" target=_blank rel=noopener>Open Prices (ODbL)</a> · Nearby checks up to 100 reports within 25 km of Calgary or Kelowna in the past 90 days. · BC reference prices may differ from your store. Imported prices stay on this device.</small>
+<small><a href="https://github.com/ameerhamzagh3-png/weekday-fork-prices" target=_blank rel=noopener>Weekday Fork</a> · <a href="https://prices.openfoodfacts.org/" target=_blank rel=noopener>Open Prices (ODbL)</a> · Shopper reports cover the past 90 days. · BC reference prices may differ from your store. Imported prices stay on this device.</small>
 <div class=bar><input class=grow id=refQuery type=search placeholder="Search collected prices" aria-label="Search collected prices"><select id=refStore aria-label="Filter collected prices by store"></select></div>
 <div class=bar><label>Sort <select class=sortOffers id=refQuerySort aria-label="Sort regular prices"></select></label><button class=tiny onclick="openLimit('refQuery')">Max container size</button></div>
 <small id=sharedStatus></small><small id=refStatus role=status></small><div id=refList class=scroll></div>
@@ -210,7 +210,7 @@ function put(item,n){
 }
 function setup(){
  historyDays()
- $('stamp').textContent=market.postal+'  /  '+market.at.slice(0,10)+ (market.historical?'  ·  Historical prices':market.live?'  ·  Flyer update':'  ·  Saved snapshot')
+ $('stamp').textContent=placeName(market)+'  /  '+market.at.slice(0,10)+ (market.historical?'  ·  Historical prices':market.live?'  ·  Flyer update':'  ·  Saved snapshot')
  $('filter').innerHTML=options(['All banners',...market.banners])
  $('info').textContent=market.offers.length+' priced entries from the Flipp flyer feed. '+rows.length+' prepared offers at load. Failed flyer reads: '+(market.failed.join(', ')||'none')+'.'
  $('stores').innerHTML=stores().map((s,i)=>'<div><label><input type=checkbox '+(!excluded.has(s)?'checked':'')+' onchange="toggle('+i+',this.checked)"> '+esc(s)+' · '+market.offers.filter(x=>x[0]===s).length+' active · '+(market.upcoming||[]).filter(x=>x[0]===s).length+' upcoming</label></div>').join('')
@@ -445,7 +445,15 @@ $('refQuery').oninput=$('refStore').onchange=()=>{refLimit=30;showPrices()}
 $('references').ontoggle=()=>{
  if($('references').open){loadCollected();if(!bcPrices.length&&!$('bcBook').disabled)$('bcBook').click();$('refQuery').value=$('find').value;showPrices()}
 }
+const inBC=m=>m.province==='BC'||!m.province&&m.postal.startsWith('V')
 function useReports(){
+ if(market.regional){
+  const since=new Date(Date.now()-90*86400000).toISOString().slice(0,10)
+  nearbyPrices=(regional.reports||[]).filter(x=>x[0]===market.province&&x[6]>=since)
+   .map(([,store,area,name,current,size,at])=>({store,area,name,sku:name+area,current,regular:current,size,at,nearby:true}))
+  $('cityStatus').textContent=nearbyPrices.length+' prices reported by shoppers in '+provinces[market.province]
+  return showPrices()
+ }
  const city=reports[market.postal]
  nearbyPrices=(city?.rows||[]).map(x=>({...x,nearby:true}))
  $('cityStatus').textContent=city?(city.rows===null?'Community lookup failed':nearbyPrices.length+' nearby reports')+
@@ -626,6 +634,62 @@ async function loadShelf(){
   showPrices()
  }catch{$('sharedStatus').textContent='Online shelf prices unavailable. Other sources still work.'}
 }
+// Flyers from every saved Alberta and BC city, gathered by backend/refresh-flyers.mjs.
+let regional=null,regionalLoad=null
+const provinces={AB:'Alberta',BC:'BC'}
+const placeName=m=>m.place||[...$('area').options].find(x=>x.value===m.postal)?.text||m.postal
+// A city gets its own flyers. A province gets all of them, with the cities named when a deal is not province-wide.
+function regionalMarket(data,area){
+ const province=provinces[area],spots=data.cities.map((c,i)=>[c,i]).filter(([c])=>province?c.province===area:c.postal===area).map(([,i])=>i)
+ if(!spots.length)return null
+ const now=Date.now(),deals=new Map(),served=new Map()
+ for(const f of data.list){
+  const cities=f.cities.filter(i=>spots.includes(i))
+  if(!cities.length)continue
+  if(!served.has(f.store))served.set(f.store,new Set())
+  for(const i of cities)served.get(f.store).add(i)
+  for(const [name,cents,was,from=f.from,until=f.until] of f.rows){
+   if(!(Date.parse(until)>=now))continue
+   const key=[f.store,name,cents,from,until].join('|'),held=deals.get(key)
+   if(held)for(const i of cities)held.cities.add(i)
+   else deals.set(key,{row:[f.store,name,cents/100,new Date(until).toISOString(),f.id,new Date(from).toISOString(),was||null],drug:!!f.drug,cities:new Set(cities)})
+  }
+ }
+ const offers=[],upcoming=[]
+ for(const {row,drug,cities} of deals.values()){
+  const names=[...cities].map(i=>data.cities[i].name),all=served.get(row[0]).size
+  // Only worth saying in a province view, when some of this store's cities do not have the deal.
+  const where=province&&(names.length<all||all<3)?names.slice(0,2).join(', ')+(names.length>2?' +'+(names.length-2):''):''
+  if(Date.parse(row[5])>now)upcoming.push([...row,where,drug])
+  else{row[5]=null;offers.push([...row,where,drug])}
+ }
+ if(!offers.length)return null
+ const main=province?(area==='AB'?'T2G0G1':'V6B1A1'):area
+ return {postal:main,area,place:province?'All of '+province:data.cities[spots[0]].name,province:data.cities[spots[0]].province,
+  at:data.at,offers,upcoming,banners:[...served.keys()].sort(),failed:[],live:true,regional:true}
+}
+async function loadRegional(){
+ const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/flyer-prices.json',{credentials:'omit',signal:AbortSignal.timeout(25000)})
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ if(data.flyers!==1||!Number.isFinite(Date.parse(data.at))||!Array.isArray(data.list)||!Array.isArray(data.cities))throw Error()
+ regional=data
+}
+const areaKey='market-list-area'
+// Open the last area used. Leave the page alone if something is already in progress.
+async function openRegional(){
+ let saved=''
+ try{saved=localStorage.getItem(areaKey)||''}catch{}
+ const first=market
+ try{await (regionalLoad=loadRegional())}catch{return renewFlyers()}
+ if(market!==first||cart.length||unpriced.length||needs.length)return
+ const m=regionalMarket(regional,saved)||regionalMarket(regional,first.postal)
+ if(!m)return renewFlyers()
+ const spot=[aisle,type],store=$('chain').value,typed=$('find').value,y=scrollY
+ setArea(m);say('');$('notice').hidden=true;[aisle,type]=spot;$('find').value=typed
+ if([...$('chain').options].some(x=>x.value===store))$('chain').value=store
+ lookup();scrollTo(0,y)
+}
 // Any product, on demand: flyer deals near the postal code plus online listings.
 $('searchMore').onclick=async()=>{
  const q=$('find').value.trim(),postal=market.postal
@@ -696,12 +760,14 @@ $('nearBook').onclick=async()=>{
    body:JSON.stringify({postal}),signal:AbortSignal.timeout(15000)})
   if(!r.ok)throw Error()
   const data=await r.json()
-  if(postal!==market.postal)return
+  if(postal!==market.postal||market.regional)return
   nearbyPrices=data.map(x=>({...x,nearby:true}))
   showPrices(data.length?'Open Prices loaded.':'No recent community prices found here.')
  }catch{showPrices('Community reports unavailable. Try BC prices or import a file.')}
  finally{$('nearBook').disabled=false}
 }
+// In-store prices from nine BC stores. Loaded without asking when a BC area is open.
+function loadBook(){if(!bcPrices.length&&!$('bcBook').disabled)$('bcBook').click()}
 $('bcBook').onclick=async()=>{
  $('bcBook').disabled=true
  $('refStatus').textContent='Loading BC prices…'
@@ -856,6 +922,8 @@ function rebuild(){
   x.text=norm(x.name+' '+x.store+' '+x.store.replaceAll(' ','')+' '+(x.item||'')+' '+(x.tags||'')+' '+x.note)
   x.first=norm(x.name)
   Object.assign(x,placeProduct(x.name,x.item||x.ref?.group))
+  // Drugstore flyers also carry toys and electronics.
+  if(x.drug&&x.type==='Unsorted')return
   indexProduct(x);catalog.push(x)
  }
  // Flyer deals disappear once they end, unless a past flyer was opened on purpose.
@@ -863,15 +931,15 @@ function rebuild(){
  const ended=new Set(market.offers.filter(x=>over(x[3])).map(x=>x[0]+'|'+x[1]))
  for(const x of market.offers)if(!over(x[3]))ended.delete(x[0]+'|'+x[1])
  rows.forEach((x,i)=>ended.has(x.store+'|'+x.name)||add({...x,index:i,ready:true,price:x.cents,online:x.note.includes('Online')}))
- market.offers.forEach(([store,name,p,until],i)=>{
+ market.offers.forEach(([store,name,p,until,,,,where,drug],i)=>{
   if(over(until))return
   if(rows.some(x=>x.name===name&&x.store===store&&x.cents===Math.round(Number(p)*100)))return
-  add({store,name,index:i,regular:market.offers[i][6],price:Math.round(+p*100),note:'Flyer · check quantity · ends '+until.slice(5,10)})
+  add({store,name,index:i,regular:market.offers[i][6],price:Math.round(+p*100),drug,note:'Flyer · '+(where?where+' · ':'')+'check quantity · ends '+until.slice(5,10)})
  })
- ;(market.upcoming||[]).forEach(([store,name,p,until,id,from,regular])=>{
+ ;(market.upcoming||[]).forEach(([store,name,p,until,id,from,regular,where,drug])=>{
   if(over(until))return
   const soon=Date.parse(from)>now
-  add({store,name,regular,preview:soon,price:Math.round(+p*100),note:soon?'Upcoming · starts '+from.slice(0,10)+' · check terms':'Flyer · check quantity · ends '+until.slice(5,10)})
+  add({store,name,regular,drug,preview:soon,price:Math.round(+p*100),note:soon?'Upcoming · '+(where?where+' · ':'')+'starts '+from.slice(0,10)+' · check terms':'Flyer · '+(where?where+' · ':'')+'check quantity · ends '+until.slice(5,10)})
  })
  const listed=new Set()
  for(const x of referencePrices()){
@@ -879,7 +947,7 @@ function rebuild(){
   if(listed.has(same))continue
   listed.add(same)
   // BC shelf prices stay visible outside BC but rank after local offers.
-  const away=!!x.bc&&!market.postal.startsWith('V')
+  const away=!!x.bc&&!inBC(market)
   add({ref:x,away,store:x.store,name:x.name,size:x.size,price:x.current,regular:x.regular>x.current?x.regular:null,
    note:x.flyer?x.area:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online')+(x.area==='Canada'?'':' · '+x.area)+' · '+x.at.slice(0,10)})
  }
@@ -1480,7 +1548,7 @@ function extras(){
 function setArea(m){
 
  $('usePrice').hidden=true;$('priceResult').textContent=''
- snapshots[m.postal]=m
+ if(!m.regional)snapshots[m.postal]=m
  aisle=type=''
  searched=[]
  market=m
@@ -1488,12 +1556,26 @@ function setArea(m){
  rows=m.postal==='T2G0G1'&&m.at===originalTime?initial.slice():m.live?[]:stocked.slice()
  excluded.clear();cart=[];unpriced=[];reviewing=-1;which=-1;needs.forEach(x=>x.picked=false);renderNeeds()
  $('editor').open=false;$('edit').reset();$('search').value='';$('chain').selectedIndex=0
- if(![...$('area').options].some(x=>x.value===m.postal))$('area').add(new Option(m.postal,m.postal))
- $('area').value=m.postal;setup();say('Now searching '+m.postal+'.')
+ if(![...$('area').options].some(x=>x.value===areaOf(m)))$('area').add(new Option(m.postal,m.postal))
+ $('area').value=areaOf(m);setup();say('Now searching '+placeName(m)+'.')
+ if(inBC(m))loadBook()
 }
 const originalTime=market.at
 function canSwitch(){return !(cart.length||unpriced.length)||confirm('Changing areas clears your current basket. Continue?')}
-$('area').onchange=e=>{if(canSwitch())setArea(snapshots[e.target.value]);else e.target.value=market.postal}
+const areaOf=m=>m.area||m.postal
+$('area').onchange=async e=>{
+ const area=e.target.value,back=()=>{e.target.value=areaOf(market)}
+ if(!canSwitch())return back()
+ if(!regional){
+  say('Loading '+e.target.selectedOptions[0].text+'…')
+  try{await (regionalLoad=loadRegional())}catch{}
+  if(e.target.value!==area)return
+ }
+ const m=regional&&regionalMarket(regional,area)||snapshots[area]
+ if(!m){back();return say('Could not load that area. Check your connection and try again.')}
+ setArea(m)
+ try{localStorage.setItem(areaKey,area)}catch{}
+}
 $('getarea').onclick=async()=>{
  const postal=$('postcode').value.toUpperCase().replace(/\s/g,'')
  if(!/^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(postal))return say('Enter a full Canadian postal code.')
@@ -1525,7 +1607,7 @@ function showConnection(){
 $('locform').hidden=!web
 $('searchMore').hidden=!web
 $('refreshFlyers').hidden=!web
-$('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Calgary and Kelowna flyers refresh on Thursdays. Coverage varies.':'Choose Calgary or Kelowna above. Live flyer lookup is offline.'
+$('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Flyers for the Alberta and BC cities above are gathered every Monday, Thursday and Friday. Coverage varies.':'Choose a city above. Live flyer lookup is offline.'
 $('recipehelp').textContent=web?'Paste a link from Allrecipes, Budget Bytes, Spend With Pennies, RecipeTin Eats, Love and Lemons, Simply Recipes, Food Network, Sally’s Baking Addiction, Cookie and Kate or Ricardo. You can also paste a whole recipe page or just the ingredients.':'Paste ingredients here, one per line. Recipe links are offline.'
 }
 showConnection()
@@ -1553,18 +1635,26 @@ async function checkWorker(){
  showConnection()
  historyDays()
  lookup()
- renewFlyers()
+ if(regionalLoad)regionalLoad.catch(renewFlyers);else renewFlyers()
  }catch{ /* Keep saved areas and manual recipe entry available. */ }
 }
 $('refreshFlyers').onclick=()=>{
  if($('getarea').disabled)return
+ if(market.regional)return openRegionalAgain()
  $('postcode').value=market.postal
  $('getarea').click()
+}
+async function openRegionalAgain(){
+ if(!canSwitch())return
+ say('Checking flyers…')
+ try{await loadRegional()}catch{return say('Could not check flyers. The ones you have are still listed.')}
+ const m=regionalMarket(regional,areaOf(market))
+ if(m){setArea(m);say('Flyers checked '+m.at.slice(0,10)+'.')}
 }
 async function historyDays(){
  const postal=market.postal
  $('historyBox').hidden=true
- if(!web||!['T2G0G1','V1Y1A1'].includes(postal))return
+ if(!web||market.area in provinces||!['T2G0G1','V1Y1A1'].includes(postal))return
  try{
  const r=await fetch(apiBase+'/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postal})})
  if(!r.ok||postal!==market.postal)return
@@ -1712,6 +1802,22 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
+ ['Snacks & sweets','Candy & gum','winegum|wine gum|ginger chew|gummy bear|gummie'],
+ ['Snacks & sweets','Bars & snack packs','fruity (?:nugget|stick)|bean bark|lupini'],
+ ['Snacks & sweets','Chips, popcorn & pretzels','puff snack|grain free puff'],
+ ['Health & beauty','Vitamins & nutrition','hot flash|fasting day|liquid herb|vitamin (?:[a-z]\\d* )?(?:\\w+ )?gummie'],
+ ['Drinks','Pop','cream soda|dare devil'],
+ ['Pantry','Nut butters & spreads','(?:plum|apple|pumpkin) butter'],
+ ['Dairy & eggs','Milk','buttermilk(?! (?:pancake|biscuit|ranch|waffle|syrup|powder|chicken))'],
+ ['Snacks & sweets','Chips, popcorn & pretzels','boom ?chicka ?pop|popped corn|kettle corn|corn chip|corn thin|rice cake|cheese puff|puff (?:white )?cheddar'],
+ ['Pantry','Canned vegetables & beans','mr goudas?'],
+ ['Household','Batteries & bulbs','(?:light|incandescent|appliance|reflector) bulb|philip (?:led|\\d)'],
+ ['Health & beauty','Vitamins & nutrition','oregano oil|oil of (?:wild )?oregano|oregano essential|all in one shake|protein shake|protein powder'],
+ ['Health & beauty','Hair, skin & body','body lotion|hand lotion|hand cream|lip balm|bath salt|body wash|face wash|soap bar|bar soap'],
+ ['Health & beauty','Oral care','mouthwash|mouth wash|toothpaste'],
+ ['Health & beauty','Medicine & first aid','bandage|band aid|cough syrup'],
+ ['Frozen','Meals & entrees','(?:palak|mutter|matar|shahi|kadai) paneer'],
+ ['Baking & spices','Spices & seasoning','organic blend smoked paprika|paprika (?:red )?ground|smoked paprika|parsley flake|basil dried|holy basil leaf'],
  ['Baking & spices','Baking supplies','baking soda(?= \\d|$)|(?:cow brand|arm hammer|great value|red mill) baking soda(?! (?:tooth|deter|deo|clean))'],
  ['Household','Dishwashing','dishwasher (?:\\S+ )?(?:detergent|pod|tablet|tab|pac|gel)'],
  ['Produce','Salads & herbs','salad kit'],
@@ -2213,6 +2319,7 @@ for(const select of document.querySelectorAll('.sortOffers')){
 
 setup()
 showPrices()
+openRegional()
 loadShelf()
 $('bcBook').click()
 loadSharedPrices()

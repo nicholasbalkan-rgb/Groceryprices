@@ -192,3 +192,15 @@ Chip, sports drink, ice cream and yogurt brands cover all their flavours. Cards 
 4. Results are limited to the kind of product named. The food itself comes before
    prepared kinds and before products that only mention it. The chosen sort applies
    within each group.
+
+## Alberta and BC coverage
+
+- `backend/regions.mjs` lists 31 cities. `backend/refresh-flyers.mjs` gathers their
+  grocery and drugstore flyers, plus Open Prices shopper reports from the past 90 days,
+  into `flyer-prices.json`.
+- `backend/refresh-shelf.mjs` gathers online prices into `shelf-prices.json`.
+- The "Refresh prices" workflow runs both on Monday, Thursday and Friday at 14:17 UTC.
+- The page can show one city or a whole province. In a province view, a deal names its
+  cities when it does not cover all of that store's cities.
+- BC areas also load the Weekday Fork price book, with in-store prices at nine Metro
+  Vancouver stores. There is no equivalent source for Alberta.

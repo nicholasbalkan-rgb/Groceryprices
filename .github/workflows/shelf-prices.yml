@@ -1,7 +1,8 @@
-name: Refresh shelf prices
+name: Refresh prices
 on:
   schedule:
-    - cron: '17 14 * * 4'
+    # Monday, Thursday and Friday, after new flyers start in Alberta and BC.
+    - cron: '17 14 * * 1,4,5'
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,16 +11,25 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node backend/refresh-shelf.mjs
+      # Each keeps its last good file if a source fails, without stopping the other.
+      - id: flyers
+        continue-on-error: true
+        run: node backend/refresh-flyers.mjs
+      - id: shelf
+        continue-on-error: true
+        run: node backend/refresh-shelf.mjs
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add shelf-prices.json
-          git diff --cached --quiet || git commit -m 'Refresh shelf prices'
+          git add shelf-prices.json flyer-prices.json
+          git diff --cached --quiet || git commit -m 'Refresh prices'
+          git pull --rebase --quiet
           git push
+      - if: steps.flyers.outcome == 'failure' || steps.shelf.outcome == 'failure'
+        run: exit 1
