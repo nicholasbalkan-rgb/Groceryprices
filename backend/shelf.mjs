@@ -27,7 +27,12 @@ corn flakes,cheerios,muesli,protein bars,rice cakes,trail mix,pistachios,walnuts
 decaf coffee,espresso,green tea,herbal tea,lemonade,kombucha,coconut water,tomato juice,grape juice,root beer,diet pop,tonic water,drink mix,protein shake,
 napkins,plastic wrap,parchment paper,paper plates,sandwich bags,dishwasher pods,dryer sheets,stain remover,glass cleaner,toilet cleaner,disinfecting wipes,sponges,air freshener,light bulbs,
 bar soap,shaving cream,floss,mouthwash,lip balm,hair dye,body lotion,face wash,cotton swabs,bandages,allergy relief,antacid,cough syrup,melatonin,vitamin c,vitamin d,probiotics,fish oil,
-training pants,baby cereal,baby snacks,wet cat food,wet dog food,cat treats,bird seed`
+training pants,baby cereal,baby snacks,wet cat food,wet dog food,cat treats,bird seed,
+club house spice,mccormick spice,watkins spice,simply organic spice,splendor garden,great value spice,ground spice,dried herbs,ground cinnamon,cinnamon sticks,nutmeg,cloves,ground cloves,allspice,cardamom,ground ginger,star anise,
+dried oregano,dried basil,dried thyme,dried rosemary,dried parsley,dried dill,sage leaves,ground sage,bay leaves,marjoram,tarragon,mint leaves,fennel seed,cumin seed,coriander seed,ground coriander,mustard seed,ground mustard,celery seed,celery salt,caraway seed,poppy seed,sesame seeds,
+smoked paprika,cayenne pepper,crushed red pepper,chili flakes,white pepper,peppercorns,lemon pepper,seasoning salt,garlic salt,onion powder,minced onion,granulated garlic,curry powder,tandoori masala,five spice,italian seasoning,herbes de provence,poultry seasoning,cajun seasoning,old bay,everything bagel seasoning,steak spice,montreal steak spice,chicken seasoning,taco seasoning,chili seasoning,ranch seasoning,pumpkin pie spice,apple pie spice,saffron,sumac,zaatar,fenugreek,msg,kosher salt,sea salt,himalayan salt,pickling salt,
+all purpose flour,bread flour,whole wheat flour,cake flour,self rising flour,rice flour,tapioca starch,white sugar,granulated sugar,cane sugar,coconut sugar,active dry yeast,instant yeast,quick rise yeast,cream of tartar,gelatin,shortening,lard,molasses,corn syrup,powdered milk,coconut flakes,sprinkles,food colouring,graham crumbs,almond extract,
+beef broth,vegetable broth,bouillon cubes,chicken bouillon,tomato sauce,crushed tomatoes,tomato puree,cooking wine,rice vinegar,white vinegar,red wine vinegar,capers,sun dried tomatoes,sriracha,hoisin sauce,dijon mustard,panko,vegetable oil,cooking spray,half and half,lemon juice,lime juice,pecans,sliced almonds,shallots,jalapeno,green onions`
   .split(',').map(x=>x.trim())
 
 const notGrocers=/^(?:staples|bureau en gros|rona\b.*|the lego store|ashley|best buy|sharkninja canada|lcbo)$/i

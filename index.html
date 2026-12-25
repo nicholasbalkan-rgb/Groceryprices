@@ -45,6 +45,9 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #mine h2{margin:6px 0}#saved .tiny{margin-top:6px}
 .unsure{color:#8a5a12!important}
 #saved .photo{position:relative;flex:0 0 52px;height:52px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:24px;overflow:hidden}#saved .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}#saved .row{align-items:flex-start;gap:10px}#saved .stepper{align-self:center}
+#pantry .photo{position:relative;flex:0 0 60px;height:60px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:27px;overflow:hidden}#pantry .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.need{border:1px solid #e1e8df;border-radius:14px;padding:12px;margin:10px 0;background:#fff}.need.done{background:#f1f6ed}.needFor{display:flex;justify-content:space-between;align-items:center;gap:8px}.needRow{display:flex;gap:12px;align-items:center;margin:10px 0}.needRow .cost{display:block;font-size:19px}.needRow .name{display:block;font-size:14px;overflow-wrap:anywhere}.need small{display:block}.need .bar{margin:0}.need .bar{gap:6px}.need .bar button{flex:1 1 auto;padding:10px 8px;font-size:14px;border-radius:20px}
+.needMore{display:grid;gap:8px;margin-top:10px}.option{display:flex;gap:10px;align-items:center;text-align:left;font-weight:400;border-radius:12px;padding:8px;white-space:normal;min-width:0}.option .grow{min-width:0;overflow-wrap:anywhere}#addAll{width:100%;border-radius:22px}
 #searchBar #suggest{margin:10px 0 0}#suggest[hidden]{display:none!important}#suggest button{font-size:14px;padding:8px 13px}
 #nearList .line{display:flex;justify-content:space-between;gap:12px}#nearList small{display:block}#nearList .km{white-space:nowrap;font-weight:600}#map{height:min(70vh,520px);border-radius:14px;overflow:hidden;background:#dfe9e4;z-index:0}#map .code{background:none;border:0;box-shadow:none;font:700 12px system-ui;color:#103e33;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}#map .code:before{display:none}#nearMe{flex:none;border-radius:18px;padding:8px 11px}header #area{min-width:0}#mapKey{display:block;margin:6px 0}#mapKey i{font-style:normal}
 </style>
@@ -88,7 +91,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <section id=recipes><details id=panel><summary>Import a recipe</summary>
 <p class=sub id=recipehelp></p>
 <textarea rows=4 id=recipe placeholder="Paste a recipe link or ingredients, one per line"></textarea>
-<div class=bar><button id=read class=primary>Make checklist</button><button id=sample>Try an example</button></div>
+<div class=bar><button id=read class=primary>Find prices</button><button id=sample>Try an example</button></div>
 <p id=message role=status></p><div id=pantry></div>
 </details></section>
 <details class=panel id=cheapest><summary>Find the cheapest basket</summary><p class=sub>Set how much you need of an item to see which store, or mix of stores, costs least.</p>
@@ -307,7 +310,7 @@ function refreshOrder(){
  }
  for(const x of basket.filter(x=>x.want)){
   const best=bestFor(x),size=sizeName(x.size)
-  lines.push([x.want,x.want+(size?', '+size:'')+(x.n>1?' × '+x.n:'')+(best?' · best at '+best.store+' '+money(best.price):'')])
+  lines.push([x.want+(x.flavour?' '+x.flavour:''),itemName(x)+(size?', '+size:'')+(x.n>1?' × '+x.n:'')+(best?' · best at '+best.store+' '+money(best.price):'')])
  }
  for(const x of basket.filter(x=>!x.want))lines.push([typeof x.find==='string'?x.find:x.name,x.name+(x.n>1?' × '+x.n:'')+' · '+x.store+(x.price?' · '+money(x.price):'')])
  for(const x of needs)if(!x.have&&!x.picked)lines.push([x.q||x.text,x.text])
@@ -563,13 +566,13 @@ const pictured=box=>box.item||results[+box.dataset.i]
 function fillPhotos(found=[]){
  if(found.length&&applyBundles(catalog)){pricesChanged();const y=scrollY;lookup();scrollTo(0,y)}
  // A listing may repeat the size in its name, so accept those as the same item.
- for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has)')){
+ for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has)')){
   const x=pictured(box)
   if(!x||!found.length||photoOf(x))continue
   const same=found.find(y=>y.photo&&norm(y.store)===norm(x.store)&&sameItem(norm(y.name),norm(x.name)))
   if(same)keepPhotos([{...same,name:x.name}])
  }
- for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has)')){
+ for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has)')){
   const link=pictured(box)&&photoOf(pictured(box))
   if(!link)continue
   const img=new Image()
@@ -589,7 +592,7 @@ async function chasePhotos(){
  chasing=true
  try{
   for(let turn=0;turn<12;turn++){
-   const box=[...document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has)')].find(el=>{
+   const box=[...document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has)')].find(el=>{
     const x=pictured(el),r=el.getBoundingClientRect()
     return x&&r.height&&r.bottom>-100&&r.top<innerHeight+500&&!chased.has(x.store+'|'+x.name)
    })
@@ -1002,7 +1005,7 @@ const everyday=[
  'scallions>green onions|spring onions>green onions|coriander leaves>cilantro|spuds>potatoes|yams>sweet potatoes|capsicum>bell peppers|courgette>zucchini|aubergine>eggplant|cukes>cucumbers|clementines>mandarins|tangerines>mandarins|satsumas>mandarins|rocket>arugula|swede>rutabaga|beetroot>beets|salad greens>lettuce,spring mix,salad kit|=berries>strawberries,blueberries,raspberries,blackberries|=veggies>vegetables',
  'homo milk>homogenized milk,3.25% milk,whole milk|whole milk>homogenized milk,3.25% milk|=half and half>half half cream,10% cream,coffee cream|=half half>10% cream,coffee cream|=coffee cream>half and half cream,10% cream,18% cream|=heavy cream>whipping cream,35% cream|=heavy whipping cream>whipping cream,35% cream|=whipping cream>35% cream,whipped cream|yoghurt>yogurt|=marg>margarine|=mozza>mozzarella|=parm>parmesan|=eggs dozen>eggs|=dozen eggs>eggs',
  '=mac and cheese>macaroni and cheese,kraft dinner,mac cheese|=mac n cheese>macaroni and cheese,kraft dinner,mac cheese|=kd>kraft dinner|tinned tomatoes>canned tomatoes,diced tomatoes,crushed tomatoes|canned tomatoes>diced tomatoes,crushed tomatoes|chickpeas>garbanzo beans|garbanzo beans>chickpeas|garbanzos>chickpeas|chick peas>chickpeas|=stock>broth|chicken stock>chicken broth|beef stock>beef broth|vegetable stock>vegetable broth|=pb>peanut butter|catsup>ketchup|=ranch>ranch dressing,ranch dip|salad dressing>vinaigrette',
- 'veg oil>vegetable oil,canola oil|vegetable oil>canola oil|cooking oil>vegetable oil,canola oil|powdered sugar>icing sugar|confectioners sugar>icing sugar|white sugar>granulated sugar|corn starch>cornstarch|corn flour>cornstarch|=vanilla>vanilla extract|bicarb>baking soda|porridge>oatmeal|saltines>crackers|=sweets>candy|=soda crackers>crackers',
+ 'veg oil>vegetable oil,canola oil|vegetable oil>canola oil|cooking oil>vegetable oil,canola oil|powdered sugar>icing sugar|confectioners sugar>icing sugar|corn starch>cornstarch|corn flour>cornstarch|=vanilla>vanilla extract|bicarb>baking soda|porridge>oatmeal|saltines>crackers|=sweets>candy|=soda crackers>crackers',
  '=oj>orange juice|seltzer>sparkling water|=bubbly>bubly,sparkling water|club soda>sparkling water|fizzy water>sparkling water|mineral water>sparkling water|=bottled water>spring water,natural water|ice tea>iced tea|coffee pods>k cups|keurig>k cups|cocoa mix>hot chocolate|=cola>coke,pepsi,cola',
  'popsicles>ice pops,frozen bars|freezies>freezie,ice pops,popsicles|ice lollies>ice pops,popsicles|pierogi>perogies|pierogies>perogies|perogy>perogies|frozen veggies>frozen vegetables|frozen veg>frozen vegetables|chips crisps>chips',
  '=tp>toilet paper|loo roll>toilet paper|toilet roll>toilet paper|kleenex>facial tissue|=tissues>facial tissue|serviettes>napkins|kitchen roll>paper towels|paper towel roll>paper towels|bounty>paper towels|trash bags>garbage bags|bin bags>garbage bags|sandwich bags>ziploc,storage bags|ziplock>ziploc|zip lock>ziploc|baggies>ziploc,storage bags|saran wrap>cling wrap,food wrap|plastic wrap>cling wrap,food wrap|cling film>cling wrap,food wrap|tin foil>aluminum foil|tinfoil>aluminum foil|aluminium foil>aluminum foil|washing up liquid>dish soap|dishwasher tablets>dishwasher pods,dishwasher detergent|dishwasher tabs>dishwasher pods,dishwasher detergent|washing powder>laundry detergent|windex>glass cleaner',
@@ -1086,9 +1089,54 @@ const changers=new Set(tokens('juice sauce soup broth dumpling wonton gel flake 
 // Words that do the same in front of it ("stuffed chicken", "iced tea").
 const fronts=new Set(tokens('stuffed breaded smoked deli shaved dried sundried flavoured flavored sprouting sparkling iced energy imitation cooked roasted instant mini sauce mustard cleaner drops toast syrup latte protein pasta spread bar pancake drink milked gummies cake'))
 const variants={milk:'chocolate strawberry vanilla banana goat butter sheep',pepper:'black cayenne ground white lemon peppercorn',onion:'diced',egg:'quail duck liquid',potato:'sweet',water:'coconut flavoured tonic',tea:'iced ice kombucha chocolate cocoa',gum:'wine coconut',almond:'butter milked',cashew:'butter milked goodday',juice:'punch lemonade fruitopia cocktail',yogurt:'kefir lassi',coffee:'latte mocha cappuccino frappe',chip:'ahoy',rice:'cauliflower',chicken:'butter',lemon:'pure',grape:'pure',breast:'strip deli sliced',beef:'plant'}
+// Recipe staples that stores label in many ways. "White sugar" is any plain sugar, "active dry yeast" is any baking yeast,
+// and "dried thyme" is the jar, not the plant or a scented soap.
+const herbs='allspice anise basil caraway cardamom cayenne cinnamon clove coriander cumin dill fennel fenugreek marjoram mint nutmeg oregano paprika parsley rosemary saffron sage sumac tarragon thyme turmeric chive ginger garlic onion mustard'.split(' ')
+const alsoFresh=new Set('ginger garlic onion mustard fennel mint chive'.split(' '))
+const stapleRules=[
+ [/^(?:plain |regular )?(?:white|granulated|granulated white|white granulated|caster|castor|superfine) sugar$/,/sugar/,/brown|icing|coconut|demerara|turbinado|yellow|golden|raw|date|maple|palm|vanilla|stevia|splenda|sweetener|substitute|cube|syrup|free|low|pea|snap|paper|storage|bar|rimmer|glaze|box|organic|twin|scrub|bite|quaker|tomato|cinnamon|melon|zero|cranberry|spice/,['Flour & sugar']],
+ [/^(?:(?:active|instant|quick rise|quick|rapid rise|rapid|fast rising|bread machine|bread|baking|traditional|dry|dried|active dry|instant dry) )*yeast$/,/yeast/,/nutritional|brewer|candida|control|protein|booster|vitamin|b12/,['Baking supplies']],
+ [/^(?:(?:crushed|dried|hot) )*(?:(?:red pepper|red chill?i|chill?i|hot pepper|chill?i pepper|red chill?i pepper) flake|red pepper)$/,/(?:crushed|flaked?).*(?:chill?i|pepper)|(?:chill?i|pepper).*(?:flake|crushed)/,/jalapeno|calabria|tuna|salmon|sauce/,['Spices & seasoning'],/^(?:red pepper)$/],
+ [/^(?:ground |fresh ground |freshly ground |cracked |whole |freshly cracked )*(?:black )?(?:pepper|peppercorn)$/,/black.*pepper|pepper.*black/,/salt|lemon|garlic|jerky|chip|snack|sauce/,['Spices & seasoning'],/^pepper$/],
+ [/^(?:dried |whole |fresh )*bay lea(?:f|ve)$/,/\bbay\b/,/soap|candle|old bay/,['Spices & seasoning']],
+ [/^(?:coarse )?kosher salt$/,/kosher (?:\w+ ){0,2}salt/,/season|garlic|onion|herb/,['Spices & seasoning']],
+ [/^(?:ground )?cayenne pepper$/,/cayenne/,/sauce|vinegar|honey|salt|kombucha/,['Spices & seasoning']],
+ [/^garlic powder$/,/garlic (?:powder|granul)|garlic.*powder/,/salt|onion|pepper|bread|sauce/,['Spices & seasoning']],
+ [/^onion powder$/,/onion (?:powder|granul)/,/salt|garlic|sour/,['Spices & seasoning']],
+ [/^(?:table |iodized |fine )?salt$/,/\bsalt\b/,/season|garlic|onion|celery|lamp|body|scrub|spice|bath|water|substitute|pepper|thyme|rosemary|citrus|smoked|lime|chip|truffle|stone|rimmer|cleaner|syrup|cocktail|herb|spicy|himalayan|pickling|black/,['Spices & seasoning']]
+]
+// What a staple search accepts, or null for any other search. x.words holds each product's words.
+function stapleFor(query){
+ const all=tokens(query),text=all.join(' ')
+ for(const [ask,has,not,types,skip] of stapleRules)if(ask.test(text)&&!skip?.test(text))
+  return {types,test:x=>{const t=tokens(x.name).join(' ');return has.test(t)&&!not.test(t)}}
+ const form=/^(?:dried|dry|ground|whole|crushed|powder|powdered|rubbed|lea(?:f|ve)|flake|seed|stick|freshly|fresh|organic|granulated)$/
+ const rest=all.filter(w=>!form.test(w)),herb=rest[0]
+ if(rest.length!==1||!herbs.includes(herb))return null
+ const plain=all.length===1,fresh=all.includes('fresh')&&!all.includes('ground')
+ if(plain&&alsoFresh.has(herb)||fresh&&alsoFresh.has(herb))return null
+ const dried=!plain&&!fresh,want=dried&&['seed','stick'].find(w=>all.includes(w))
+ return {types:fresh?['Salads & herbs']:dried?['Spices & seasoning']:['Spices & seasoning','Salads & herbs'],
+  test:x=>{const t=tokens(x.name);return t.includes(herb)&&(!want||t.includes(want))&&!/chevre|cheese|salad|kit|sauce|pickle|blend|pouch|balm|holy|essence|cocktail|sea salt|snack|crisp|cracker|bar|spread|pillow|sugar/.test(t.join(' '))&&!(x.type==='Spices & seasoning'&&/\b(?:oil|tea|extract|soap|capsule|candle|tincture|force|strength|salt|grinder|citrus)\b/.test(t.join(' ')))}}
+}
+// Brands named by what they make, so every flavour counts as the brand itself.
+const brandKinds=[
+ ['lay s|lays|doritos|ruffles|cheetos|tostitos|miss vickie s|miss vickies|old dutch|pringles|sunchips|sun chips|smartfood|takis|hardbite|hawkins|covered bridge|orville redenbacher s?','Chips, popcorn & pretzels'],
+ ['goldfish|ritz|triscuits?|cheez it|breton|wheat thins','Crackers'],['oreos?|chips ahoy|dad s|dads','Cookies & biscuits'],
+ ['gatorade|powerade|red bull|monster|rockstar|celsius|prime|alani nu|biosteel','Energy & sports drinks'],
+ ['breyers|haagen dazs|ben (?:and )?jerry s|ben (?:and )?jerrys|chapman s|chapmans','Ice cream & desserts'],['activia|oikos|iogo|liberte|astro','Yogurt'],
+ ['bubly|lacroix|la croix|perrier|spindrift','Water & sparkling'],['campbell s|campbells','Soup, broth & gravy'],['mr noodles?|indomie|shin ramyun','Pasta, rice & noodles'],
+ ['nature valley|clif bars?|larabars?|kind bars?|quest bars?','Bars & snack packs'],['lindt|lindor','Chocolate'],['excel|trident|dentyne|skittles|starburst|haribo|maynards','Candy & gum'],
+ ['fancy feast|whiskas|friskies|sheba|temptations','Pet food & supplies'],['classico','Sauces & condiments']
+].map(([names,type])=>({start:new RegExp('^(?:'+names+')(?= |$)'),type}))
+const brandOf=text=>{const t=norm(text);return brandKinds.find(b=>b.start.test(t))}
 // 0 is the food itself, 1 a prepared or flavoured kind, 2 something that only mentions it.
 function closeness(x,texts){
  if(x.wanted)return 0
+ const staple=stapleFor(texts[0]||'')
+ if(staple?.types.includes(x.type)&&staple.test(x))return 0
+ const brand=brandOf(texts[0]||'')
+ if(brand)return x.type===brand.type?0:1
  const cut=String(x.name).split(/\b(?:with|in|for|made|contains)\b/i),lead=tokens(cut[0]),all=x.words
  let best=2
  for(const text of texts){
@@ -1199,6 +1247,14 @@ function searchWords(spoken,available){
  const q=norm(spoken),whole=wholeType.get(q)
  // One or two letters after another word are nearly always a word still being typed.
  const short=/[a-z] [a-z]{1,2}$/.test(q)
+ const staple=whole?null:stapleFor(q)
+ if(staple){
+  const right=available.filter(x=>staple.types.includes(x.type)&&staple.test(x)&&(x.ready?fits(x):rawFits(x)))
+  if(right.length){
+   const rest=available.filter(productMatcher(q)).filter(x=>!right.includes(x)&&(x.ready?fits(x):rawFits(x)))
+   return {matched:[...right,...rest],kind:staple.types[0],exactKind:right}
+  }
+ }
  let direct=available.filter(whole?x=>x.type===whole:productMatcher(q))
  if(q&&!whole&&direct.length<(short?3:1))direct=available.filter(productMatcher(q,true))
  // Add brand-wide flyer deals: a search for 7UP also finds the Pepsi sale.
@@ -1220,7 +1276,12 @@ function lookup(){
  shopChips()
  const strict=exactKind.length>0&&wideQuery!==q
  const hidden=strict?matched.length-exactKind.length:0
- const shown=strict?exactKind:matched
+ let shown=strict?exactKind:matched
+ // "See options" on a flavour shows that flavour first of all.
+ if(swapping?.flavour&&norm(swapping.want)===q){
+  const group=flavourGroup(swapping.want,commonType(shown)),only=shown.filter(x=>{const own=flavoursIn(x.name,group);return own.includes(swapping.flavour)||own[0]==='all'||!own.length&&saleCovers(x,swapping.want,swapping.flavour,group)})
+  if(only.length)shown=only
+ }
  // A search for something outside the open aisle looks everywhere instead of showing nothing.
  if(q&&aisle&&shown.length&&!shown.some(x=>x.aisle===aisle&&(!type||x.type===type)))aisle=type=''
  showAisles(shown)
@@ -1278,11 +1339,11 @@ const countText=()=>{const n=uniq(results.map(x=>x.store)).length;return results
 const basketKey='marketlist.basket.v1'
 let basket=[]
 try{basket=JSON.parse(localStorage.getItem(basketKey)||'[]').filter(x=>Number.isSafeInteger(x.n)&&x.n>0&&(typeof x.want==='string'
- ?x.size===null||['mL','g','each'].includes(x.size?.unit)&&x.size.one>0&&x.size.packs>0
+ ?(x.flavour===undefined||typeof x.flavour==='string')&&(x.size===null||['mL','g','each'].includes(x.size?.unit)&&x.size.one>0&&x.size.packs>0)
  :typeof x.store==='string'&&typeof x.name==='string'&&(x.price===null||Number.isSafeInteger(x.price))))}catch{}
 // "7up" goes on the list as 7UP, "lays dill pickle" as Lays Dill Pickle.
 const titled=s=>s.replace(/(^|\s)[a-z]/g,c=>c.toUpperCase()).replace(/\b7 ?-?up\b/i,'7UP')
-const basketLine=x=>basket.find(b=>x.want?b.want===x.want&&sizeName(b.size)===sizeName(x.size):!b.want&&b.store===x.store&&b.name===x.name)
+const basketLine=x=>basket.find(b=>x.want?b.want===x.want&&(b.flavour||'')===(x.flavour||'')&&sizeName(b.size)===sizeName(x.size):!b.want&&b.store===x.store&&b.name===x.name)
 // Sizes on the list look like {unit:'mL',one:355,packs:12}. Null means any size.
 function sizeName(s){
  if(!s)return ''
@@ -1298,7 +1359,7 @@ function sizeOf(x){
 }
 const agrees=(a,b)=>a.unit===b.unit&&a.packs===b.packs&&Math.abs(a.one-b.one)<=b.one*.03
 // Products that answer an item on the list. Cached until prices or filters change.
-let answers=new Map(),answerTimer
+let answers=new Map(),answerTimer,needTimer
 function answersFor(want){
  if(!answers.has(want)){
   const pool=catalog.filter(x=>!x.preview&&!x.away&&x.price>0&&!excluded.has(x.store)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked))
@@ -1307,19 +1368,59 @@ function answersFor(want){
  }
  return answers.get(want)
 }
+const commonType=list=>[...count(list,'type')].sort((a,b)=>b[1]-a[1])[0]?.[0]
+const itemName=x=>x.want+(x.flavour?', '+x.flavour.toLowerCase().replace('bbq','BBQ'):'')
+// A brand-wide sale covers a flavour when that brand is known to make it.
+let brandFlavours=new Map()
+function saleCovers(x,want,flavour,group){
+ if(!isDeal(x))return false
+ const asked=families.filter(f=>f.makes.some(m=>m.test(norm(want))))
+ return saleFamilies(x.name).filter(f=>!asked.length||asked.includes(f)).some(f=>{
+  if(!brandFlavours.has(f))brandFlavours.set(f,new Set(catalog.filter(y=>f.makes.some(m=>m.test(y.first))).flatMap(y=>flavoursIn(y.name,group))))
+  return brandFlavours.get(f).has(flavour)
+ })
+}
+function flavourAnswers(want,flavour){
+ const list=answersFor(want)
+ if(!flavour)return list
+ const key=want+'|'+flavour
+ if(!answers.has(key)){
+  const group=flavourGroup(want,commonType(list))
+  answers.set(key,list.filter(x=>{const own=flavoursIn(x.name,group);return own.includes(flavour)||own[0]==='all'||!own.length&&saleCovers(x,want,flavour,group)}))
+ }
+ return answers.get(key)
+}
+// Flavours that stores really sell for this item, most common first. Empty when flavour is not a real choice.
+function flavoursFor(want){
+ const list=answersFor(want),group=flavourGroup(want,commonType(list))
+ if(!group||flavoursIn(want,group).length&&!brandOf(want))return []
+ const weak=new Set(flavourLists[group].filter(f=>f.weak).map(f=>f.name)),found=new Map(),seen=new Set()
+ let named=0,strong=0
+ for(const x of list){
+  // Two brands in one flyer line, or a brand-wide sale, say nothing about flavour.
+  if(seen.has(x.first)||saleFamily(x.name)||/ or /i.test(x.name))continue
+  seen.add(x.first);named++
+  const own=flavoursIn(x.name,group).filter(f=>f!=='all')
+  if(own.some(f=>!weak.has(f)))strong++
+  for(const f of own)found.set(f,(found.get(f)||0)+1)
+ }
+ return found.size>1&&strong>=named*.3?[...found].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([f])=>f):[]
+}
 function commonUnit(list){
  const units=count(list.map(unitInfoFor).filter(Boolean),'unit')
  return [...units].sort((a,b)=>b[1]-a[1])[0]?.[0]
 }
 function bestFor(item){
- const list=answersFor(item.want)
- if(item.size)return list.filter(x=>{const s=sizeOf(x);return s&&agrees(s,item.size)}).sort((a,b)=>a.price-b.price)[0]
+ const list=flavourAnswers(item.want,item.flavour)
+ // "177-235 g" on a brand-wide sale covers the 235 g bag.
+ const named=item.size&&item.want+' '+sizeName(item.size).replace('×','x')
+ if(item.size)return list.filter(x=>{const s=sizeOf(x);return s&&agrees(s,item.size)||isDeal(x)&&sizeSpans(x.name).length>0&&dealReaches(x.name,named)}).sort((a,b)=>a.price-b.price)[0]
  const unit=commonUnit(list)
  return unit?sortOffers(list.filter(x=>unitInfoFor(x)?.unit===unit),'unit')[0]:[...list].sort((a,b)=>a.price-b.price)[0]
 }
 // Up to eight sizes that stores really sell, most common first, shown small to large.
-function sizesFor(want){
- const list=answersFor(want),unit=commonUnit(list),found=[]
+function sizesFor(want,flavour){
+ const list=flavourAnswers(want,flavour),unit=commonUnit(list),found=[]
  for(const x of list){
   const s=sizeOf(x)
   if(!s||s.unit!==unit||unit!=='each'&&s.one*s.packs>25000)continue
@@ -1329,44 +1430,59 @@ function sizesFor(want){
  return found.sort((a,b)=>b.n-a.n).slice(0,8).map(f=>f.s).sort((a,b)=>a.one*a.packs-b.one*b.packs)
 }
 function pricesChanged(){
- answers=new Map()
+ answers=new Map();brandFlavours=new Map()
  clearTimeout(answerTimer)
  if(basket.some(x=>x.want))answerTimer=setTimeout(()=>{drawBasket();refreshOrder()},200)
+ clearTimeout(needTimer)
+ if(needs.some(x=>!x.have&&!x.picked))needTimer=setTimeout(renderNeeds,250)
 }
 function closeAsk(){$('ask').hidden=true;$('askSizes').replaceChildren()}
+// Type an item, pick a flavour if it comes in several, then pick a size.
 function askSize(raw){
  // "milk 4 L" already says the size.
  const text=raw.trim().replace(/\s+/g,' '),given=packageMeasure(text)
- const want=titled(given?text.replace(/\b(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|pack|pk|ct|count)\b/ig,' ').replace(/\s+/g,' ').trim():text)
+ let want=titled(given?text.replace(/\b(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|pack|pk|ct|count)\b/ig,' ').replace(/\s+/g,' ').trim():text)
  if(!norm(want))return
- const add=size=>{
-  const item={want,size},line=basketLine(item)
+ const add=(size,flavour)=>{
+  const item={want,...(flavour&&{flavour}),size},line=basketLine(item)
   setAmount(item,(line?.n||0)+1)
   closeAsk();$('addItem').value=''
   keepRecent(want);listChips()
-  wantPhotos(want)
-  say('Added '+want+(size?', '+sizeName(size):'')+'.')
+  wantPhotos(want+(flavour?' '+flavour:''))
+  say('Added '+itemName(item)+(size?', '+sizeName(size):'')+'.')
  }
- if(given)return add(sizeOf({name:text,price:1}))
- const sizes=sizesFor(want)
- if(!sizes.length)return add(null)
- $('askTitle').textContent='What size of '+want.toLowerCase()+'?'
  const chip=(label,go,main)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=go;if(main)b.className='primary';return b}
- $('askSizes').replaceChildren(chip('Any size',()=>add(null),true),...sizes.map(s=>chip(sizeName(s),()=>add(s))),chip('Cancel',closeAsk))
- $('ask').hidden=false
+ const ask=(title,...chips)=>{$('askTitle').textContent=title;$('askSizes').replaceChildren(...chips);$('ask').hidden=false}
+ const sizeStep=(flavour,back)=>{
+  if(given)return add(sizeOf({name:text,price:1}),flavour)
+  const sizes=sizesFor(want,flavour)
+  if(!sizes.length)return add(null,flavour)
+  ask('What size of '+itemName({want:want.toLowerCase(),flavour})+'?',chip('Any size',()=>add(null,flavour),true),...sizes.map(s=>chip(sizeName(s),()=>add(s,flavour))),...(back?[chip('← Flavour',back)]:[]),chip('Cancel',closeAsk))
+ }
+ // "lays ketchup" already says the flavour.
+ const split=splitFlavour(want,flavourGroup(want,brandOf(want)?.type))
+ if(split&&flavoursFor(titled(split.want)).includes(split.flavour)){want=titled(split.want);return sizeStep(split.flavour)}
+ const flavours=flavoursFor(want)
+ if(!flavours.length)return sizeStep()
+ const flavourStep=shown=>{
+  const few=flavours.slice(0,shown)
+  ask('What flavour of '+want.toLowerCase()+'?',chip('Any flavour',()=>sizeStep('',()=>flavourStep(shown)),true),...few.map(f=>chip(f,()=>sizeStep(f,()=>flavourStep(shown)))),
+   ...(flavours.length>shown?[chip('More flavours',()=>flavourStep(99))]:[]),chip('Cancel',closeAsk))
+ }
+ flavourStep(10)
 }
 $('addForm').onsubmit=e=>{e.preventDefault();if($('addItem').value.trim())askSize($('addItem').value);else $('addItem').focus()}
 $('addItem').oninput=()=>{closeAsk();listChips()}
 // "See options" lets one product take the place of a general item.
 let swapping=null
-function seeOptions(item){swapping=item;which=-1;queryFor(item.want);say('Tap + Add on the '+item.want.toLowerCase()+' you want.')}
+function seeOptions(item){swapping=item;which=-1;queryFor(item.want);say('Tap + Add on the '+itemName({...item,want:item.want.toLowerCase()})+' you want.')}
 function setAmount(x,n){
  const line=basketLine(x)
  if(n<1)basket=basket.filter(b=>b!==line)
  else if(line)line.n=Math.min(99,n)
- else if(x.want)basket.push({want:x.want,size:x.size,n})
+ else if(x.want)basket.push({want:x.want,...(x.flavour&&{flavour:x.flavour}),size:x.size,n})
  else basket.push({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.sold&&{sold:x.sold}),...(x.find&&{find:x.find})})
- if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;which=-1;renderNeeds()}
+ if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;needs[which].pick=x.want?null:x;which=-1;renderNeeds()}
  if(!x.want&&!line&&swapping){
   const old=basketLine(swapping),fresh=basketLine(x)
   if(old&&fresh){fresh.n=old.n;basket=basket.filter(b=>b!==old)}
@@ -1400,7 +1516,7 @@ function drawBasket(){
  const lines=basket.map(x=>{
   if(!x.want)return {...x,title:x.name,line:x}
   const best=bestFor(x),size=sizeName(x.size)
-  return {line:x,n:x.n,title:x.want+(size?', '+size:''),store:best?.store||'No price found yet',price:best?.price||null,best}
+  return {line:x,n:x.n,title:itemName(x)+(size?', '+size:''),store:best?.store||'No price found yet',price:best?.price||null,best}
  })
  const items=basket.reduce((n,x)=>n+x.n,0),sum=list=>list.reduce((n,x)=>n+(x.price||0)*x.n,0)
  $('badge').hidden=!items
@@ -1813,21 +1929,105 @@ $('historyLoad').onclick=async()=>{
  say('Historical flyer. Prices may have expired.')
  }catch{say('That saved date is unavailable.')}
 }
+// Ingredient start. Turns "2 ¼ tsp. freshly ground black pepper, or to taste" into what to look for in a store.
 function ingredientQuery(s){
- return s.replace(/^[\s•*+–-]+/,'').replace(/^[\s\d¼½¾⅓⅔⅛⅜⅝⅞.\/-]+/,'').replace(/^\([^)]*\)\s*/,'').replace(/^(?:cups?|tablespoons?|teaspoons?|tbsp|tsp|grams?|kg|ml|oz|ounces?|lbs?|pounds?|g|cloves?|cans?|packages?|large|medium|small)\b\.?\s*(?:of\s+)?/i,'').split(/[,;(]/)[0].trim()||s
+ const amount='(?:about |heaping |scant |generous |level |rounded )?(?:[\\d¼½¾⅓⅔⅛⅜⅝⅞.,/–-]+\\s*(?:to |x )?|an? |one |two |three |four |half )+'
+ const unit='(?:cups?|c|tablespoons?|teaspoons?|tbsps?|tbs|tsps?|grams?|kilograms?|kgs?|ml|millilitres?|milliliters?|litres?|liters?|l|oz|ounces?|fluid ounces?|fl oz|lbs?|pounds?|g|t|cloves?|cans?|tins?|jars?|bottles?|boxes|box|bags?|packages?|packets?|pkgs?|pkts?|envelopes?|sticks?|pinch(?:es)?|dash(?:es)?|drops?|handfuls?|bunch(?:es)?|sprigs?|stalks?|slices?|heads?|large|medium|small|extra[- ]large|heaping|level)'
+ let t=String(s).replace(/^[\s•*+–-]+/,'').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim()
+ t=t.replace(new RegExp('^'+amount,'i'),'').trim()
+ for(let i=0;i<3;i++)t=t.replace(new RegExp('^'+unit+'\\b\\.?\\s+(?:of\\s+)?','i'),'').replace(new RegExp('^(?:plus |\\+ )?'+amount+'(?='+unit+'\\b)','i'),'').trim()
+ t=t.split(/[,;]|\s-\s|\s(?:for (?:garnish|serving|dusting|frying|greasing|the)|to taste|or to taste|or more|or as needed|as needed|plus more|divided|if needed|at room temperature|cut into|such as)\b/i)[0]
+ // Kitchen steps, not something on a label.
+ const steps=/^(?:(?:freshly|finely|coarsely|roughly|thinly|lightly|firmly|loosely|packed|chopped|minced|diced(?! tomato)|sliced(?! (?:almond|turkey|cheese|ham|bread))|grated(?! parm)|melted|softened|cooled|chilled|cold|warm|hot(?= water)|lukewarm|boiling|room temperature|peeled|beaten|sifted|cooked|toasted|cubed|torn|ripe|pinch of|dash of)\s+)+/i
+ t=t.replace(steps,'').replace(/\s+(?:chopped|minced|diced|sliced|grated|melted|softened|beaten|sifted|peeled|divided|optional)$/i,'').trim()
+ // The jar is sold as "thyme", whether a recipe says leaves or not.
+ t=t.replace(/^(dried (?:thyme|basil|oregano|rosemary|sage|mint|parsley))\s+lea(?:f|ves)$/i,'$1').replace(/^(?:an? )/i,'')
+ // Bare words in a recipe mean the everyday kind.
+ return {salt:'table salt',sugar:'white sugar',flour:'all purpose flour',pepper:'black pepper',oil:'vegetable oil',vanilla:'vanilla extract'}[t.toLowerCase()]||t||String(s)
+}
+// "Salt and pepper to taste" is two things to buy.
+const splitIngredient=s=>/\bsalt (?:and|&) (?:\w+ ){0,3}pepper\b/i.test(s)&&!/seasoning|chips/i.test(s)?[{text:s,q:/\b(sea|kosher) salt/i.exec(s)?.[0]||'table salt'},{text:s.replace(/.*\bsalt (?:and|&) /i,''),q:'black pepper'}]:[{text:s,q:ingredientQuery(s)}]
+const fromTap=q=>/^(?:(?:tap|warm|hot|cold|ice|boiling) )*(?:water|ice|ice cubes)$/i.test(q)
+// Ingredient end.
+// The product to suggest: a normal-size pack at the best price, not a 10 kg sack or a tiny sachet.
+function needChoices(x){
+ const text=x.q.trim()
+ if(!norm(text))return []
+ const seen=new Set(),list=answersFor(text).filter(o=>{const k=o.store+'|'+norm(o.name)+'|'+o.price;return !seen.has(k)&&seen.add(k)})
+ const unit=commonUnit(list),spice=commonType(list)==='Spices & seasoning'&&!/salt/i.test(text)
+ const sized=list.filter(o=>unitInfoFor(o)?.unit===unit&&unitInfoFor(o)?.size&&(!spice||unitInfoFor(o).size<=200))
+ const sizes=sized.map(o=>unitInfoFor(o).size).sort((a,b)=>a-b),mid=sizes[sizes.length>>1]
+ // Labels with every word asked for go first, and special versions nobody asked for go last.
+ const asked=tokens(text).filter(w=>!/^(?:dried|fresh|dry|active|white|granulated)$/.test(w))
+ const special=/\b(?:whole wheat|chill?i style|italian|spicy|seasoned|low sodium|no salt|gluten free|marinated|flavou?red|smoked|holy)\b/i
+ const fit=o=>(asked.every(w=>o.words?.has(w))?0:1)+(special.test(o.name.replace(special,m=>norm(text).includes(norm(m))?'':m))?2:0)
+ const usual=new Set(sized.filter(o=>{const n=unitInfoFor(o).size;return n>=mid*.4&&n<=(text==='table salt'?1500:mid*2)}))
+ return sortOffers(list,'unit').map((o,i)=>({o,i,f:fit(o),u:usual.has(o)?0:1})).sort((a,b)=>a.f-b.f||a.u-b.u||a.i-b.i).map(e=>e.o)
+}
+const needPick=x=>x.pick||needChoices(x)[0]
+const needSize=o=>{const m=unitInfoFor(o);return o.store+(m&&o.sold!=='lb'?' · '+unitLabel(m,o):'')+(amountNote(o)?' · '+amountNote(o):'')}
+function photoBox(o){
+ const box=document.createElement('span')
+ box.className='photo';box.setAttribute('aria-hidden','true')
+ box.textContent=typeIcon[o?.type]||aisleIcon[o?.aisle]||'🛒'
+ if(o)box.item=o
+ return box
 }
 function renderNeeds(){
  refreshOrder()
- $('pantry').innerHTML=needs.length?'<h2>'+esc(sourceTitle)+'</h2><p>Check what you already have. Edit the search terms if needed.</p>'+needs.map((x,i)=>'<div class=line><label><input type=checkbox '+(x.have?'checked':'')+' onchange="needs['+i+'].have=this.checked;renderNeeds()"> '+esc(x.text)+'</label>'+(x.have?'<small>Already have</small>':'<div class=bar><input class=grow aria-label="Ingredient search" value="'+esc(x.q)+'" oninput="needs['+i+'].q=this.value"><button onclick="findNeed('+i+')">'+(x.picked?'Added · search again':'Find')+'</button></div>')+'</div>').join('')+'<button class=primary onclick="addNeeds()">Add missing items to my list</button> <button onclick="nextNeed()">Find next missing item</button>':''
- $('message').textContent=needs.length?needs.filter(x=>!x.have&&!x.picked).length+' of '+needs.length+' left to find. Review recipe amounts against pack sizes.':''
  $('backRecipe').hidden=!needs.length
+ if(!needs.length){$('pantry').replaceChildren();$('message').textContent='';return}
+ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+ const act=(text,go,cls)=>{const b=el('button',cls,text);b.type='button';b.onclick=go;return b}
+ const open=needs.filter(x=>!x.have&&!x.picked),picks=open.map(needPick).filter(Boolean)
+ $('message').textContent=open.length?open.length+' of '+needs.length+' left to get'+(picks.length?' · about '+money(picks.reduce((n,o)=>n+o.price,0)):'')+'. Check pack sizes against the recipe.':'Everything is on your list or at home.'
+ const cards=needs.map(x=>{
+  const card=el('div','need'),top=el('div','needFor'),best=x.have||x.picked&&!x.pick?null:needPick(x)
+  top.append(el('b','',x.text))
+  card.append(top)
+  if(x.have){card.classList.add('done');top.append(act('I need this',()=>{x.have=false;renderNeeds()},'tiny'));card.append(el('small','','✓ Already have it'));return card}
+  if(x.picked){card.classList.add('done');card.append(el('small','','✓ On your list'+(x.pick?': '+x.pick.name+' · '+x.pick.store+' '+money(x.pick.price):'')));return card}
+  if(best){
+   const row=el('div','needRow'),text=el('div','grow')
+   text.append(el('b','cost',priceText(best)),el('span','name',best.name),el('small','',needSize(best)))
+   row.append(photoBox(best),text)
+   card.append(row)
+  }else card.append(el('small','','No price found for “'+x.q+'” yet. You can still add it to your list.'))
+  const bar=el('div','bar')
+  bar.append(act('+ Add to list',()=>{takeNeed(x);renderNeeds();say('Added '+(x.pick?.name||x.q)+'.')},'primary'),act('I have this',()=>{x.have=true;renderNeeds()}),
+   act(x.more?'Hide options':'Other options',()=>{x.more=!x.more;renderNeeds()}))
+  card.append(bar)
+  if(x.more){
+   const all=needChoices(x).filter(o=>o!==best),firsts=all.filter((o,i)=>o.store!==best?.store&&all.findIndex(y=>y.store===o.store)===i).slice(0,4)
+   // Other stores first, then more from the same one.
+   const others=[...firsts,...all.filter(o=>!firsts.includes(o))].slice(0,6),box=el('div','needMore')
+   for(const o of others){
+    const b=act('',()=>{x.pick=o;x.more=false;renderNeeds()},'option'),text=el('span','grow')
+    text.append(el('b','',priceText(o)+' '),el('span','',o.name),el('small','',needSize(o)))
+    b.append(photoBox(o),text);box.append(b)
+   }
+   if(!others.length)box.append(el('small','','No other prices found.'))
+   box.append(act('Search for something else',()=>findNeed(needs.indexOf(x)),'tiny'))
+   card.append(box)
+  }
+  return card
+ })
+ const all=act('Add all '+open.length+' to my list',addNeeds,'primary');all.id='addAll'
+ $('pantry').replaceChildren(el('h2','',sourceTitle),...(open.length>1?[all]:[]),...cards)
+ fillPhotos();chaseSoon()
+}
+function takeNeed(x){
+ const o=needPick(x),item=o||{want:titled(x.q.trim()),size:null}
+ // Salt in two steps of a recipe is still one box.
+ const twice=needs.some(y=>y!==x&&y.picked&&(o?y.pick===o:!y.pick&&y.q===x.q))
+ which=-1;x.pick=o;x.picked=true;x.more=false
+ if(!twice||!basketLine(item))setAmount(item,(basketLine(item)?.n||0)+1)
 }
 function addNeeds(){
  const missing=needs.filter(x=>!x.have&&!x.picked&&norm(x.q))
- for(const x of missing){const item={want:titled(x.q.trim()),size:null};setAmount(item,(basketLine(item)?.n||0)+1);x.picked=true}
+ missing.forEach(takeNeed)
  renderNeeds();say(missing.length?'Added '+missing.length+' items to your list.':'Nothing left to add.')
 }
-function nextNeed(){const i=needs.findIndex(x=>!x.have&&!x.picked);if(i>=0)findNeed(i);else $('message').textContent='Every ingredient is checked or selected.'}
 function findNeed(i){which=i;$('chain').selectedIndex=0;queryFor(needs[i].q);say('Looking for '+needs[i].text)}
 $('sample').onclick=()=>{$('recipe').value='2 eggs\n1 cup milk\n1 cup flour\n1 tbsp butter';$('read').click()}
 // Recipe start. Accepts plain ingredient lines or the text of a whole recipe page.
@@ -1876,7 +2076,7 @@ $('read').onclick=async()=>{
  items=pastedIngredients(raw)
  }
  if(!items.length)return $('message').textContent='No ingredients found.'
- sourceTitle=title;which=-1;needs=items.slice(0,200).map(text=>({text,q:ingredientQuery(text),have:false,picked:false}));renderNeeds()
+ sourceTitle=title;which=-1;needs=items.slice(0,200).flatMap(splitIngredient).map(x=>({...x,have:fromTap(x.q),picked:false}));renderNeeds()
 }
 // Token matching is shared by the main picker, recipe searches and flyer browser.
 function baseWord(t){
@@ -1939,6 +2139,9 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
+ ['Snacks & sweets','Cookies & biscuits','oreo (?:\\S+ ){0,6}cookies?(?! kit| crumb)'],
+ ['Drinks','Energy & sports drinks','gatorade|powerade|sports? drink'],
+ ['Snacks & sweets','Bars & snack packs','meat stick'],
  ['Snacks & sweets','Candy & gum','winegum|wine gum|ginger chew|gummy bear|gummie'],
  ['Snacks & sweets','Bars & snack packs','fruity (?:nugget|stick)|bean bark|lupini'],
  ['Snacks & sweets','Chips, popcorn & pretzels','puff snack|grain free puff'],
@@ -2140,7 +2343,7 @@ const aisleRules=[
 const typeAisle=new Map(aisleRules.map(r=>[r.type,r.aisle]))
 const placed=new Map()
 // These words mean every product of the type, whatever its label says.
-const wholeType=new Map(['pop','soda','soda pop','soft drink','soft drinks','pops','sodas'].map(w=>[w,'Pop']))
+const wholeType=new Map([...['spice','spices','seasoning','seasonings','dried herbs','herbs and spices'].map(w=>[w,'Spices & seasoning']),...['pop','soda','soda pop','soft drink','soft drinks','pops','sodas'].map(w=>[w,'Pop'])])
 for(const [word,kind] of Object.entries({fruit:'Fruit',vegetables:'Vegetables',cheese:'Cheese',yogurt:'Yogurt',beef:'Beef',pork:'Pork',fish:'Fish & seafood',
  cereal:'Cereal',coffee:'Coffee',tea:'Tea & hot chocolate',juice:'Juice',water:'Water & sparkling',cookies:'Cookies & biscuits',chocolate:'Chocolate',laundry:'Laundry','pet food':'Pet food & supplies'}))wholeType.set(word,kind)
 wholeType.set('malt','Malt drinks')
@@ -2162,19 +2365,28 @@ function notFresh(name,type){
  if(has(/\b(?:blue|straw|rasp|black)berries\b/i)&&!has(/sparkling|beverage|drink|shot/i))return {}
  return to('Drinks','Juice')
 }
+// Jars and bags of spice, dried herbs and blends. Checked first, because "garlic", "basil" and "leaf" also sit in Produce and Tea.
+const spiceMaker=/^(?:e )?(?:club house|mccormick|watkin|simply(?: organic)?|splendor garden|plochman|spice island|litehouse freeze dried|badia|avafina|cha ?s(?: organic)?|gathering place|great value (?:ground|whole|crushed|dried))/
+const spiceName=/\b(?:allspice|anise|basil|bay lea(?:f|ve)|caraway|cardamom|cayenne|celery (?:seed|salt)|chill?i|chive|cilantro|cinnamon|clove|coriander|crushed red pepper|cumin|curry powder|dill|fennel|fenugreek|five spice|garlic|ginger|herb|italian seasoning|lemon pepper|marjoram|mint|mustard|nutmeg|onion|oregano|paprika|parsley|pepper|peppercorn|poppy seed|poultry seasoning|rosemary|saffron|sage|seasoning|sesame seed|spice|sumac|tarragon|thyme|turmeric|zaatar|za atar)\b/
+const spiceForm=/\b(?:ground|dried|freeze dried|powder|flake|rubbed|crushed|granulated|granulate|stick|whole|lea(?:f|ve)|seed|spice)\b/
+const notSpice=/\b(?:tea|soap|wash|lotion|shampoo|conditioner|deodorant|toothpaste|cleaner|candle|oil|capsule|softgel|tablet|tincture|extract|vanilla|flavou?r|gravy|sauce|dressing|dip|paste|soup|broth|bouillon|cracker|chip|crisp|popcorn|bread|bun|roll|naan|bagel|muffin|cake|cookie|cereal|oatmeal|granola|bar|chocolate|cocoa|coffee|latte|chai|honey|syrup|jam|butter|cheese|yogurt|milk|cream|juice|water|drink|kombucha|vinegar|rice|pasta|noodle|couscous|quinoa|bean|lentil|chickpea|tomato|tuna|salmon|fish|sardine|chicken|beef|pork|turkey|lamb|sausage|burger|tofu|jerky|nut|almond|peanut|cashew|pistachio|pumpkin seed|sunflower|fruit|apple|mango|chip|pickle|olive|hummus|dog|cat|toy|vitamin|supplement|gum|candy|mints|protein|mix|kit|plant|grinder|mill|rack|jar set|shaker set|storage|sheet|pillow|perfume|cologne|cream|liner|dish|mug|salad|fresh|frozen|bunch|flour|sugar|jalapeno|supercritical|elixir|shot|gummie|essential)\b/
+const snackWord=/\b(?:cracker|chip|crisp|cashew|almond|macadamia|pistachio|nut|popcorn|seaweed|seasnax|cookie|bar|sausage|bacon|lamp|scrub|deodorant|perspirant|old spice|soap|candle|incense|water|elixir|shot|mixer|capsule|softgel|strength|supplement|stalk|placemat|stress|protein|spread|snack|toaster|chickpea|pita|butter|mill|jar|grinder come|cleaner|syrup|cocktail|vegetable oil|extract|gravy|chop|duck fish)\b/
+const isSpice=text=>spiceName.test(text)&&(spiceMaker.test(text)?!notSpice.test(text.replace(/\b(?:mix|chicken|beef|fish|burger|jalapeno|salad)\b/g,'')):spiceForm.test(text)&&!notSpice.test(text))
 function placeProduct(name,hint=''){
  const key=name+'\n'+hint
  if(placed.has(key))return placed.get(key)
  // Ads often list several products. The first one named decides, then the full line.
  const clean=s=>tokens(String(s).replace(/[®™©]/g,'').replace(/^[A-Z]{2,3}\)/,'')).join(' ')
  // Drop diet claims and flavours so "Vegan Granola, Apple" stays with granola.
- const plain=String(name).replace(/\b(?:gluten|dairy|nut|sugar|lactose|soy|grain|wheat|peanut|caffeine|fat|scent)[- ]free\b|\bno (?:added )?(?:sugar|salt)(?: added)?\b|\bnon[- ]gmo\b|\b(?:vegan|kosher|halal|organic|keto|paleo)\b/gi,' ')
+ const plain=String(name).replace(/\b(?:gluten|dairy|nut|sugar|lactose|soy|grain|wheat|peanut|caffeine|fat|scent)[- ]free\b|\bno (?:added )?(?:sugar|salt)(?: added)?\b|\b(?:zero|less|low|reduced)[- ]sugar\b|\bnon[- ]gmo\b|\b(?:vegan|kosher|halal|organic|keto|paleo)\b/gi,' ')
  const [lead]=plain.split(/\s-\s|,|;|\sor\s/i)
  // Check the whole name for pet food first. "Chicken & Egg Recipe, Dry Dog Food" is not eggs.
- let found=petFood.test(clean(plain))?aisleRules.find(r=>r.aisle==='Pets'):null
+ let found=petFood.test(clean(plain))?aisleRules.find(r=>r.aisle==='Pets'):isSpice(clean(plain))?{aisle:'Baking & spices',type:'Spices & seasoning'}:null
  for(const text of [clean(hint),clean(/\w\W+\w/.test(lead)?lead:''),clean(plain)]){
   if(found)break
-  found=text&&aisleRules.find(r=>r.test.test(text))
+  const hit=text&&aisleRules.find(r=>r.test.test(text))
+  // "Cashews with sea salt" is nuts, so look past the salt.
+  found=hit&&hit.type==='Spices & seasoning'&&snackWord.test(clean(plain))&&!spiceMaker.test(text)?aisleRules.find(r=>r.type!==hit.type&&r.test.test(text))||hit:hit
   if(found)break
  }
  const place=found?{aisle:found.aisle,type:found.type}:{aisle:'Other',type:'Unsorted'}
@@ -2230,6 +2442,63 @@ function dealReaches(deal,wanted){
  return saleFamilies(deal).some(f=>f.makes.some(m=>m.test(text)))&&sameSize(deal,wanted)!==false
 }
 // Families end.
+// Flavours start.
+// "Name:pattern", longest first. A matched part is used up, so "sour cream & onion" is not also "onion".
+// A name that starts with = only counts when nothing else in the product name matched.
+const flavourLists={
+ chips:"All dressed:all dressed|Salt & vinegar:(?:sea )?salt (?:and |n )?(?:malt |cider )?vinegar|Cheddar & sour cream:cheddar (?:and |n )?sour cream|Sour cream & bacon:sour cream (?:and |n )?bacon|Sour cream & onion:(?:sour )?cream (?:and |n )?(?:onion|chives?)|Sweet chili:sweet (?:spicy )?chill?i(?: heat)?|Flamin’ hot:flamin g? ?hot|Flamin’ hot:flamin hot|Jalapeño cheddar:(?:cheddar (?:and )?jalapeno|jalapeno (?:and )?cheddar)|White cheddar:white cheddar|Cheesy bacon:cheesy bacon|Ranch:(?:cool )?ranch|Nacho cheese:nachos?(?: cheese| supreme)?|Zesty cheese:zesty cheese|Cheddar:(?:sharp |aged )?cheddar|Honey butter:honey butter|Honey mustard:honey (?:and )?mustard|Honey BBQ:honey (?:bbq|barbe[cq]ue)|Dill pickle:(?:dill )?pickle|Dill pickle:dill|Ketchup:ketchup|BBQ:bbq|BBQ:bar b q|BBQ:barbe[cq]ue|Jalapeño:jalapeno|Chili lime:chill?i (?:and )?lime|Lime:lime|Salt & pepper:(?:sea )?salt (?:and )?(?:cracked |black )*pepper|Rosemary:rosemary|Garlic:garlic|Pizza:pizza|Buffalo:buffalo|Tomato:tomato|Kettle corn:kettle corn|Sweet & salty:sweet (?:and |n )?salty|Caramel:caramel|Chicago mix:chicago mix|Butter:butter(?:y)?|Cheese:chees[ey]|Cinnamon:cinnamon|Sesame:sesame|Vegetable:vegetable|=Salted:(?:sea |lightly )?salt(?:ed)?|=Original:classic|=Original:original|=Original:regular|=Original:plain",
+ sweet:"Cookies & cream:cookies? (?:and |n )?cr(?:eam|eme)|Cookie dough:cookie dough|Mint chocolate:(?:chocolate mint|mint (?:dark )?choc\\w*|mint chip)|Chocolate peanut butter:(?:chocolate peanut butter|peanut butter (?:and )?choc\\w*)|Oatmeal chocolate chip:oatmeal (?:dark )?chocolate chip|Oatmeal raisin:oatmeal raisin|Chocolate chip:(?:choc\\w*|chunky) (?:chip|chunk)|Double chocolate:double choc\\w*|Dark chocolate:dark choc\\w*|White chocolate:white choc\\w*|Salted caramel:salted caramel|Strawberry banana:strawberry banana|Strawberry cheesecake:strawberry cheesecake|Mixed berry:(?:mixed|wild|field|triple) berr(?:y|ies)|Apple cinnamon:apple (?:and )?cinnamon|Maple brown sugar:maple (?:and )?brown sugar|Black cherry:black cherry|Peanut butter:peanut butter|Butter pecan:butter pecan|Maple walnut:maple walnut|Rocky road:rocky road|Neapolitan:neapolitan|Tiger tail:tiger tail|Birthday cake:birthday cake|Irish cream:irish cr(?:eam|eme)|Butterscotch:butterscotch|Pumpkin spice:pumpkin(?: spice)?|Strawberry:strawberr(?:y|ies)|Blueberry:blueberr(?:y|ies)|Raspberry:raspberr(?:y|ies)|Peach:peach|Mango:mango|Cherry:cherr(?:y|ies)|Pineapple:pineapple|Banana:banana|Key lime:key lime|Lemon:lemon|Orange:orange|Lime:lime|Grape:grape|Watermelon:watermelon|Coconut:coconut|Vanilla:(?:french )?vanilla|Caramel:caramel|Toffee:toffee|Hazelnut:hazelnut|Pistachio:pistachio|Chocolate:choc\\w*|Chocolate:brownie|Coffee:(?:coffee|mocha|espresso)(?! creamer)|Matcha:matcha|Maple:maple|Honey:honey|Ginger:ginger(?:snap)?|Cinnamon:cinnamon|Shortbread:shortbread|Almond:almond|=Plain:plain|=Plain:unsweetened|=Plain:natural|=Original:original|=Original:regular|=Unflavoured:unflavou?red",
+ fruit:"Fruit punch:fruit punch|Lemon lime:lemon (?:and )?lime|Strawberry kiwi:(?:strawberry kiwi|kiwi strawberry)|Strawberry banana:strawberry banana|Orange mango:(?:orange mango|mango orange)|Cranberry raspberry:cran(?:berry)? ?raspberry|Pink lemonade:pink lemonade|Lemonade:lemonade|Cool blue:cool blue|Glacier freeze:glacier freeze|Glacier cherry:glacier cherry|Blue raspberry:blue raspberry|Green apple:green apple|Mixed berry:(?:mixed|wild|field|triple) berr(?:y|ies)|Pineapple:pineapple|Apple:apple|Grapefruit:grapefruit|Orange:orange|Orange:clementine|Grape:grape|Cranberry:cranberr(?:y|ies)|Blueberry:blueberr(?:y|ies)|Blackberry:blackberr(?:y|ies)|Black cherry:black cherry|Cherry:cherr(?:y|ies)|Raspberry:raspberr(?:y|ies)|Strawberry:strawberr(?:y|ies)|Watermelon:watermelon|Peach:peach|Mango:mango|Passion fruit:passion ?fruit|Pomegranate:pomegranate|Tropical:tropical|Lime:lime|Lemon:lemon|Tomato:tomato|Coconut:coconut|Carrot:carrot|Prune:prune|Cucumber:cucumber|Ginger:ginger|Berry:berry|=Original:original|=Original:plain",
+ pop:"Cream soda:cream soda|Root beer:root ?beer|Ginger ale:ginger ale|Ginger beer:ginger beer|Lemon lime:(?:lemon (?:and )?lime|sprite)|Cherry:cherry|Vanilla:vanilla|Orange:orange|Grapefruit:grapefruit|Grape:grape|Strawberry:strawberry|Watermelon:watermelon|Peach:peach|Raspberry:raspberry|Lime:lime|Lemonade:lemonade|Diet:diet|Zero sugar:zero(?: sugar)?|=Cola:cola|=Cola:coke|=Cola:pepsi|=Original:original",
+ chocolate:"Cookies & cream:cookies? (?:and |n )?cr(?:eam|eme)|Peanut butter:peanut butter|Salted caramel:salted caramel|Dark:dark|White:white|Hazelnut:hazelnut|Almond:almond|Caramel:caramel|Mint:(?:pepper)?mint|Orange:orange|Pistachio:pistachio|Coconut:coconut|Raspberry:raspberry|Strawberry:strawberry|Toffee:toffee|Candy cane:candy cane|Milk chocolate:(?:dairy )?milk",
+ soup:"Chicken noodle:chicken (?:\\w+ )?noodle|Cream of mushroom:cream of mushroom|Cream of chicken:cream of chicken|Cream of celery:cream of celery|Broccoli cheddar:broccoli (?:and )?(?:cheddar|cheese)|Clam chowder:clam chowder|French onion:(?:french )?onion|Butternut squash:(?:butternut )?squash|Minestrone:minestrone|Mushroom:mushroom|Tomato:tomato|Vegetable:(?:garden )?(?:vegetable|veggie)|Lentil:lentil|Split pea:pea|Chicken:chicken|Beef:beef|Turkey:turkey|Miso:miso|Potato:potato|Pho:pho|Cheddar:cheddar",
+ noodles:"Chicken:chicken|Beef:beef|Shrimp:shrimp|Pork:(?:tonkotsu|pork)|Miso:miso|Curry:curry|Kimchi:kimchi|Cheese:chees[ey]|Vegetable:(?:vegetable|veggie)|Soy sauce:(?:soy sauce|shoyu)|Spicy:(?:spicy|hot)|=Original:original",
+ dressing:"Ranch:ranch|Caesar:caesar|Italian:italian|Greek:greek|Balsamic:balsamic|Thousand island:thousand islands?|Blue cheese:blue? cheese|Coleslaw:coleslaw|Poppyseed:poppy ?seed|Honey mustard:honey (?:and )?(?:dijon|mustard)|Sesame:sesame|Raspberry:raspberry|French:french|Catalina:catalina|Garlic:garlic",
+ pasta:"Alfredo:alfredo|Marinara:marinara|Tomato & basil:tomato (?:and )?basil|Pesto:pesto|Vodka:vodka|Bolognese:(?:bolognese|meat)|Four cheese:(?:four |4 |three )?cheese|Red pepper:(?:spicy |roasted )*(?:red )?pepper|Roasted garlic:(?:roasted )?garlic|Mushroom:mushroom|Spicy:(?:spicy|arrabb?iata)|Vegetable:vegetable|Rosé:rose|=Original:(?:original|traditional|classic)",
+ tea:"Earl grey:earl grey|English breakfast:(?:english )?breakfast|Orange pekoe:orange pekoe|Lemon ginger:(?:lemon ginger|ginger lemon)|Chamomile:chamomile|Peppermint:(?:pepper|spear)?mint|Jasmine:jasmine|Chai:chai|Rooibos:rooibos|Lemon:lemon|Peach:peach|Raspberry:raspberry|Strawberry:strawberry|Ginger:ginger|Hibiscus:hibiscus|Berry:berry|Green:green|Black:black|White:white",
+ candy:"Spearmint:spearmint|Peppermint:peppermint|Cinnamon:cinnamon|Bubble gum:bubble ?gum|Blue raspberry:blue raspberry|Strawberry:strawberry|Watermelon:watermelon|Black cherry:black cherry|Cherry:cherry|Grape:grape|Orange:orange|Lemon:lemon|Peach:peach|Apple:apple|Ginger:ginger|Licorice:(?:licorice|liquorice)|Fruit:(?:fruit|berry|tropical)|Sour:sour|Mint:mint",
+ pet:"Chicken:chicken|Beef:(?:beef|steak)|Salmon:salmon|Tuna:tuna|Turkey:turkey|Lamb:lamb|Duck:duck|Liver:liver|Bacon:bacon|Peanut butter:peanut butter|Seafood:(?:seafood|whitefish|ocean|fish|shrimp)",
+ pizza:"Pepperoni:pepperoni|Hawaiian:hawaiian|Deluxe:(?:deluxe|supreme|canadian)|Meat:meat|Margherita:marghe?rita|BBQ chicken:(?:bbq|barbecue) chicken|Spinach:spinach|Mushroom:mushroom|Vegetable:(?:vegetable|veggie|vegetarian)|Cheese:(?:(?:four|4|three|3) )?chees[ey]",
+ spread:"Herb & garlic:(?:herbs? (?:and )?garlic|garlic (?:and )?herbs?)|Chive & onion:(?:chives? (?:and )?onion|onion (?:and )?chives?)|Pepper & garlic:pepper (?:and )?garlic|Roasted garlic:(?:roasted )?garlic|Roasted red pepper:(?:roasted )?red pepper|Jalapeño:jalapeno|Smoked salmon:(?:smoked )?salmon|Dill:dill|Spinach:spinach|French onion:french onion|Strawberry:strawberry|Pineapple:pineapple|Blueberry:blueberry|Lemon:lemon|Beet:beet|=Original:original|=Original:classic|=Original:plain",
+ heat:"Mild:mild|Medium:medium|Hot:hot|Pineapple:pineapple|Mango:mango|Verde:verde"
+}
+for(const [k,s] of Object.entries(flavourLists))flavourLists[k]=s.split('|').reduce((rows,part)=>{
+ // A pattern may hold | of its own, inside brackets.
+ const last=rows.at(-1),open=last&&(last.match(/\(/g)||[]).length>(last.match(/\)/g)||[]).length
+ if(open)rows[rows.length-1]=last+'|'+part;else rows.push(part)
+ return rows
+},[]).map(row=>{const at=row.indexOf(':'),weak=row[0]==='=';return {name:row.slice(weak?1:0,at),weak,test:new RegExp('(^| )(?:'+row.slice(at+1)+')(?=s? |s?$)')}})
+const flavourByType={'Chips, popcorn & pretzels':'chips',Crackers:'chips','Cookies & biscuits':'sweet','Ice cream & desserts':'sweet',Yogurt:'sweet','Bars & snack packs':'sweet','Cream & coffee creamer':'sweet',
+ 'Plant-based milk':'sweet','Oats & granola':'sweet',Juice:'fruit','Water & sparkling':'fruit','Energy & sports drinks':'fruit',Pop:'pop',Chocolate:'chocolate','Soup, broth & gravy':'soup','Tea & hot chocolate':'tea','Candy & gum':'candy',Pizza:'pizza'}
+// Kinds that share a shelf with things that have no flavour go by the words used.
+const flavourByWord=[[/\b(?:ramen|instant noodles?|cup noodles?|mr noodles?|indomie)\b/,'noodles'],[/\bdressings?\b|\bvinaigrette\b/,'dressing'],[/\b(?:pasta|spaghetti|pizza) sauces?\b|^classico/,'pasta'],
+ [/\b(?:jams?|jelly|marmalade|jello|jell o|pudding|popsicles?|protein|kefir)\b/,'sweet'],[/\biced? tea\b|\bkombucha\b|\bdrink (?:mix|crystals)\b/,'fruit'],[/\bcream cheese\b|\bhummus\b|\bdips?\b/,'spread'],[/\bsalsa\b/,'heat'],
+ [/\b(?:cat|dog|pet) (?:food|treats?)\b|^(?:fancy feast|whiskas|friskies|sheba|temptations)/,'pet'],[/\bbroth\b|\bstock\b/,'soup']]
+const flavourGroup=(want,type)=>flavourByWord.find(([test])=>test.test(norm(want)))?.[1]||flavourByType[type]||''
+// The flavours a name mentions. "all" is a sale on any variety. An empty list means it does not say.
+const flavourCache=new Map()
+function flavoursIn(name,group){
+ const key=group+'|'+name
+ if(flavourCache.has(key))return flavourCache.get(key)
+ let text=' '+norm(name).replace(/\borange crush crush\b/,'crush')+' ',found=[]
+ if(/ (?:any|all|assorted|selected|various) (?:variet|flavou?r)/.test(text))found=['all']
+ else if(/ (?:variety|assorted|multi ?pack|mixed pack)/.test(text))found=['Variety pack']
+ else for(const f of flavourLists[group]||[]){
+  if(f.weak&&found.length)continue
+  if(f.test.test(text)){text=text.replace(f.test,'$1#');if(!found.includes(f.name))found.push(f.name)}
+ }
+ if(flavourCache.size>20000)flavourCache.clear()
+ flavourCache.set(key,found)
+ return found
+}
+// "lays dill pickle" is Lays in dill pickle.
+function splitFlavour(text,group){
+ const brand=brandOf(text),said=flavoursIn(text,group).filter(f=>f!=='all')
+ if(!brand||said.length!==1)return null
+ const name=norm(text).match(brand.start)[0]
+ return norm(text)===name?null:{want:name,flavour:said[0]}
+}
+// Flavours end.
 const limits=new Map()
 const settingsKey='marketlist.package.limits.v1'
 try{
