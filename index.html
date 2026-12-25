@@ -288,7 +288,7 @@ function refreshOrder(){
   const [store,name]=market.offers[i]
   lines.push([name,name+' · '+store+' (check quantity)'])
  }
- for(const x of basket)lines.push([x.name,x.name+(x.n>1?' × '+x.n:'')+' · '+x.store+(x.price?' · '+money(x.price):'')])
+ for(const x of basket)lines.push([typeof x.find==='string'?x.find:x.name,x.name+(x.n>1?' × '+x.n:'')+' · '+x.store+(x.price?' · '+money(x.price):'')])
  for(const x of needs)if(!x.have&&!x.picked)lines.push([x.q||x.text,x.text])
  const selected=$('orderItem').value
  $('orderItem').replaceChildren(...lines.map(([q,label])=>new Option(label,q)))
@@ -918,7 +918,7 @@ function lookup(){
   if(extra){const tip=document.createElement('small');tip.className='also';tip.textContent=extra;el.append(tip)}
   if(bestUnit&&i===0){const best=document.createElement('small');best.className='best';best.textContent='Lowest price per '+bestUnit;el.querySelector('.cost').after(best)}
   if(x.preview){const soon=document.createElement('small');soon.className='soon';soon.textContent='Not on sale yet';el.append(soon)}
-  else el.append(stepper(x.wanted?{...x,name:x.name+' ('+x.wanted+')'}:x))
+  else el.append(stepper(x.wanted?{...x,name:titled(x.wanted)+' ('+x.name+' sale)',find:x.wanted}:x))
   host.append(el)
  }
  fillPhotos()
@@ -930,12 +930,14 @@ const countText=()=>{const n=uniq(results.map(x=>x.store)).length;return results
 const basketKey='marketlist.basket.v1'
 let basket=[]
 try{basket=JSON.parse(localStorage.getItem(basketKey)||'[]').filter(x=>typeof x.store==='string'&&typeof x.name==='string'&&Number.isSafeInteger(x.n)&&x.n>0&&(x.price===null||Number.isSafeInteger(x.price)))}catch{}
+// "7up" goes on the list as 7UP, "lays dill pickle" as Lays Dill Pickle.
+const titled=s=>s.replace(/(^|\s)[a-z]/g,c=>c.toUpperCase()).replace(/\b7 ?-?up\b/i,'7UP')
 const basketLine=x=>basket.find(b=>b.store===x.store&&b.name===x.name)
 function setAmount(x,n){
  const line=basketLine(x)
  if(n<1)basket=basket.filter(b=>b!==line)
  else if(line)line.n=Math.min(99,n)
- else basket.push({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n})
+ else basket.push({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.find&&{find:x.find})})
  if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;which=-1;renderNeeds()}
  try{localStorage.setItem(basketKey,JSON.stringify(basket))}catch{}
  drawBasket();refreshOrder()
@@ -1011,7 +1013,7 @@ const isDeal=x=>x.ref?!!x.ref.flyer:!x.online
 // What a card should say about brand-wide sales.
 let storeDeals=new Map()
 function saleNote(x){
- if(x.wanted)return '“'+x.wanted+'” is usually part of this sale'
+ if(x.wanted)return titled(x.wanted)+' is usually part of this sale'
  if(isDeal(x)){
   const f=saleFamilies(x.name)
   if(!f.length)return ''
