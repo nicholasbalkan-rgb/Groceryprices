@@ -22,6 +22,13 @@ const cents=n=>{const c=Math.round(Number(n)*100);return n!==null&&c>0&&c<=10000
 const photo=s=>typeof s==='string'&&s.length<2000&&/^https:\/\//.test(s)?s:null
 // "2/" or "3 for" ahead of a price means the total for that many.
 const bundle=s=>{const n=Number(String(s??'').match(/^\s*(\d{1,2})\s*(?:\/|for\b)/i)?.[1]);return n>1?n:1}
+// What one price buys: "LB", "/100 g", "EA." and so on. Null when the flyer does not say.
+export function soldBy(after,before){
+  if(bundle(before)>1)return null
+  const s=String(after??'').toLowerCase().replace(/^\W+/,'').replace(/^over limit pay [\d.]+ /,'').replace(/^per /,'')
+  const unit=s.match(/^(lbs?|pound|kg|100 ?g|each|ea|bag|box|pk|pack)\b/)?.[1].replace(' ','')
+  return unit?({lbs:'lb',pound:'lb',ea:'each',pk:'pack'}[unit]||unit):null
+}
 const clean=(s,max)=>String(s??'').replace(/[\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,max)
 
 export function parseSearch(data){
@@ -35,7 +42,7 @@ export function parseSearch(data){
     const store=clean(x.merchant_name,70),name=clean(x.name,180),current=cents(x.current_price),was=cents(x.original_price)
     if(!store||!name||!current||!Number.isFinite(Date.parse(x.valid_to)))continue
     flyers.push({store,name,sku:String(x.id),current,regular:was>current?was:null,photo:photo(x.clean_image_url),
-      count:bundle(x.pre_price_text),terms:clean([x.pre_price_text,x.post_price_text].filter(Boolean).join(' '),80),from:x.valid_from,until:x.valid_to})
+      count:bundle(x.pre_price_text),sold:soldBy(x.post_price_text,x.pre_price_text),terms:clean([x.pre_price_text,x.post_price_text].filter(Boolean).join(' '),80),from:x.valid_from,until:x.valid_to})
   }
   return {online,flyers}
 }

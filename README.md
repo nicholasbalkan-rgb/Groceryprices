@@ -169,8 +169,8 @@ response counts as an attempt only. Online prices may differ from branch prices.
 
 ## Page layout
 
-Three tabs. Shop has search, aisles and product cards. List holds what you added,
-grouped by store, plus store links, recipes and the cheapest basket tool. More has
+Three tabs. List opens first: type an item, choose a size or any size, and it is
+added with its best current price. Shop has search, aisles and product cards. More has
 nearby stores, price sources and raw flyers. The list is saved on the device.
 Ended flyer deals are hidden, and the page fetches new flyers when most have ended.
 

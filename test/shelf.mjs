@@ -50,3 +50,9 @@ test('Worker code never imports Node modules',async()=>{
   walk(new URL('../backend/worker.mjs',import.meta.url))
   assert.ok(seen.size>=5)
 })
+test('flyer wording says what one price buys',async()=>{
+  const {soldBy}=await import('../backend/shelf.mjs')
+  for(const [after,unit] of [['LB','lb'],['/lb $14.31/kg','lb'],['EA.','each'],['/100 g','100g'],['OVER LIMIT PAY 13 EA','each'],['PK','pack'],['*and under',null],['700 ml',null],[null,null]])
+    assert.equal(soldBy(after,null),unit,String(after))
+  assert.equal(soldBy('or 3.55 ea','2/'),null)
+})

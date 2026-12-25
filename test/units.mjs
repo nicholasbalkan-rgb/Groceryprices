@@ -39,3 +39,7 @@ test('liquids get a price per mL even when the label repeats the size',()=>{
  assert.equal(measure('Juice 500 mL 1 L'),null)
  assert.equal(measure('Water 6x500 mL 8x500 mL'),null)
 })
+test('a piece count beside a weight does not multiply it',()=>{
+ assert.equal(measure('CHICKEN BREAST FILLETS, 4 KG, 50 PIECES MINIMUM').size,4000)
+ assert.equal(measure('Pop 355 mL, 12 cans').size,4260)
+})

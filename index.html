@@ -40,10 +40,15 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 .card .also{color:#216341;font-weight:600}.card .best{align-self:flex-start;background:#e4f3cc;color:#183e35;border-radius:6px;padding:2px 7px;font-weight:700}
 #ranking .row{flex-wrap:nowrap;margin:0}#ranking .stepper{padding:0}
 #back{font-size:15px;padding:9px 14px;border-radius:18px;color:#115742;border-color:#115742}
+#addForm{display:flex;gap:8px;margin-bottom:10px}#addItem{flex:1;min-width:0;font-size:17px;padding:12px 16px;border-radius:24px;border-color:#85b1a3}#addForm button{border-radius:24px;padding:10px 20px}
+#ask{background:#f1f6ed;border-radius:14px;padding:12px;margin:6px 0 12px}#askSizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#askSizes button{border-radius:20px;padding:10px 15px}
+#mine h2{margin:6px 0}#saved .tiny{margin-top:6px}
+.unsure{color:#8a5a12!important}
+#saved .photo{position:relative;flex:0 0 52px;height:52px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:24px;overflow:hidden}#saved .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}#saved .row{align-items:flex-start;gap:10px}#saved .stepper{align-self:center}
 </style>
 <main>
-<header><button id=title aria-label="Market List, back to all aisles">Market List</button><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></header>
-<div data-view=shop>
+<header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></header>
+<div data-view=shop hidden>
 <div id=finder>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
 <div id=searchBar><input type=search id=find placeholder="Search groceries" autocomplete=off enterkeyhint=search aria-label="Search groceries"></div>
@@ -64,8 +69,12 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <div class=bar id=limitChips></div>
 <small id=count></small><div id=results></div><div class=bar><button id=widen class=tiny hidden></button><button id=searchMore class=tiny hidden>Search more stores</button><button id=backRecipe class=tiny hidden onclick="$('panel').open=true;reveal('recipes')">Back to recipe</button></div>
 </div></div>
-<div data-view=list hidden>
-<section><div class=row><h2>My list</h2><b id=savedTotal></b></div><div id=saved></div></section>
+<div data-view=list>
+<section id=mine>
+<form id=addForm><input type=text id=addItem maxlength=60 placeholder="Add an item, like milk or eggs" autocomplete=off enterkeyhint=done aria-label="Add an item to your list"><button class=primary>Add</button></form>
+<div class=strip id=addQuick></div>
+<div id=ask hidden><b id=askTitle></b><div id=askSizes></div></div>
+<div class=row><h2>My list</h2><b id=savedTotal></b></div><div id=saved></div></section>
 <section id=order>
 <div class=row><h2>Shop online</h2><button class=primary id=copyOrder>Copy list</button></div>
 <p class=sub>Choose an item to search at a store. Add items and check out on the store’s site.</p>
@@ -136,7 +145,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <label>Load a new market JSON <input type=file id=load accept=".json"></label><p class=sub>Replaces this snapshot and clears the comparison. Confirm offers from the new flyers before using them. List changes last until you reload. Comparable price observations persist locally. Low-price labels use 3–52 consecutive Thursday weeks, including the snapshot week. Missing weeks break the comparison.</p></details>
 </div>
 <p id=feedback role=status></p>
-<nav aria-label="Sections"><button data-go=shop class=on><span>🛒</span>Shop</button><button data-go=list><span>📝</span>List<i id=badge hidden></i></button><button data-go=more><span>⚙️</span>More</button></nav>
+<nav aria-label="Sections"><button data-go=list class=on><span>📝</span>List<i id=badge hidden></i></button><button data-go=shop><span>🛒</span>Shop</button><button data-go=more><span>⚙️</span>More</button></nav>
 </main>
 <script>
 // Thursday boundaries in Calgary local time. Integer keys survive DST changes.
@@ -289,7 +298,11 @@ function refreshOrder(){
   const [store,name]=market.offers[i]
   lines.push([name,name+' · '+store+' (check quantity)'])
  }
- for(const x of basket)lines.push([typeof x.find==='string'?x.find:x.name,x.name+(x.n>1?' × '+x.n:'')+' · '+x.store+(x.price?' · '+money(x.price):'')])
+ for(const x of basket.filter(x=>x.want)){
+  const best=bestFor(x),size=sizeName(x.size)
+  lines.push([x.want,x.want+(size?', '+size:'')+(x.n>1?' × '+x.n:'')+(best?' · best at '+best.store+' '+money(best.price):'')])
+ }
+ for(const x of basket.filter(x=>!x.want))lines.push([typeof x.find==='string'?x.find:x.name,x.name+(x.n>1?' × '+x.n:'')+' · '+x.store+(x.price?' · '+money(x.price):'')])
  for(const x of needs)if(!x.have&&!x.picked)lines.push([x.q||x.text,x.text])
  const selected=$('orderItem').value
  $('orderItem').replaceChildren(...lines.map(([q,label])=>new Option(label,q)))
@@ -320,6 +333,7 @@ $('copyOrder').onclick=async()=>{
  }
 }
 function update(){
+ pricesChanged()
  refreshOrder()
  lookup()
  $('coverage').textContent=(stores().length-excluded.size)+' of '+stores().length+' banners enabled · '+market.offers.length.toLocaleString()+' flyer entries'
@@ -345,7 +359,7 @@ function rankCategory(item){
  $('ranking').replaceChildren(...list.slice(0,20).map((x,i)=>{
   const row=document.createElement('div')
   row.className='line row'
-  row.innerHTML='<div class=grow>'+(i?'':'<span class=tag>Best value</span> ')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small><small>'+esc(x.note)+'</small></div><div class=price><b>'+unitLabel(unitInfoFor(x))+'</b><small>'+money(x.price)+'</small></div>'
+  row.innerHTML='<div class=grow>'+(i?'':'<span class=tag>Best value</span> ')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small><small>'+esc(x.note)+'</small></div><div class=price><b>'+unitLabel(unitInfoFor(x),x)+'</b><small>'+priceText(x)+'</small></div>'
   row.append(stepper(x))
   return row
  }))
@@ -490,23 +504,36 @@ let photoTimer
 const photoHosts=['flipp-image-retrieval.flipp.com','f.wishabi.net']
 // Flyers print "2 for $16". Search results carry that count, so show and rank the price of one.
 const bundles=new Map()
+const soldText={lb:'/lb',kg:'/kg','100g':'/100 g',each:' each',bag:'/bag',box:'/box',pack:'/pack'}
+const priceText=x=>money(x.price)+(soldText[x.sold]||(x.size==='per kg'?'/kg':''))
+// Fresh food with no size: say what is known instead of leaving a bare price.
+function amountNote(x){
+ if(!byWeight(x)||x.sold||!(x.price>0)||unitInfoFor(x))return ''
+ if(x.store==='Healthy Planet'&&/\bscale\b/i.test(x.name))return 'Sold by weight. Check if per lb or kg'
+ if(x.store==='Walmart'&&x.aisle==='Produce'&&x.price<200)return 'Likely for 1 piece'
+ return 'Store doesn’t say if per lb, each or a bag'
+}
 function applyBundles(list){
  let changed=false
  for(const x of list){
-  if(x.each||!isDeal(x)||!(x.price>0))continue
+  if(x.told||!isDeal(x)||!(x.price>0))continue
   const hit=(bundles.get(norm(x.name)+'|'+x.price)||[]).find(b=>b.store.startsWith(norm(x.store))||norm(x.store).startsWith(b.store))
   if(!hit)continue
-  x.each=true
-  x.note=hit.count+' for '+money(x.price)+' · '+x.note
-  x.price=Math.round(x.price/hit.count)
+  x.told=true
+  if(hit.sold)x.sold=hit.sold
+  if(hit.count>1){
+   x.note=hit.count+' for '+money(x.price)+' · '+x.note
+   x.price=Math.round(x.price/hit.count)
+   x.sold='each'
+  }
   changed=true
  }
  return changed
 }
 function keepPhotos(list){
- for(const x of list)if(x.count>1){
+ for(const x of list)if(x.count>1||x.sold){
   const key=norm(x.name)+'|'+x.current,store=norm(x.store),known=bundles.get(key)||[]
-  if(!known.some(b=>b.store===store))bundles.set(key,[...known,{store,count:x.count}])
+  if(!known.some(b=>b.store===store))bundles.set(key,[...known,{store,count:x.count||1,sold:Object.hasOwn(soldText,x.sold)?x.sold:null}])
  }
  for(const x of list){
   try{const u=new URL(x.photo);if(u.protocol!=='https:'||!photoHosts.includes(u.hostname))continue}catch{continue}
@@ -516,17 +543,19 @@ function keepPhotos(list){
  }
 }
 const photoOf=x=>photos.get(norm(x.store)+'|'+norm(x.name))||photos.get(norm(x.name))
+// The product a photo box stands for: a search result, or a line on the list.
+const pictured=box=>box.item||results[+box.dataset.i]
 function fillPhotos(found=[]){
- if(found.length&&applyBundles(catalog)){const y=scrollY;lookup();scrollTo(0,y)}
+ if(found.length&&applyBundles(catalog)){pricesChanged();const y=scrollY;lookup();scrollTo(0,y)}
  // A listing may repeat the size in its name, so accept those as the same item.
- for(const box of document.querySelectorAll('#results .photo:not(.has)')){
-  const x=results[+box.dataset.i]
+ for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has)')){
+  const x=pictured(box)
   if(!x||!found.length||photoOf(x))continue
   const same=found.find(y=>y.photo&&norm(y.store)===norm(x.store)&&sameItem(norm(y.name),norm(x.name)))
   if(same)keepPhotos([{...same,name:x.name}])
  }
- for(const box of document.querySelectorAll('#results .photo:not(.has)')){
-  const link=results[+box.dataset.i]&&photoOf(results[+box.dataset.i])
+ for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has)')){
+  const link=pictured(box)&&photoOf(pictured(box))
   if(!link)continue
   const img=new Image()
   img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer'
@@ -545,12 +574,12 @@ async function chasePhotos(){
  chasing=true
  try{
   for(let turn=0;turn<12;turn++){
-   const box=[...document.querySelectorAll('#results .photo:not(.has)')].find(el=>{
-    const x=results[+el.dataset.i],r=el.getBoundingClientRect()
+   const box=[...document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has)')].find(el=>{
+    const x=pictured(el),r=el.getBoundingClientRect()
     return x&&r.height&&r.bottom>-100&&r.top<innerHeight+500&&!chased.has(x.store+'|'+x.name)
    })
    if(!box)break
-   const x=results[+box.dataset.i]
+   const x=pictured(box)
    chased.add(x.store+'|'+x.name)
    const r=await fetch(apiBase+'/search',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({postal:market.postal,q:norm(x.name).split(' ').slice(0,7).join(' ').slice(0,80)}),signal:AbortSignal.timeout(20000)})
@@ -572,7 +601,7 @@ function wantPhotos(q){
   photoAsked.add(key)
   try{
    const r=await fetch(apiBase+'/search',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({postal:market.postal,q}),signal:AbortSignal.timeout(20000)})
+    body:JSON.stringify({postal:market.postal,q:feedWords(q)}),signal:AbortSignal.timeout(20000)})
    if(!r.ok)throw Error()
    const data=await r.json()
    const found=[...data.online,...data.flyers]
@@ -602,7 +631,7 @@ $('searchMore').onclick=async()=>{
  say('Searching more stores for '+q+'…')
  try{
   const r=await fetch(apiBase+'/search',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({postal,q}),signal:AbortSignal.timeout(20000)})
+   body:JSON.stringify({postal,q:feedWords(q)}),signal:AbortSignal.timeout(20000)})
   if(!r.ok)throw Error()
   const data=await r.json()
   if(postal!==market.postal)return
@@ -856,34 +885,85 @@ function rebuild(){
  $('chain').innerHTML=options(uniq(['All stores',...[...stores(),...catalog.map(x=>x.store)].sort()]),$('chain').value)
  flyerIndex=market.offers.concat(market.upcoming||[]).map(([store,name])=>{const x={store,name,first:norm(name)};indexProduct(x);return x})
  vocabulary=new Set(catalog.flatMap(x=>[...x.keys]))
+ pricesChanged()
+ $('addQuick').innerHTML=popular.map(x=>'<button type=button onclick="askSize(this.textContent)">'+x+'</button>').join('')
  $('quick').innerHTML=popular.map(x=>'<button class=tiny onclick="queryFor(this.textContent)">'+x+'</button>').join('')
 }
 function queryFor(q){
  aisle=type='';wideQuery=null;$('find').value=q;limit=35;lookup();reveal('finder')
 }
-function lookup(){
- const q=norm($('find').value),terms=tokens(q)
- const chain=$('chain').value
- const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!(x.ref||x.online)))
- const whole=wholeType.get(q)
- const direct=available.filter(whole?x=>x.type===whole:productMatcher(q))
+// Everyday words, brand names and common misspellings, with what stores call the product.
+// "a>b,c" searches a, b and c. A leading = means the whole search must match, and only b and c are used.
+const everyday=[
+ 'hamburger meat>ground beef|=hamburger>ground beef,beef burgers|=mince>ground beef,ground pork|minced beef>ground beef|minced meat>ground beef|ground chuck>ground beef|ground meat>ground beef,ground pork,ground turkey|=stew meat>stewing beef|stewing meat>stewing beef|=pot roast>beef roast',
+ 'cold cuts>deli meat,sliced ham,salami|lunch meat>deli meat,sliced ham,salami|luncheon meat>deli meat,sliced ham|deli meat>sliced ham,salami|wieners>hot dogs|weiners>hot dogs|frankfurters>hot dogs|back bacon>peameal bacon|canadian bacon>peameal bacon,back bacon|drumsticks>chicken drumsticks,chicken legs|rotisserie chicken>roasted chicken,cooked chicken|fish sticks>breaded fish,fish fillets|fish fingers>fish fillets|prawns>shrimp',
+ 'scallions>green onions|spring onions>green onions|coriander leaves>cilantro|spuds>potatoes|yams>sweet potatoes|capsicum>bell peppers|courgette>zucchini|aubergine>eggplant|cukes>cucumbers|clementines>mandarins|tangerines>mandarins|satsumas>mandarins|rocket>arugula|swede>rutabaga|beetroot>beets|salad greens>lettuce,spring mix,salad kit|=berries>strawberries,blueberries,raspberries,blackberries|=veggies>vegetables',
+ 'homo milk>homogenized milk,3.25% milk,whole milk|whole milk>homogenized milk,3.25% milk|=half and half>half half cream,10% cream,coffee cream|=half half>10% cream,coffee cream|=coffee cream>half and half cream,10% cream,18% cream|=heavy cream>whipping cream,35% cream|=heavy whipping cream>whipping cream,35% cream|=whipping cream>35% cream,whipped cream|yoghurt>yogurt|=marg>margarine|=mozza>mozzarella|=parm>parmesan|=eggs dozen>eggs|=dozen eggs>eggs',
+ '=mac and cheese>macaroni and cheese,kraft dinner,mac cheese|=mac n cheese>macaroni and cheese,kraft dinner,mac cheese|=kd>kraft dinner|tinned tomatoes>canned tomatoes,diced tomatoes,crushed tomatoes|canned tomatoes>diced tomatoes,crushed tomatoes|chickpeas>garbanzo beans|garbanzo beans>chickpeas|garbanzos>chickpeas|chick peas>chickpeas|=stock>broth|chicken stock>chicken broth|beef stock>beef broth|vegetable stock>vegetable broth|=pb>peanut butter|catsup>ketchup|=ranch>ranch dressing,ranch dip|salad dressing>vinaigrette',
+ 'veg oil>vegetable oil,canola oil|vegetable oil>canola oil|cooking oil>vegetable oil,canola oil|powdered sugar>icing sugar|confectioners sugar>icing sugar|white sugar>granulated sugar|corn starch>cornstarch|corn flour>cornstarch|=vanilla>vanilla extract|bicarb>baking soda|porridge>oatmeal|saltines>crackers|=sweets>candy|=soda crackers>crackers',
+ '=oj>orange juice|seltzer>sparkling water|=bubbly>bubly,sparkling water|club soda>sparkling water|fizzy water>sparkling water|mineral water>sparkling water|=bottled water>spring water,natural water|ice tea>iced tea|coffee pods>k cups|keurig>k cups|cocoa mix>hot chocolate|=cola>coke,pepsi,cola',
+ 'popsicles>ice pops,frozen bars|freezies>freezie,ice pops,popsicles|ice lollies>ice pops,popsicles|pierogi>perogies|pierogies>perogies|perogy>perogies|frozen veggies>frozen vegetables|frozen veg>frozen vegetables|chips crisps>chips',
+ '=tp>toilet paper|loo roll>toilet paper|toilet roll>toilet paper|kleenex>facial tissue|=tissues>facial tissue|serviettes>napkins|kitchen roll>paper towels|paper towel roll>paper towels|bounty>paper towels|trash bags>garbage bags|bin bags>garbage bags|sandwich bags>ziploc,storage bags|ziplock>ziploc|zip lock>ziploc|baggies>ziploc,storage bags|saran wrap>cling wrap,food wrap|plastic wrap>cling wrap,food wrap|cling film>cling wrap,food wrap|tin foil>aluminum foil|tinfoil>aluminum foil|aluminium foil>aluminum foil|washing up liquid>dish soap|dishwasher tablets>dishwasher pods,dishwasher detergent|dishwasher tabs>dishwasher pods,dishwasher detergent|washing powder>laundry detergent|windex>glass cleaner',
+ '=pads>menstrual pads,maxi pads,sanitary pads,kotex pads|feminine products>tampons,menstrual pads,panty liners|=period products>tampons,menstrual pads,panty liners|nappies>diapers|bandaids>bandages|band aids>bandages|plasters>bandages|cough drops>throat lozenges,halls|advil>ibuprofen|ibuprofen>advil,motrin|tylenol>acetaminophen|acetaminophen>tylenol|kibble>dry dog food,dry cat food|kitty litter>cat litter|pet food>dog food,cat food',
+ 'brocolli>broccoli|broccolli>broccoli|tomatos>tomatoes|potatos>potatoes|avacado>avocado|avocadoes>avocado|yogart>yogurt|yougurt>yogurt|bannana>banana|letuce>lettuce|zuchini>zucchini|zuccini>zucchini|parmesean>parmesan|parmesian>parmesan|mozarella>mozzarella|mozerella>mozzarella|mayonaise>mayonnaise|cinammon>cinnamon|cinnamin>cinnamon|expresso>espresso|worchestershire>worcestershire|spagetti>spaghetti|spagehtti>spaghetti|chedder>cheddar|vanila>vanilla extract|marshmellow>marshmallow|rasberries>raspberries|strawberrys>strawberries|cerial>cereal|ceral>cereal|tortias>tortillas|sausuage>sausage|cantelope>cantaloupe|califlower>cauliflower|cauliflour>cauliflower|asparagas>asparagus|tumeric>turmeric|hummous>hummus|humus>hummus|detergant>detergent|deoderant>deodorant|diarrhea medicine>imodium'
+].join('|')
+let wordings
+function otherWords(spoken,typing=false){
+ wordings??=everyday.split('|').map(row=>{
+  const only=row[0]==='=',[from,to]=row.slice(only?1:0).split('>')
+  return {only,from:tokens(from).join(' '),to:to.split(',')}
+ }).sort((a,b)=>b.from.length-a.from.length)
+ const q=tokens(spoken).join(' ')
+ if(!q)return null
+ const hit=wordings.find(w=>q===w.from)||wordings.find(w=>!w.only&&(' '+q+' ').includes(' '+w.from+' '))||(typing&&q.length>3?wordings.find(w=>w.from.startsWith(q)):null)
+ if(!hit)return null
+ const whole=q===hit.from||hit.from.startsWith(q)
+ return {only:hit.only,to:hit.to.map(t=>whole?t:(' '+q+' ').replace(' '+hit.from+' ',' '+t+' ').trim())}
+}
+// The wording to send to the store feed.
+const feedWords=q=>{const w=otherWords(q);return w?w.to[0]:q}
+function searchCatalog(spoken,available){
+ const own=searchWords(spoken,available)
+ const other=wholeType.has(norm(spoken))?null:otherWords(spoken,!own.matched.length)
+ if(!other)return own
+ const parts=[...(other.only?[]:[own]),...other.to.map(q=>searchWords(q,available))]
+ const join=lists=>[...new Set(lists.flat())]
+ const exactKind=join(parts.map(p=>p.exactKind.length?p.exactKind:p.matched))
+ if(!exactKind.length)return own
+ return {matched:join(parts.map(p=>p.matched)),kind:parts.find(p=>p.exactKind.length)?.kind||'Mixed',exactKind,also:other.to.filter((q,i)=>parts[i+(other.only?0:1)].matched.length)}
+}
+// Everything that answers these exact words, and the part that is the kind of product named.
+function searchWords(spoken,available){
+ const q=norm(spoken),whole=wholeType.get(q)
+ // One or two letters after another word are nearly always a word still being typed.
+ const short=/[a-z] [a-z]{1,2}$/.test(q)
+ let direct=available.filter(whole?x=>x.type===whole:productMatcher(q,short))
+ if(!direct.length&&q&&!whole&&!short)direct=available.filter(productMatcher(q,true))
  // Add brand-wide flyer deals: a search for 7UP also finds the Pepsi sale.
- const spoken=$('find').value.trim(),named=q&&!whole?families.filter(f=>f.makes.some(m=>m.test(q))):[]
+ const named=q&&!whole?families.filter(f=>f.makes.some(m=>m.test(q))):[]
  const already=new Set(direct)
  const reached=named.length?available.filter(x=>isDeal(x)&&!already.has(x)&&named.some(f=>saleFamilies(x.name).includes(f))&&dealReaches(x.name,spoken))
   .map(x=>({...x,type:named[0].type,aisle:placeProduct(named[0].type==='Pop'?'pop':x.name).aisle,wanted:spoken})):[]
  const matched=[...direct,...reached].filter(x=>x.ready?fits(x):rawFits(x))
  // A search shows only the kind of product named. Everything else that mentions the word is one tap away.
- const meant=q?placeProduct($('find').value):null
+ const meant=q?placeProduct(spoken):null
  const kind=named.length&&reached.length?named[0].type:meant?.aisle!=='Other'?meant?.type:null
- const exactKind=kind?matched.filter(x=>x.type===kind):[]
+ return {matched,kind,exactKind:kind?matched.filter(x=>x.type===kind):[]}
+}
+function lookup(){
+ const q=norm($('find').value),terms=tokens(q)
+ const chain=$('chain').value
+ const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!(x.ref||x.online)))
+ const {matched,exactKind,also}=searchCatalog($('find').value.trim(),available)
  const strict=exactKind.length>0&&wideQuery!==q
  const hidden=strict?matched.length-exactKind.length:0
  const shown=strict?exactKind:matched
+ // A search for something outside the open aisle looks everywhere instead of showing nothing.
+ if(q&&aisle&&shown.length&&!shown.some(x=>x.aisle===aisle&&(!type||x.type===type)))aisle=type=''
  showAisles(shown)
  results=sortOffers(shown.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
  const show=q||aisle||$('priceKind').value||chain!=='All stores'
- $('count').textContent=show?countText():available.length.toLocaleString()+' prices from '+uniq(available.map(x=>x.store)).length+' stores'
+ $('count').textContent=show?countText()+(also?.length?' · includes “'+also.slice(0,2).join('”, “')+'”':''):available.length.toLocaleString()+' prices from '+uniq(available.map(x=>x.store)).length+' stores'
  const host=$('results')
  host.innerHTML=''
  $('home').hidden=!!show
@@ -907,7 +987,7 @@ function lookup(){
  const heads=new Map()
  // Name the cheapest per mL, gram or item when the list holds one kind of product.
  const lead=results[0]&&!results[0].preview&&!results[0].away&&$('findSort').value==='unit'&&results.length>1&&uniq(results.map(x=>x.type)).length===1?unitInfoFor(results[0]):null
- const bestUnit=lead?(lead.unit==='each'?'item':lead.unit==='g'?'gram':'mL'):''
+ const bestUnit=lead?(lead.unit==='each'?'item':lead.unit==='g'?(byWeight(results[0])?'lb':'gram'):'mL'):''
  for(const [i,x] of (grouped?sectionPicks(results):[...results.slice(0,limit).entries()])){
   if(grouped&&!heads.has(x.type)){heads.set(x.type,true);host.append(typeHeading(x.type))}
   const d=near.get(x.store)
@@ -915,7 +995,9 @@ function lookup(){
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
   const el=document.createElement('article')
   el.className='card'
-  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+price+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)?unitLabel(unitInfoFor(x))+' · ':'')+esc(x.note)+'</small>'
+  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+(price==='Review'?price:priceText(x))+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)&&!(byWeight(x)&&x.sold==='lb')?unitLabel(unitInfoFor(x),x)+' · ':'')+esc(x.sold?x.note.replace('check quantity · ',''):x.note)+'</small>'
+  const amount=amountNote(x)
+  if(amount){const tip=document.createElement('small');tip.className='unsure';tip.textContent=amount;el.append(tip)}
   const extra=saleNote(x)
   if(extra){const tip=document.createElement('small');tip.className='also';tip.textContent=extra;el.append(tip)}
   if(bestUnit&&i===0){const best=document.createElement('small');best.className='best';best.textContent='Lowest price per '+bestUnit;el.querySelector('.cost').after(best)}
@@ -931,16 +1013,101 @@ const countText=()=>{const n=uniq(results.map(x=>x.store)).length;return results
 // The list: any product, one tap, kept on this device.
 const basketKey='marketlist.basket.v1'
 let basket=[]
-try{basket=JSON.parse(localStorage.getItem(basketKey)||'[]').filter(x=>typeof x.store==='string'&&typeof x.name==='string'&&Number.isSafeInteger(x.n)&&x.n>0&&(x.price===null||Number.isSafeInteger(x.price)))}catch{}
+try{basket=JSON.parse(localStorage.getItem(basketKey)||'[]').filter(x=>Number.isSafeInteger(x.n)&&x.n>0&&(typeof x.want==='string'
+ ?x.size===null||['mL','g','each'].includes(x.size?.unit)&&x.size.one>0&&x.size.packs>0
+ :typeof x.store==='string'&&typeof x.name==='string'&&(x.price===null||Number.isSafeInteger(x.price))))}catch{}
 // "7up" goes on the list as 7UP, "lays dill pickle" as Lays Dill Pickle.
 const titled=s=>s.replace(/(^|\s)[a-z]/g,c=>c.toUpperCase()).replace(/\b7 ?-?up\b/i,'7UP')
-const basketLine=x=>basket.find(b=>b.store===x.store&&b.name===x.name)
+const basketLine=x=>basket.find(b=>x.want?b.want===x.want&&sizeName(b.size)===sizeName(x.size):!b.want&&b.store===x.store&&b.name===x.name)
+// Sizes on the list look like {unit:'mL',one:355,packs:12}. Null means any size.
+function sizeName(s){
+ if(!s)return ''
+ if(s.unit==='each')return s.one*s.packs+' pack'
+ const one=s.one>=1000?Number((s.one/1000).toFixed(2))+(s.unit==='mL'?' L':' kg'):Math.round(s.one)+(s.unit==='mL'?' mL':' g')
+ return s.packs>1?s.packs+' × '+one:one
+}
+function sizeOf(x){
+ const m=unitInfoFor(x)
+ if(!m||!m.size)return null
+ const {one,count}=packDetails(m)
+ return m.unit==='each'?{unit:'each',one:m.size,packs:1}:{unit:m.unit,one,packs:Math.round(count)}
+}
+const agrees=(a,b)=>a.unit===b.unit&&a.packs===b.packs&&Math.abs(a.one-b.one)<=b.one*.03
+// Products that answer an item on the list. Cached until prices or filters change.
+let answers=new Map(),answerTimer
+function answersFor(want){
+ if(!answers.has(want)){
+  const pool=catalog.filter(x=>!x.preview&&!x.away&&x.price>0&&!excluded.has(x.store)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked))
+  const {matched,kind,exactKind}=searchCatalog(want,pool)
+  answers.set(want,kind?exactKind:matched)
+ }
+ return answers.get(want)
+}
+function commonUnit(list){
+ const units=count(list.map(unitInfoFor).filter(Boolean),'unit')
+ return [...units].sort((a,b)=>b[1]-a[1])[0]?.[0]
+}
+function bestFor(item){
+ const list=answersFor(item.want)
+ if(item.size)return list.filter(x=>{const s=sizeOf(x);return s&&agrees(s,item.size)}).sort((a,b)=>a.price-b.price)[0]
+ const unit=commonUnit(list)
+ return unit?sortOffers(list.filter(x=>unitInfoFor(x)?.unit===unit),'unit')[0]:[...list].sort((a,b)=>a.price-b.price)[0]
+}
+// Up to eight sizes that stores really sell, most common first, shown small to large.
+function sizesFor(want){
+ const list=answersFor(want),unit=commonUnit(list),found=[]
+ for(const x of list){
+  const s=sizeOf(x)
+  if(!s||s.unit!==unit||unit!=='each'&&s.one*s.packs>25000)continue
+  const same=found.find(f=>agrees(f.s,s))
+  if(same)same.n++;else found.push({s,n:1})
+ }
+ return found.sort((a,b)=>b.n-a.n).slice(0,8).map(f=>f.s).sort((a,b)=>a.one*a.packs-b.one*b.packs)
+}
+function pricesChanged(){
+ answers=new Map()
+ clearTimeout(answerTimer)
+ if(basket.some(x=>x.want))answerTimer=setTimeout(()=>{drawBasket();refreshOrder()},200)
+}
+function closeAsk(){$('ask').hidden=true;$('askSizes').replaceChildren()}
+function askSize(raw){
+ // "milk 4 L" already says the size.
+ const text=raw.trim().replace(/\s+/g,' '),given=packageMeasure(text)
+ const want=titled(given?text.replace(/\b(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|pack|pk|ct|count)\b/ig,' ').replace(/\s+/g,' ').trim():text)
+ if(!norm(want))return
+ const add=size=>{
+  const item={want,size},line=basketLine(item)
+  setAmount(item,(line?.n||0)+1)
+  closeAsk();$('addItem').value=''
+  wantPhotos(want)
+  say('Added '+want+(size?', '+sizeName(size):'')+'.')
+ }
+ if(given)return add(sizeOf({name:text,price:1}))
+ const sizes=sizesFor(want)
+ if(!sizes.length)return add(null)
+ $('askTitle').textContent='What size of '+want.toLowerCase()+'?'
+ const chip=(label,go,main)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=go;if(main)b.className='primary';return b}
+ $('askSizes').replaceChildren(chip('Any size',()=>add(null),true),...sizes.map(s=>chip(sizeName(s),()=>add(s))),chip('Cancel',closeAsk))
+ $('ask').hidden=false
+}
+$('addForm').onsubmit=e=>{e.preventDefault();if($('addItem').value.trim())askSize($('addItem').value);else $('addItem').focus()}
+$('addItem').oninput=closeAsk
+// "See options" lets one product take the place of a general item.
+let swapping=null
+function seeOptions(item){swapping=item;which=-1;queryFor(item.want);say('Tap + Add on the '+item.want.toLowerCase()+' you want.')}
 function setAmount(x,n){
  const line=basketLine(x)
  if(n<1)basket=basket.filter(b=>b!==line)
  else if(line)line.n=Math.min(99,n)
- else basket.push({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.find&&{find:x.find})})
+ else if(x.want)basket.push({want:x.want,size:x.size,n})
+ else basket.push({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.sold&&{sold:x.sold}),...(x.find&&{find:x.find})})
  if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;which=-1;renderNeeds()}
+ if(!x.want&&!line&&swapping){
+  const old=basketLine(swapping),fresh=basketLine(x)
+  if(old&&fresh){fresh.n=old.n;basket=basket.filter(b=>b!==old)}
+  swapping=null
+  go('list');scrollTo(0,0)
+ }
  try{localStorage.setItem(basketKey,JSON.stringify(basket))}catch{}
  drawBasket();refreshOrder()
 }
@@ -964,26 +1131,51 @@ function stepper(x){
  return box
 }
 function drawBasket(){
+ // General items sit under the store with the best match right now.
+ const lines=basket.map(x=>{
+  if(!x.want)return {...x,title:x.name,line:x}
+  const best=bestFor(x),size=sizeName(x.size)
+  return {line:x,n:x.n,title:x.want+(size?', '+size:''),store:best?.store||'No price found yet',price:best?.price||null,best}
+ })
  const items=basket.reduce((n,x)=>n+x.n,0),sum=list=>list.reduce((n,x)=>n+(x.price||0)*x.n,0)
  $('badge').hidden=!items
  $('badge').textContent=items
- $('savedTotal').textContent=items?money(sum(basket)):''
- if(!items){$('saved').innerHTML='<p class=sub>Your list is empty. Tap + Add on anything in Shop.</p>';return}
- $('saved').replaceChildren(...uniq(basket.map(x=>x.store)).sort().flatMap(store=>{
-  const mine=basket.filter(x=>x.store===store),head=document.createElement('div')
+ $('savedTotal').textContent=items?money(sum(lines)):''
+ if(!items){$('saved').innerHTML='<p class=sub>Your list is empty. Type an item above, or tap + Add on anything in Shop.</p>';return}
+ $('saved').replaceChildren(...uniq(lines.map(x=>x.store)).sort((a,b)=>Number(a.startsWith('No price'))-Number(b.startsWith('No price'))||a.localeCompare(b)).flatMap(store=>{
+  const mine=lines.filter(x=>x.store===store),head=document.createElement('div')
   head.className='typeHead'
-  head.innerHTML='<h3>'+esc(store)+'</h3><b>'+money(sum(mine))+'</b>'
+  head.innerHTML='<h3>'+esc(store)+'</h3><b>'+(sum(mine)?money(sum(mine)):'')+'</b>'
   return [head,...mine.map(x=>{
-   const row=document.createElement('div')
+   const row=document.createElement('div'),text=document.createElement('div')
    row.className='line row'
-   row.innerHTML='<div class=grow>'+esc(x.name)+'<small>'+(x.price?money(x.price)+' each':'Check price in store')+(x.note?' · '+esc(x.note):'')+'</small></div>'
-   row.append(stepper(x))
+   text.className='grow'
+   const detail=x.best?'Best price: '+esc(x.best.name)+' · '+priceText(x.best)+(unitInfoFor(x.best)&&x.best.sold!=='lb'?' · '+unitLabel(unitInfoFor(x.best),x.best):'')+(amountNote(x.best)?' · '+amountNote(x.best):''):x.line.want?'Still on your list. Try another size or name.':(x.price?priceText(x):'Check price in store')+(x.note?' · '+esc(x.note):'')
+   text.innerHTML='<b>'+esc(x.title)+'</b><small>'+detail+'</small>'
+   if(x.line.want){
+    const see=document.createElement('button')
+    see.className='tiny'
+    see.textContent='See options'
+    see.onclick=()=>seeOptions(x.line)
+    text.append(see)
+   }
+   // A brand-wide sale keeps the flyer's own product name in brackets.
+   const item=x.best||(x.line.want?null:{store:x.line.store,name:x.line.find?x.title.replace(/^.*?\((.*) sale\)$/,'$1'):x.title})
+   const box=document.createElement('span'),place=x.best||placeProduct(x.line.want||x.line.find||x.title)
+   box.className='photo'
+   box.setAttribute('aria-hidden','true')
+   box.textContent=typeIcon[place.type]||aisleIcon[place.aisle]||'🛒'
+   if(item)box.item=item
+   row.append(box,text,stepper({...x.line,name:x.title}))
    return row
   })]
  }))
+ fillPhotos()
+ chaseSoon()
 }
-let view='shop',restoring=false
+let view='list',restoring=false
 function goHome(){
+ swapping=null
  aisle=type='';wideQuery=null;limit=35
  $('find').value='';$('chain').selectedIndex=0;$('priceKind').value=''
  go('shop');lookup();scrollTo(0,0)
@@ -1018,8 +1210,8 @@ function reveal(id){
  el.scrollIntoView({block:'start'})
  if(el.matches('input'))el.focus()
 }
-for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{if(b.dataset.go==='shop'&&view==='shop')goHome();else{go(b.dataset.go);scrollTo(0,0)}}
-$('title').onclick=goHome
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{if(b.dataset.go==='shop'&&view==='shop')goHome();else{swapping=null;go(b.dataset.go);scrollTo(0,0)}}
+$('title').onclick=()=>{swapping=null;go('list');scrollTo(0,0)}
 // The same item is often listed twice, once with its size repeated: "Cola 2l" and "Cola 2l 2 L".
 const sizeWord=/^(?:\d+[a-z]*|x|ml|l|kg|g|gram|lbs?|oz|ct|count|pack|each|ea|large|medium|small|xl|jumbo|s|m|size|eggs)$/
 function sameItem(p,q){
@@ -1153,10 +1345,9 @@ $('gps').onclick=()=>{
  },()=>say('Location unavailable. Select your flyer area instead.'),{timeout:9000})
 }
 $('radius').onchange=()=>{if(!here&&+$('radius').value){$('radius').value='0';say('Tap Use my location first.')}update()}
-$('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;wideQuery=null;lookup()}
+$('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;wideQuery=null;swapping=null;lookup()}
 $('find').onkeydown=e=>{if(e.key==='Enter')$('find').blur()}
 $('notice').hidden=true
-drawBasket()
 function showConnection(){
 $('locform').hidden=!web
 $('searchMore').hidden=!web
@@ -1227,9 +1418,14 @@ function ingredientQuery(s){
 }
 function renderNeeds(){
  refreshOrder()
- $('pantry').innerHTML=needs.length?'<h2>'+esc(sourceTitle)+'</h2><p>Check what you already have. Edit the search terms if needed.</p>'+needs.map((x,i)=>'<div class=line><label><input type=checkbox '+(x.have?'checked':'')+' onchange="needs['+i+'].have=this.checked;renderNeeds()"> '+esc(x.text)+'</label>'+(x.have?'<small>Already have</small>':'<div class=bar><input class=grow aria-label="Ingredient search" value="'+esc(x.q)+'" oninput="needs['+i+'].q=this.value"><button onclick="findNeed('+i+')">'+(x.picked?'Added · search again':'Find')+'</button></div>')+'</div>').join('')+'<button class=primary onclick="nextNeed()">Find next missing item</button>':''
+ $('pantry').innerHTML=needs.length?'<h2>'+esc(sourceTitle)+'</h2><p>Check what you already have. Edit the search terms if needed.</p>'+needs.map((x,i)=>'<div class=line><label><input type=checkbox '+(x.have?'checked':'')+' onchange="needs['+i+'].have=this.checked;renderNeeds()"> '+esc(x.text)+'</label>'+(x.have?'<small>Already have</small>':'<div class=bar><input class=grow aria-label="Ingredient search" value="'+esc(x.q)+'" oninput="needs['+i+'].q=this.value"><button onclick="findNeed('+i+')">'+(x.picked?'Added · search again':'Find')+'</button></div>')+'</div>').join('')+'<button class=primary onclick="addNeeds()">Add missing items to my list</button> <button onclick="nextNeed()">Find next missing item</button>':''
  $('message').textContent=needs.length?needs.filter(x=>!x.have&&!x.picked).length+' of '+needs.length+' left to find. Review recipe amounts against pack sizes.':''
  $('backRecipe').hidden=!needs.length
+}
+function addNeeds(){
+ const missing=needs.filter(x=>!x.have&&!x.picked&&norm(x.q))
+ for(const x of missing){const item={want:titled(x.q.trim()),size:null};setAmount(item,(basketLine(item)?.n||0)+1);x.picked=true}
+ renderNeeds();say(missing.length?'Added '+missing.length+' items to your list.':'Nothing left to add.')
 }
 function nextNeed(){const i=needs.findIndex(x=>!x.have&&!x.picked);if(i>=0)findNeed(i);else $('message').textContent='Every ingredient is checked or selected.'}
 function findNeed(i){which=i;$('chain').selectedIndex=0;queryFor(needs[i].q);say('Looking for '+needs[i].text)}
@@ -1318,11 +1514,12 @@ function indexProduct(x){
  x.words=new Set(tokens(x.name+' '+(x.item||'')+' '+(x.tags||'')))
  x.keys=new Set([...x.words,...tokens(x.store),norm(x.store).replaceAll(' ','')])
 }
-function productMatcher(query){
+// typing=true treats the last word as unfinished, so "gala ap" finds Gala apples.
+function productMatcher(query,typing=false){
  const words=tokens(query),requested=new Set(words)
  const roots=words.filter(w=>Object.hasOwn(exclusions,w))
  const last=words.at(-1)
- const partial=last&&!vocabulary.has(last)&&!roots.includes(last)&&!/^\d+$/.test(last)
+ const partial=last&&!/^\d+$/.test(last)&&(typing||!vocabulary.has(last)&&!roots.includes(last))
  return x=>{
   if(!words.every(w=>x.keys.has(w)||(partial&&w===last&&[...x.keys].some(k=>k.startsWith(w)))))return false
   for(const root of roots){
@@ -1520,6 +1717,23 @@ for(const [word,kind] of Object.entries({fruit:'Fruit',vegetables:'Vegetables',c
  cereal:'Cereal',coffee:'Coffee',tea:'Tea & hot chocolate',juice:'Juice',water:'Water & sparkling',cookies:'Cookies & biscuits',chocolate:'Chocolate',laundry:'Laundry','pet food':'Pet food & supplies'}))wholeType.set(word,kind)
 wholeType.set('malt','Malt drinks')
 const petFood=/(?:^| )(?:(?:cat|dog|kitten|puppy|pet|feline|canine) (?:\S+ ){0,3}(?:food|treat|litter|kibble|chew|topper|pate|biscuit|snack)|(?:food|treat|topper|recipe) for (?:\S+ )?(?:cat|dog|puppy|kitten)|purina|whiska|friskie)(?= |$)/
+// Drinks, jars, extracts and snacks named after a fruit or vegetable are not fresh produce.
+function notFresh(name,type){
+ const to=(aisle,type)=>({aisle,type}),has=r=>r.test(name)
+ if(has(/filament|setting powder/i))return to('Not groceries','Home & kitchen')
+ if(has(/flavou?red snack|gel snack/i))return to('Snacks & sweets','Candy & gum')
+ if(has(/\bjuice\b/i))return to('Drinks','Juice')
+ if(has(/lion'?s mane|st\. francis|harmonic arts|liquid herb|root powder|garlic extract|mushroom powder|chaga/i))return to('Health & beauty','Vitamins & nutrition')
+ if(has(/\bextract\b/i))return to('Baking & spices','Baking supplies')
+ if(!has(/\d ?(?:ml|l|lt|ltr|litres?)\b/i))return {}
+ if(type!=='Fruit')return to('Pantry','Canned vegetables & beans')
+ if(has(/spread/i))return to('Pantry','Nut butters & spreads')
+ if(has(/sorbet|kulfi|thunder/i))return to('Frozen','Ice cream & desserts')
+ if(has(/puree|topping|crushed|native forest/i))return to('Pantry','Canned fruit & coconut milk')
+ // Berries are sold fresh by volume: "Blueberries 551 mL".
+ if(has(/\b(?:blue|straw|rasp|black)berries\b/i)&&!has(/sparkling|beverage|drink|shot/i))return {}
+ return to('Drinks','Juice')
+}
 function placeProduct(name,hint=''){
  const key=name+'\n'+hint
  if(placed.has(key))return placed.get(key)
@@ -1536,6 +1750,7 @@ function placeProduct(name,hint=''){
   if(found)break
  }
  const place=found?{aisle:found.aisle,type:found.type}:{aisle:'Other',type:'Unsorted'}
+ if(place.aisle==='Produce')Object.assign(place,notFresh(String(name),place.type))
  placed.set(key,place)
  return place
 }
@@ -1714,7 +1929,9 @@ function packageMeasure(name){
  }))
  const [{unit,one}]=read,stated=[...new Set(read.map(x=>x.packs).filter(n=>n!==0))]
  if(stated.length>1||read.some(x=>x.unit!==unit||Math.abs(x.one-one)>one/100))return null
- const packs=stated[0]??Number(count||1)
+ // "4 KG, 50 pieces" weighs 4 kg in all, not 4 kg each.
+ const total=unit==='g'&&/\b\d+\s*(?:pieces?|pcs?)\b/.test(text)
+ const packs=stated[0]??(total?1:Number(count||1))
  return one>0&&packs>0?{unit,size:one*packs,container:one}:null
 }
 function measureOffer(x){
@@ -1726,8 +1943,11 @@ function measureOffer(x){
  if(named&&listed&&named.unit===listed.unit&&named.size!==listed.size&&named.container!==listed.size)return null
  return named||listed
 }
+const soldGrams={lb:453.59237,kg:1000,'100g':100}
+const byWeight=x=>x.aisle==='Produce'||x.aisle==='Meat & seafood'
 function unitInfoFor(x){
  const price=x.price??x.current
+ if(soldGrams[x.sold]&&price>0)return {unit:'g',rate:price/soldGrams[x.sold],container:null}
  if((x.size==='per kg'||x.size==='per litre')&&price>0){
   return {unit:x.size==='per kg'?'g':'mL',rate:price/1000,container:null}
  }
@@ -1742,8 +1962,10 @@ function fillMeasure(x){
  $('amount').value=measure.size
  $('containers').value=Math.round(measure.size/measure.container)
 }
-function unitLabel(info){
+function unitLabel(info,x){
  if(!info)return 'Unit price unavailable'
+ // Fresh food reads best per lb, as on store signs.
+ if(info.unit==='g'&&x&&byWeight(x))return money(Math.round(info.rate*453.59237))+'/lb'
  const rate=info.rate
  return Number(rate.toFixed(rate<1?3:rate<10?2:1))+'¢/'+(info.unit==='each'?'item':info.unit)
 }
@@ -1812,4 +2034,5 @@ loadSharedPrices()
 loadCatalogue()
 loadCollected()
 checkWorker()
+drawBasket()
 </script></html>
