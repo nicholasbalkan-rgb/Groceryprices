@@ -128,6 +128,16 @@ online checks, Chrome captures, shopper reports and the BC price book (loaded on
 Use the price menu to show only flyer or only regular prices. BC shelf prices are
 labelled as reference only outside BC and rank after local offers.
 
+`shelf-prices.json` holds current online listings (Walmart, London Drugs, Well.ca,
+Healthy Planet) for about 245 everyday search terms from Flipp's search feed.
+Refresh it with `node backend/shelf.mjs`. The **Refresh shelf prices** GitHub Action
+does this every Thursday and commits the file to main. It keeps the previous file
+if the run is incomplete. **Search more stores** sends the typed words and postal
+code through the Worker's POST /search to Flipp for flyer and online prices on any
+product. It needs the updated Worker to be deployed. Superstore and Walmart refuse
+direct automated page checks, so expect few results from the monthly link check.
+Use the Chrome collector for Superstore, No Frills and Save-On-Foods shelf prices.
+
 Each product gets one aisle and one type from its name, for example
 Dairy & eggs → Cheese. The rules are `aisleRules` in index.html, first match wins.
 Put a specific rule above a general one, then add the product to test/aisles.mjs.

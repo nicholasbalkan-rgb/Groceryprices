@@ -1,5 +1,6 @@
 import {cities as areas,runBatch,catalogue} from './schedule.mjs'
 import {collected} from './collected.mjs'
+import {search} from './shelf.mjs'
 import page from '../index.html'
 import {recipe, flyers, productPrice, communityPrices} from './feed.mjs'
 
@@ -63,6 +64,10 @@ export default {
       if (url.pathname==='/recipe' && typeof input.url==='string') return reply(await recipe(input.url))
       const postal = String(input.postal).toUpperCase().replace(/\s/g,'')
       if (!/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/.test(postal)) return reply({},400)
+      if (url.pathname==='/search') {
+        const q=String(input.q??'').replace(/[\x00-\x1f]/g,' ').trim()
+        return q&&q.length<=80 ? reply(await search(q,postal)) : reply({},400)
+      }
       if (url.pathname==='/community' && areas.includes(postal))return reply(await communityPrices(postal))
       if (url.pathname==='/market') return reply(await market(env.DB,postal))
       if (url.pathname==='/history' && areas.includes(postal)) {

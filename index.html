@@ -27,7 +27,7 @@
 <div class=bar id=quick></div>
 <div id=aisles role=group aria-label="Aisles"></div>
 <div id=types role=group aria-label="Product types" hidden></div>
-<p id=feedback role=status></p><button hidden id=viewlist onclick="document.getElementById('summary').scrollIntoView()">View shopping list ↓</button><small id=count></small><div id=results></div><button id=backRecipe hidden onclick="document.getElementById('panel').open=true;document.getElementById('recipes').scrollIntoView()">Back to recipe</button>
+<p id=feedback role=status></p><button hidden id=viewlist onclick="document.getElementById('summary').scrollIntoView()">View shopping list ↓</button><small id=count></small><button id=searchMore class=tiny hidden>Search more stores</button><div id=results></div><button id=backRecipe hidden onclick="document.getElementById('panel').open=true;document.getElementById('recipes').scrollIntoView()">Back to recipe</button>
 <details id=references>
 <summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
 <p id=autoStatus role=status>Checking automatic updates…</p>
@@ -302,7 +302,7 @@ function rank(){
  $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small>'+priceLine(x.cents,x.regular)+'</div>').join('')||'No eligible offers.'
 }
 const priceKey='marketList.captures.v1'
-let automatic=[],reports={},fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],refLimit=30
+let automatic=[],reports={},fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],shelfPrices=[],searched=[],refLimit=30
 try{captures=JSON.parse(localStorage.getItem(priceKey)||'[]')}catch{}
 function reviewReference(x){
  reviewing=-1
@@ -320,12 +320,12 @@ function reviewReference(x){
  $('editor').scrollIntoView()
 }
 function referencePrices(){
- return [...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published),...bcPrices]
+ return [...searched,...shelfPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published),...bcPrices]
 }
 function showPrices(message=''){
  const all=referencePrices()
  // Rebuild the shared catalogue only when a source delivers new prices.
- const sources=[automatic,nearbyPrices,captures,fromCollector,published,bcPrices]
+ const sources=[searched,shelfPrices,automatic,nearbyPrices,captures,fromCollector,published,bcPrices]
  if(sources.some((x,i)=>x!==refSources[i])){refSources=sources;rebuild();lookup()}
  const store=$('refStore').value
  const stores=[...new Set(all.map(x=>x.store))].sort()
@@ -335,7 +335,7 @@ function showPrices(message=''){
  const hits=sortOffers(all.filter(x=>(!$('refStore').value||x.store===$('refStore').value)&&
    words.every(w=>norm([x.name,x.group,x.store,x.area,x.sku].join(' ')).includes(w))).filter(rawFits),$('refQuerySort').value)
  suggestedUnits.refQuery=hits.map(measureOffer).find(Boolean)?.unit
- $('refStatus').textContent=message+' '+hits.length+' matches · '+published.length+' shared · '+fromCollector.length+' from Chrome · '+nearbyPrices.length+' nearby · '+captures.length+' imported · '+bcPrices.length+' BC entries'
+ $('refStatus').textContent=message+' '+hits.length+' matches · '+published.length+' shared · '+fromCollector.length+' from Chrome · '+nearbyPrices.length+' nearby · '+captures.length+' imported · '+bcPrices.length+' BC · '+shelfPrices.length+' online'
  $('forgetPrices').hidden=!captures.length
  const list=$('refList')
  list.replaceChildren()
@@ -351,7 +351,7 @@ function showPrices(message=''){
   price.className='price'
   price.textContent=money(x.current)
   const label=document.createElement('small')
-  label.textContent=x.nearby?'Reported regular':x.bc?'BC regular':comparison(x.current,x.regular)||'Online · regular unknown'
+  label.textContent=x.flyer?'Flyer deal':x.nearby?'Reported regular':x.bc?'BC regular':comparison(x.current,x.regular)||'Online · regular unknown'
   const action=document.createElement('small')
   action.textContent='Review →'
   const rate=document.createElement('small')
@@ -427,6 +427,43 @@ async function loadCollected(){
  }catch{ /* Offline collection and the published file remain available. */ }
 }
 window.addEventListener('focus',loadCollected)
+const shelfRow=(at,[store,name,sku,current,regular])=>({store,name,sku,current,regular,at,area:'Canada'})
+async function loadShelf(){
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/shelf-prices.json',{credentials:'omit',signal:AbortSignal.timeout(25000)})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(data.shelf!==1||!Number.isFinite(Date.parse(data.at))||!Array.isArray(data.rows))throw Error()
+  shelfPrices=data.rows.filter(x=>typeof x[0]==='string'&&typeof x[1]==='string'&&typeof x[2]==='string'&&Number.isSafeInteger(x[3])&&x[3]>0)
+   .map(x=>shelfRow(data.at,x))
+  showPrices()
+ }catch{$('sharedStatus').textContent='Online shelf prices unavailable. Other sources still work.'}
+}
+// Any product, on demand: flyer deals near the postal code plus online listings.
+$('searchMore').onclick=async()=>{
+ const q=$('find').value.trim(),postal=market.postal
+ if(!q)return $('find').focus()
+ $('searchMore').disabled=true
+ say('Searching more stores for '+q+'…')
+ try{
+  const r=await fetch(apiBase+'/search',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({postal,q}),signal:AbortSignal.timeout(20000)})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(postal!==market.postal)return
+  const at=new Date().toISOString(),day=s=>String(s).slice(0,10)
+  const held=new Set(market.offers.concat(market.upcoming||[]).map(x=>norm(x[0]+' '+x[1])+Math.round(x[2]*100)))
+  const flyers=data.flyers.filter(x=>!held.has(norm(x.store+' '+x.name)+x.current)).map(x=>({...x,at,flyer:true,
+   area:'Flyer · '+(Date.parse(x.from)>Date.now()?'starts '+day(x.from)+' · ':'')+'ends '+day(x.until)+(x.terms?' · '+x.terms:'')}))
+  const online=data.online.map(x=>({...x,at,area:'Canada'}))
+  const id=x=>x.store+'\n'+x.sku,fresh=new Set(online.map(id))
+  shelfPrices=shelfPrices.filter(x=>!fresh.has(id(x)))
+  searched=[...new Map([...searched,...flyers,...online].map(x=>[id(x)+(x.flyer?'f':''),x])).values()]
+  showPrices()
+  say('Checked '+(flyers.length+online.length)+' more prices for '+q+'.')
+ }catch{say('Live search is unavailable. Saved prices are still listed.')}
+ finally{$('searchMore').disabled=false}
+}
 async function loadSharedPrices(){
  try{
   const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/market-list-prices.json',{credentials:'omit',signal:AbortSignal.timeout(8000)})
@@ -632,11 +669,15 @@ function rebuild(){
  ;(market.upcoming||[]).forEach(([store,name,p,until,id,from,regular])=>{
   add({store,name,regular,preview:true,price:Math.round(+p*100),note:'Upcoming · starts '+from.slice(0,10)+' · check terms'})
  })
+ const listed=new Set()
  for(const x of referencePrices()){
+  const same=JSON.stringify([x.store,x.sku,x.current,x.bc?x.area:'',!!x.flyer])
+  if(listed.has(same))continue
+  listed.add(same)
   // BC shelf prices stay visible outside BC but rank after local offers.
   const away=!!x.bc&&!market.postal.startsWith('V')
   add({ref:x,away,store:x.store,name:x.name,size:x.size,price:x.current,regular:x.regular>x.current?x.regular:null,
-   note:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online or collected')+' · '+x.area+' · '+x.at.slice(0,10)})
+   note:x.flyer?x.area:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online or collected')+' · '+x.area+' · '+x.at.slice(0,10)})
  }
  $('chain').innerHTML=options(uniq(['All stores',...[...stores(),...catalog.map(x=>x.store)].sort()]),$('chain').value)
  flyerIndex=market.offers.concat(market.upcoming||[]).map(([store,name])=>{const x={store,name,first:norm(name)};indexProduct(x);return x})
@@ -657,6 +698,12 @@ function lookup(){
  const matched=available.filter(productMatcher(q)).filter(x=>x.ready?fits(x):rawFits(x))
  showAisles(matched)
  results=sortOffers(matched.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
+ // "eggs" lists eggs before dog food made with egg. Array sort keeps price order within each step.
+ const meant=q&&!aisle?placeProduct(q):null
+ if(meant&&meant.aisle!=='Other'){
+  const step=x=>x.type===meant.type?0:x.aisle===meant.aisle?1:2
+  results.sort((a,b)=>Number(!!a.preview)-Number(!!b.preview)||step(a)-step(b))
+ }
  const show=q||aisle||$('priceKind').value||chain!=='All stores'||+$('radius').value
  $('count').textContent=show?results.length+' matches across '+uniq(results.map(x=>x.store)).length+' stores':'Search '+available.length.toLocaleString()+' options from '+uniq(available.map(x=>x.store)).length+' stores. Pick an aisle or type any product.'
  const host=$('results')
@@ -759,6 +806,7 @@ function setArea(m){
  $('usePrice').hidden=true;$('priceResult').textContent=''
  snapshots[m.postal]=m
  aisle=type=''
+ searched=[]
  market=m
  useReports()
  rows=m.postal==='T2G0G1'&&m.at===originalTime?initial.slice():m.live?[]:stocked.slice()
@@ -799,6 +847,7 @@ $('find').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?
 $('notice').hidden=true
 function showConnection(){
 $('locform').hidden=!web
+$('searchMore').hidden=!web
 $('refreshFlyers').hidden=!web
 $('localhelp').textContent=web?'Lookup shares your postal code with Flipp. Calgary and Kelowna flyers refresh on Thursdays. Coverage varies.':'Choose Calgary or Kelowna above. Live flyer lookup is offline.'
 $('recipehelp').textContent=web?'Paste a link from Allrecipes, Budget Bytes, Spend With Pennies, RecipeTin Eats, Love and Lemons, Simply Recipes, Food Network, Sally’s Baking Addiction, Cookie and Kate or Ricardo. You can also paste ingredient lines.':'Paste ingredients here, one per line. Recipe links are offline.'
@@ -941,13 +990,36 @@ let vocabulary=new Set(),flyerIndex=[]
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
  // Names that a broader rule below would misplace.
- ['Pets','Pet food & supplies','(?:dog|cat) (?:biscuit|bone|chow|pate)|caledon farm|cookie pal'],
+ ['Health & beauty','Vitamins & nutrition','(?:capsule|softgel|tablet|serving|vcap|veggie cap)(?! .*(?:coffee|vinyl))|bcaa|eaa|creatine|pre workout|probiotic|superfood powder|beetroot|allmax|mutant|canprev|new root|genestra|organika|aor|nfh|vitamin(?!water| water| c d added)|protein powder|whey|tincture|elderberry syrup'],
+ ['Health & beauty','Feminine & incontinence','(?:sanitary|maxi|thin|discreet|organyc|natracare|panty|radiant) (?:\\w+ )*pad|pad with wing|maxi regular|always (?!save)|liner'],
+ ['Health & beauty','Oral care','dental pick|soft pick|toothpaste|toothbrushe?|flosser'],
+ ['Health & beauty','Hair, skin & body','shampoo|hand soap|deodorant|body wash|hand sanitizer|baby shampoo'],
+ ['Household','Dishwashing','dish soap'],
+ ['Baby','Formula & baby food','baby (?:puree|food|cereal)|cerebelly|(?:meat|fruit) puree|parent s choice .*(?:\\d m|month|apple|banana)'],
+ ['Drinks','Coffee','k cup|coffee pod'],
+ ['Bakery','Bread','(?:bread|toast) loaf|sourdough bread'],
+ ['Bakery','Buns, rolls & bagels','bagel|english muffin|(?:hot dog|hamburger) (?:bun|roll)'],
+ ['Bakery','Tortillas & flatbread','egg white wrap'],
+ ['Breakfast','Cereal','puff cereal|protein cereal|(?:puff|reese s puff) .*cereal'],
+ ['Breakfast','Oats & granola','granola(?! bar| butter)|instant oatmeal|rolled oat|muesli'],
+ ['Dairy & eggs','Cream & coffee creamer','coffee creamer'],
+ ['Baking & spices','Baking supplies','(?:cake|cupcake|muffin|brownie|baking|scone|cookie) (?:\\w+ ){0,2}mix'],
+ ['Baking & spices','Flour & sugar','(?:almond|oat|coconut|bread|purpose|wheat|chickpea|cassava|pea) (?:\\w+ )?flour(?! tortilla| bar| cracker| cookie)'],
+ ['Snacks & sweets','Bars & snack packs','protein .*(?:bar|donut|pastry)|bar cinnamon'],
+ ['Snacks & sweets','Chips, popcorn & pretzels','(?:potato|kettle|tortilla|pita|lentil|chickpea|banana|pop) ?chip|popchip|kettle (?:chip|food|cooked|brand)|popcorn|pretzel(?! bar)'],
+ ['Snacks & sweets','Crackers','table water cracker'],
+ ['Snacks & sweets','Chocolate','(?:dark|milk|white) chocolate (?:\\w+ )*(?:bar|sea salt|almond)|chocolate bar'],
+ ['Snacks & sweets','Nuts & dried fruit','planter(?= .*(?:nut|cashew|almond|pecan|peanut|pistachio))'],
+ ['Drinks','Pop & energy drinks','energy drink|sparkling energy'],
+ ['Pets','Pet food & supplies','(?:adult|senior|kitten|puppy) (?:dry|wet|cat|dog)|catit|nutro|fancy feast|cesar adult|omega paw|(?:dog|cat) (?:biscuit|bone|chow|pate)|caledon farm|cookie pal'],
  ['Dairy & eggs','Cheese','cracker barrel|(?:pizza|shredded) mozzarella|cottage cheese|broccoli and cheese'],
  ['Dairy & eggs','Eggs','(?:white|brown|large|free run|free range|grade a|omega 3) egg(?! noodle| roll)'],
  ['Baking & spices','Baking supplies','evaporated (?:\\w+ )*milk|gingerbread house|pancake (?:\\w+ )?mix|decorating|jelly powder|jell o|jello|chocolate chip$|semi sweet'],
- ['Baking & spices','Spices & seasoning','table salt|sea salt|kosher salt|(?:ground|dried) (?:thyme|rosemary|basil|sage|ginger|oregano)|sesame seed|(?:rosemary|thyme|oregano|basil) leave'],
- ['Pantry','Canned vegetables & beans','turtle bean|chick pea|spli?i?t pea|split green|canned bean|bean (?:pinto|or tomato)|tomato crushed'],
+ ['Baking & spices','Spices & seasoning','table salt|(?:sea|kosher|himalayan|pickling) (?:\\w+ )?salt(?! .*(?:chip|snack|chocolate|almond|stick|stalk|popcorn|cracker|nut|bar|caramel|butter|vinegar))|(?:ground|dried) (?:thyme|rosemary|basil|sage|ginger|oregano)|sesame seed|(?:rosemary|thyme|oregano|basil) leave'],
+ ['Pantry','Canned vegetables & beans','turtle bean|chick pea|(?:strained|peeled|chopped|canned) tomato|tomato (?:strained|peeled|chopped|puree|diced)|spli?i?t pea|split green|canned bean|bean (?:pinto|or tomato)|tomato crushed'],
  ['Pantry','Pasta, rice & noodles','gnocchi|rice stick|sushi (?:rice|nori)|nori|seaweed sheet|lasagne|tteok|korean rice cake'],
+ ['Pantry','Nut butters & spreads','fruit spread'],
+ ['Drinks','Juice','tart cherry|juice (?:\\w+ )?(?:tart|blend)'],
  ['Pantry','Oils & vinegar','chili crisp oil'],
  ['Pantry','Canned fish & meat','anchovy|tuna casserole'],
  ['Pantry','Canned fruit & coconut milk','pineapple chunk|cranberry sauce'],
@@ -970,13 +1042,13 @@ const aisleRules=[
  ['Baby','Diapers & wipes','diaper|huggy|pull up|training pant|swaddler|huggie|pamper|baby wipe|rascal|parent s choice wipe'],
  ['Baby','Formula & baby food','infant formula|formula|enfamil|similac|kendamil|nan pro|baby food|baby cereal|puree pouche|mum mum|kiddyliciou s?|kiddylicious|gerber|heinz baby|baby (?:product|need|oat)|belov|tommee|little gourmet|love child|toddler snack|baby gourmet'],
  ['Baby','Baby gear','stroller|car seat|bassinet|high chair|breast pump|baby gate|baby bottle|crib|travel system|bouncer|pacifier|momcozy|graco'],
- ['Not groceries','Toys & games','toy|playset|lego|barbie|nerf|doll|dollhouse|puzzle|board game|card game|game|plush|slime|play doh|hot wheel|pokemon|squishmallow|squishy|action figure|colouring|crayola|scooter|ride on|bike|remote control|rc|sticker book|sticker|collectible|capsule|minecraft|hatching|bluey|disney|marvel|paw patrol|fisher price|stuffed animal|craft|kitty condo|zuru|needoh|fuggler|tonie|figurine|little tike|easy bake|claw clip|keychain|palm pal|diary|garfield|funko|monopoly|uno|magna tile|instax|cricut|trading card|baby alive|vehicle|blaster|microscope|squish|gather round|spider man|avenger|truck|racing|unicorn|monster'],
+ ['Not groceries','Toys & games','toy|playset|lego|barbie|nerf|doll|dollhouse|puzzle|board game|card game|game|plush|slime|play doh|hot wheel|pokemon|squishmallow|squishy|action figure|colouring|crayola|scooter|ride on|bike|remote control|rc|sticker book|sticker|collectible|vinyl capsule|surprise capsule|minecraft|hatching|bluey|disney|marvel|paw patrol|fisher price|stuffed animal|craft|kitty condo|zuru|needoh|fuggler|tonie|figurine|little tike|easy bake|claw clip|keychain|palm pal|diary|garfield|funko|monopoly|uno|magna tile|instax|cricut|trading card|baby alive|vehicle|blaster|microscope|squish|gather round|spider man|avenger|truck|racing|unicorn'],
  ['Not groceries','Electronics','smart tv|tv|laptop|tablet \\d+ gb|\\d+ ?gb|phone|smartphone|galaxy|earbud|headphone|speaker|router|power bank|nintendo|playstation|xbox|camera|printer|monitor|charger|webcam|smartwatch|usb|bluetooth|ipad|airpod|pixel'],
  ['Not groceries','Clothing & accessories','sock|slipper|pajama|hoodie|sweatshirt|jogger|legging|tee|brief men|boxer|underwear men|men s .*(?:brief|tee|pant)|hipster|glove|mitten|toque|beanie|boot|shoe|pant|shirt|jacket|sweater|jewellery|watche?|joe fresh|sleep set|scarf|robe|bra|handbag|wallet|earring|necklace'],
- ['Not groceries','Flowers & plants','bouquet|rose|kalanchoe|poinsettia|orchid|planter|flower(?:ing)?|floral|tulip|vase|cyclamen|amarylli s?|amaryllis|potted|succulent|hydrangea|wreath|arrangement|chrysanthemum|cactu garden|bloom|norfolk'],
+ ['Not groceries','Flowers & plants','bouquet|dozen rose|rose plant|kalanchoe|poinsettia|orchid|planter|(?:cut|fresh) flower|flowering|floral|tulip|vase|cyclamen|amarylli s?|amaryllis|potted|succulent|hydrangea|wreath|arrangement|chrysanthemum|cactu garden|norfolk'],
  ['Health & beauty','Perfume & gift sets','eau de|parfum|perfume|cologne|fragrance|edt|edp|pour homme|gift set|dolce|givenchy|versace|calvin klein|body mist'],
  ['Not groceries','Cards, wrap & seasonal','gift card|gift wrap|wrapping|giftwrap|gift bag|ornament|christmas (?:light|tree|cracker|decor|tote|61|189)|tinsel|ribbon|greeting card|stocking|printed box|holiday gift|party (?:hat|supply)|drinkware|tableware|santa hat|garland|led light|string light|snow globe|nutcracker'],
- ['Not groceries','Home & kitchen','cookware|bakeware|glassware|dinnerware|cutlery|frying pan|fry pan|saucepan|stock pot|roaster|casserole dish|air fryer|slow cooker|pressure cooker|rice cooker|blender|chopper|toaster|kettle|microwave|stand mixer|hand mixer|mixer|coffee maker|espresso machine|keurig k|waffle maker|bread maker|fridge|freezer \\d+|vacuum|heater|humidifier|air purifier|mattress|pillow|sheet set|comforter|blanket|throw|towel set|bath towel|hand towel|solid bath|bath mat|chair|table|desk|lamp|tote|storage bin|container set|food storage|tumbler|mug|water bottle|bowl set|plate set|tong|spatula|knife set|cutting board|picture frame|frame|candle holder|rug|curtain|shelf(?! stable)|shovel|treadmill|tool|drill|carpet cleaner|kitchenaid|cuisinart|starfrit|food ?saver|water dispenser|pitcher|steamer|licensed towel|sterilite|utensil|turner|colander|thermo s?|wok|teapot|patio umbrella|windshield|motor oil|suitcase|luggage|bed'],
+ ['Not groceries','Home & kitchen','cookware|bakeware|glassware|dinnerware|cutlery|frying pan|fry pan|saucepan|stock pot|roaster|casserole dish|air fryer|slow cooker|pressure cooker|rice cooker|blender|chopper|toaster|kettle(?! corn| and fire)|microwave|stand mixer|hand mixer|mixer|coffee maker|espresso machine|keurig k|waffle maker|bread maker|fridge|freezer \\d+|vacuum|heater|humidifier|air purifier|mattress|pillow|sheet set|comforter|blanket|throw|towel set|bath towel|hand towel|solid bath|bath mat|chair|table(?! food| water| cracker)|desk|ottoman|cabinet|furniture|polyester|lamp|tote|storage bin|container set|food storage|tumbler|mug(?! cake)|water bottle|bowl set|plate set|tong|spatula|knife set|cutting board|picture frame|frame|candle holder|rug|curtain|shelf(?! stable)|shovel|treadmill|tool|drill|carpet cleaner|kitchenaid|cuisinart|starfrit|food ?saver|water dispenser|pitcher|steamer|licensed towel|sterilite|utensil|turner|colander|thermo s?|wok|teapot|patio umbrella|windshield|motor oil|suitcase|luggage|bed'],
  ['Household','Batteries & bulbs','battery|duracell|energizer|light bulb|max aaa?\\d*|coin battery'],
  ['Household','Paper & tissue','(?:toilet|bathroom|facial) (?:paper|tissue)|paper (?:towel|napkin)|tissue|napkin|spongetowel|sponge towel|bounty|charmin|cashmere|royale|kleenex|scottie|purex|cottonelle|bath tissue'],
  ['Household','Laundry','laundry|detergent|fabric softener|softener|dryer sheet|tide|downy|gain|bounce|fleecy|ivory snow|oxiclean|persil|arm hammer|stain remover|shout|snuggle|scent booster|woolite|lint roller'],
@@ -1063,8 +1135,11 @@ function placeProduct(name,hint=''){
  if(placed.has(key))return placed.get(key)
  // Ads often list several products. The first one named decides, then the full line.
  const clean=s=>tokens(String(s).replace(/[®™©]/g,'').replace(/^[A-Z]{2,3}\)/,'')).join(' ')
+ // Drop diet claims and flavours so "Vegan Granola, Apple" stays with granola.
+ const plain=String(name).replace(/\b(?:gluten|dairy|nut|sugar|lactose|soy|grain|wheat|peanut|caffeine|fat|scent)[- ]free\b|\bno (?:added )?(?:sugar|salt)(?: added)?\b|\bnon[- ]gmo\b|\b(?:vegan|kosher|halal|organic|keto|paleo)\b/gi,' ')
+ const [lead]=plain.split(/\s-\s|,|;|\sor\s/i)
  let found
- for(const text of [clean(hint),clean(String(name).split(/,|;| or | OR | Or /)[0]),clean(name)]){
+ for(const text of [clean(hint),clean(/\w\W+\w/.test(lead)?lead:''),clean(plain)]){
   found=text&&aisleRules.find(r=>r.test.test(text))
   if(found)break
  }
@@ -1289,6 +1364,7 @@ for(const select of document.querySelectorAll('.sortOffers')){
 
 setup()
 showPrices()
+loadShelf()
 $('bcBook').click()
 loadSharedPrices()
 loadCatalogue()

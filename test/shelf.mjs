@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {parseSearch,search,sweep,terms} from '../backend/shelf.mjs'
+
+test('search keeps priced grocery listings and drops the rest',()=>{
+  const until='2026-12-30T04:59:59+00:00'
+  const {online,flyers}=parseSearch({
+    ecom_items:[
+      {merchant:'Walmart',name:'Milk 2 L',sku:'1',current_price:4.97,original_price:5.97},
+      {merchant:'Walmart',name:'No price',sku:'2',current_price:null},
+      {merchant:'RONA & RONA +',name:'Bar fridge',sku:'3',current_price:99}],
+    items:[
+      {id:9,merchant_name:'Safeway',name:'Apples',current_price:1.99,original_price:null,post_price_text:'lb',valid_from:until,valid_to:until},
+      {id:10,merchant_name:'Safeway',name:'No date',current_price:1}]})
+  assert.deepEqual(online,[{store:'Walmart',name:'Milk 2 L',sku:'1',current:497,regular:597}])
+  assert.equal(flyers.length,1)
+  assert.deepEqual([flyers[0].current,flyers[0].regular,flyers[0].terms],[199,null,'lb'])
+  assert.deepEqual(parseSearch({}),{online:[],flyers:[]})
+})
+test('search reports refusals instead of empty results',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>new Response('',{status:403}))
+  await assert.rejects(search('milk','T2G0G1'),/403/)
+})
+test('sweep checks every term, merges repeats and stops when nothing works',async()=>{
+  const seen=[]
+  const ok=await sweep(async term=>{seen.push(term);return {online:[{store:'Walmart',sku:'1',name:term,current:1}]}},0)
+  assert.deepEqual(seen.sort(),terms.slice().sort())
+  assert.equal(new Set(terms).size,terms.length)
+  assert.equal(ok.rows.length,1)
+  let calls=0
+  await sweep(async()=>{calls++;throw Error()},0)
+  assert.ok(calls<20)
+})
