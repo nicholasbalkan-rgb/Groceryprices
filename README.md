@@ -181,3 +181,14 @@ line in that size. Pepsi deals also answer searches for 7UP, Mountain Dew, Crush
 Schweppes and Dr Pepper; Coca-Cola deals answer Sprite, Fanta, Canada Dry and A&W.
 Chip, sports drink, ice cream and yogurt brands cover all their flavours. Cards say
 "usually", because flyers rarely list every item. Edit `families` in `index.html`.
+
+## How search works
+
+1. Plain language is read first: "cheap", "under $5", "on sale", "without", "no gluten".
+2. The words are matched, including the word still being typed, everyday names
+   ("scallions", "TP") and brand-wide sales.
+3. With no match, likely typos are fixed. After that, less important words are dropped,
+   and the page says so.
+4. Results are limited to the kind of product named. The food itself comes before
+   prepared kinds and before products that only mention it. The chosen sort applies
+   within each group.

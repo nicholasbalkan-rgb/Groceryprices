@@ -45,13 +45,14 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #mine h2{margin:6px 0}#saved .tiny{margin-top:6px}
 .unsure{color:#8a5a12!important}
 #saved .photo{position:relative;flex:0 0 52px;height:52px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:24px;overflow:hidden}#saved .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}#saved .row{align-items:flex-start;gap:10px}#saved .stepper{align-self:center}
+#searchBar #suggest{margin:10px 0 0}#suggest[hidden]{display:none!important}#suggest button{font-size:14px;padding:8px 13px}
 </style>
 <main>
 <header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><option value=T2G0G1>Calgary · T2G 0G1</option><option value=V1Y1A1>Kelowna · V1Y 1A1</option></select></header>
 <div data-view=shop hidden>
 <div id=finder>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
-<div id=searchBar><input type=search id=find placeholder="Search groceries" autocomplete=off enterkeyhint=search aria-label="Search groceries"></div>
+<div id=searchBar><input type=search id=find placeholder="Search groceries" autocomplete=off enterkeyhint=search aria-label="Search groceries"><div class=strip id=suggest hidden></div></div>
 <div id=home><h2>Popular</h2><div class=strip id=quick></div><h2>Shop by aisle</h2></div>
 <div class=row id=where hidden><button id=back class=tiny></button><h2 id=whereName></h2></div>
 <div id=aisles role=group aria-label="Aisles"></div>
@@ -885,8 +886,10 @@ function rebuild(){
  $('chain').innerHTML=options(uniq(['All stores',...[...stores(),...catalog.map(x=>x.store)].sort()]),$('chain').value)
  flyerIndex=market.offers.concat(market.upcoming||[]).map(([store,name])=>{const x={store,name,first:norm(name)};indexProduct(x);return x})
  vocabulary=new Set(catalog.flatMap(x=>[...x.keys]))
+ wordCount=new Map()
+ for(const x of catalog)for(const w of x.words)wordCount.set(w,(wordCount.get(w)||0)+1)
  pricesChanged()
- $('addQuick').innerHTML=popular.map(x=>'<button type=button onclick="askSize(this.textContent)">'+x+'</button>').join('')
+ listChips()
  $('quick').innerHTML=popular.map(x=>'<button class=tiny onclick="queryFor(this.textContent)">'+x+'</button>').join('')
 }
 function queryFor(q){
@@ -905,7 +908,9 @@ const everyday=[
  'popsicles>ice pops,frozen bars|freezies>freezie,ice pops,popsicles|ice lollies>ice pops,popsicles|pierogi>perogies|pierogies>perogies|perogy>perogies|frozen veggies>frozen vegetables|frozen veg>frozen vegetables|chips crisps>chips',
  '=tp>toilet paper|loo roll>toilet paper|toilet roll>toilet paper|kleenex>facial tissue|=tissues>facial tissue|serviettes>napkins|kitchen roll>paper towels|paper towel roll>paper towels|bounty>paper towels|trash bags>garbage bags|bin bags>garbage bags|sandwich bags>ziploc,storage bags|ziplock>ziploc|zip lock>ziploc|baggies>ziploc,storage bags|saran wrap>cling wrap,food wrap|plastic wrap>cling wrap,food wrap|cling film>cling wrap,food wrap|tin foil>aluminum foil|tinfoil>aluminum foil|aluminium foil>aluminum foil|washing up liquid>dish soap|dishwasher tablets>dishwasher pods,dishwasher detergent|dishwasher tabs>dishwasher pods,dishwasher detergent|washing powder>laundry detergent|windex>glass cleaner',
  '=pads>menstrual pads,maxi pads,sanitary pads,kotex pads|feminine products>tampons,menstrual pads,panty liners|=period products>tampons,menstrual pads,panty liners|nappies>diapers|bandaids>bandages|band aids>bandages|plasters>bandages|cough drops>throat lozenges,halls|advil>ibuprofen|ibuprofen>advil,motrin|tylenol>acetaminophen|acetaminophen>tylenol|kibble>dry dog food,dry cat food|kitty litter>cat litter|pet food>dog food,cat food',
- 'brocolli>broccoli|broccolli>broccoli|tomatos>tomatoes|potatos>potatoes|avacado>avocado|avocadoes>avocado|yogart>yogurt|yougurt>yogurt|bannana>banana|letuce>lettuce|zuchini>zucchini|zuccini>zucchini|parmesean>parmesan|parmesian>parmesan|mozarella>mozzarella|mozerella>mozzarella|mayonaise>mayonnaise|cinammon>cinnamon|cinnamin>cinnamon|expresso>espresso|worchestershire>worcestershire|spagetti>spaghetti|spagehtti>spaghetti|chedder>cheddar|vanila>vanilla extract|marshmellow>marshmallow|rasberries>raspberries|strawberrys>strawberries|cerial>cereal|ceral>cereal|tortias>tortillas|sausuage>sausage|cantelope>cantaloupe|califlower>cauliflower|cauliflour>cauliflower|asparagas>asparagus|tumeric>turmeric|hummous>hummus|humus>hummus|detergant>detergent|deoderant>deodorant|diarrhea medicine>imodium'
+ '=ribs>pork ribs,back ribs,side ribs,beef ribs|frozen berries>frozen strawberries,frozen blueberries,frozen fruit|donuts>doughnuts|doughnuts>donuts|painkillers>tylenol,advil,ibuprofen|pain killers>tylenol,advil,ibuprofen|=cold medicine>tylenol cold,cough syrup,cold relief|cough medicine>cough syrup,cough|allergy medicine>allergy relief|kids snacks>fruit snacks,granola bars|lunch snacks>granola bars,fruit snacks,crackers|sub buns>submarine buns|brown bread>whole wheat bread|soya milk>soy milk|soya sauce>soy sauce|maize>corn|body soap>bar soap,body wash|sanitary napkins>menstrual pads,maxi pads',
+ // Misspellings from here on are never suggested.
+ '=zzz>zzz|brocolli>broccoli|broccolli>broccoli|tomatos>tomatoes|potatos>potatoes|avacado>avocado|avocadoes>avocado|yogart>yogurt|yougurt>yogurt|bannana>banana|letuce>lettuce|zuchini>zucchini|zuccini>zucchini|parmesean>parmesan|parmesian>parmesan|mozarella>mozzarella|mozerella>mozzarella|mayonaise>mayonnaise|cinammon>cinnamon|cinnamin>cinnamon|expresso>espresso|worchestershire>worcestershire|spagetti>spaghetti|spagehtti>spaghetti|chedder>cheddar|vanila>vanilla extract|marshmellow>marshmallow|rasberries>raspberries|strawberrys>strawberries|cerial>cereal|ceral>cereal|tortias>tortillas|sausuage>sausage|cantelope>cantaloupe|califlower>cauliflower|cauliflour>cauliflower|asparagas>asparagus|tumeric>turmeric|hummous>hummus|humus>hummus|detergant>detergent|deoderant>deodorant|diarrhea medicine>imodium'
 ].join('|')
 let wordings
 function otherWords(spoken,typing=false){
@@ -921,8 +926,147 @@ function otherWords(spoken,typing=false){
  return {only:hit.only,to:hit.to.map(t=>whole?t:(' '+q+' ').replace(' '+hit.from+' ',' '+t+' ').trim())}
 }
 // The wording to send to the store feed.
-const feedWords=q=>{const w=otherWords(q);return w?w.to[0]:q}
-function searchCatalog(spoken,available){
+const feedWords=q=>{const text=readQuery(q).text||q,plain=fixSpelling(text)||text,w=otherWords(plain);return w?w.to[0]:plain}
+// Search start.
+const common='apples,bananas,oranges,mandarins,grapes,strawberries,blueberries,raspberries,lemons,limes,mango,pineapple,melon,pears,peaches,avocado,kiwi,pomegranate,potatoes,sweet potato,onions,garlic,ginger,carrots,beets,tomatoes,cucumber,peppers,broccoli,cauliflower,celery,cabbage,asparagus,zucchini,squash,mushrooms,corn,green beans,brussels sprouts,eggplant,lettuce,spinach,kale,salad kit,cilantro,fresh herbs,chicken breast,chicken thighs,chicken wings,whole chicken,ground chicken,ground beef,steak,beef roast,stewing beef,pork chops,pork tenderloin,ribs,ground pork,ham,bacon,sausage,hot dogs,turkey,ground turkey,lamb,salmon,tuna,cod,shrimp,fish fillets,deli meat,pepperoni,milk,lactose free milk,almond milk,oat milk,soy milk,eggs,butter,margarine,cheddar,mozzarella,parmesan,feta,cream cheese,cheese slices,cottage cheese,yogurt,greek yogurt,sour cream,whipping cream,coffee creamer,bread,bagels,buns,english muffins,tortillas,naan,pita,croissants,muffins,cake,hummus,tofu,veggie burger,kimchi,sushi,frozen pizza,ice cream,frozen fruit,frozen vegetables,french fries,perogies,frozen dumplings,chicken nuggets,frozen meals,waffles,rice,pasta,spaghetti,macaroni and cheese,noodles,quinoa,couscous,lentils,chickpeas,black beans,kidney beans,baked beans,canned tomatoes,tomato paste,canned corn,canned tuna,canned fruit,coconut milk,soup,broth,pasta sauce,salsa,ketchup,mustard,mayonnaise,salad dressing,bbq sauce,soy sauce,hot sauce,curry paste,pickles,olives,olive oil,canola oil,vinegar,peanut butter,jam,honey,maple syrup,flour,sugar,brown sugar,baking powder,yeast,chocolate chips,cake mix,pancake mix,evaporated milk,cornstarch,salt,pepper,cinnamon,spices,seasoning,cereal,oatmeal,granola,granola bars,potato chips,tortilla chips,popcorn,pretzels,crackers,cookies,chocolate,candy,gum,almonds,cashews,mixed nuts,peanuts,raisins,dried fruit,jerky,fruit snacks,coffee,k cups,instant coffee,tea,hot chocolate,orange juice,apple juice,cranberry juice,sparkling water,bottled water,cola,ginger ale,energy drink,sports drink,iced tea,toilet paper,paper towels,facial tissue,laundry detergent,fabric softener,dish soap,dishwasher detergent,all purpose cleaner,bleach,garbage bags,aluminum foil,freezer bags,batteries,shampoo,conditioner,body wash,hand soap,deodorant,toothpaste,toothbrush,razors,lotion,sunscreen,pads,tampons,pain relief,cold medicine,vitamins,protein powder,diapers,baby wipes,infant formula,baby food,dog food,cat food,cat litter,dog treats'.split(',')
+// Pull the plain-language parts out of a search: "cheap eggs under $5", "bread no gluten", "chips without salt".
+function readQuery(spoken){
+ const ask={text:' '+String(spoken).replace(/[’]/g,"'")+' ',cap:0,without:[],sale:false}
+ const take=(pattern,use)=>{ask.text=ask.text.replace(pattern,(...m)=>use(...m)??' ')}
+ take(/ (?:under|below|less than|max|up to) \$? ?(\d+(?:\.\d+)?)(?: ?(?:dollars|bucks|\$))?(?= )/i,(_,n)=>{ask.cap=Math.round(n*100)})
+ take(/ (?:on sale|deals?|sales?|specials?|in (?:the )?flyers?)(?: on| for)?(?= )/i,()=>{ask.sale=true})
+ take(/ (?:without|no|non|not|minus)[ -](gluten|lactose|dairy|sugar|fat|caffeine|nuts?|scent)(?= )(?! added)/i,(_,w)=>' '+w.replace(/s$/i,'')+' free ')
+ take(/ (?:without|minus|not|except) ([a-z]+)(?= )/i,(_,w)=>{ask.without.push(baseWord(norm(w)))})
+ take(/^ *(?:(?:please|i|we|need|want|some|a|an|the|buy|find|get|me|my|cheap|cheaper|cheapest|affordable|lowest|best|price|prices|cost|of|for|on|where|to|can|something|things?|stuff|how|much|is|are) +)+/i,()=>' ')
+ take(/ (?:near me|please|prices?|cost|cheap|cheapest)(?= )/gi,()=>' ')
+ // "free gluten bread" reads as "gluten free bread".
+ ask.text=ask.text.replace(/\s+/g,' ').replace(/ ([a-z ]+?) (gluten|lactose|dairy|sugar|fat|caffeine|nut|scent) free $/i,' $2 free $1 ').replace(/\s+/g,' ').trim()
+ return ask
+}
+// Letters to add, drop, change or swap to turn one word into another.
+function edits(a,b,max){
+ if(Math.abs(a.length-b.length)>max)return max+1
+ let before=[],row=Array.from({length:b.length+1},(_,i)=>i)
+ for(let i=1;i<=a.length;i++){
+  const next=[i]
+  for(let j=1;j<=b.length;j++){
+   next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1))
+   if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])next[j]=Math.min(next[j],before[j-2]+1)
+  }
+  before=row;row=next
+ }
+ return row[b.length]
+}
+// Real words that are not typos even when no store lists them.
+const realWords=new Set(tokens('card bulb medicine light bowl plate cup fork spoon knife lamp gift tape glue pen paper book game shirt sock shoe glove boot belt ring tent bike tire wood paint nail hose soil seed rope lock wire tool toys doll ball kite lunch supper meal grill smoker cooler goose duck rabbit bison venison quail trout perch pike mussel clam oyster squid octopus lobster beer wine vodka whisky rum gin cider cigarettes lottery magazine flowers ice candle match charcoal propane umbrella'))
+// One slip in a word of four letters or more, two from eight. The first letter must be right.
+function fixSpelling(text,known=wordCount){
+ let changed=false
+ const words=tokens(text).map(w=>{
+  if(w.length<4||realWords.has(w)||/\d/.test(w)||(known.get(w)||0)>2)return w
+  const max=w.length<8?1:2
+  let best=null
+  for(const [k,n] of known){
+   if(k[0]!==w[0]||n<3||k===w)continue
+   const d=edits(w,k,max)
+   if(d<=max&&(!best||d<best.d||d===best.d&&n>best.n))best={k,d,n}
+  }
+  if(!best)return w
+  changed=true
+  return best.k
+ })
+ return changed?words.join(' '):null
+}
+let wordCount=new Map()
+// Words that turn a food into something else when they follow it ("olive oil mayonnaise", "pizza pops").
+const changers=new Set(tokens('juice sauce soup broth dumpling wonton gel flake powder sundried dried sprouting sprout seed flavour flavor flavoured flavored cartridge pizza bites snack drink drops beverage tea bar cookie cereal mayo mayonnaise spread jelly jam syrup candy cracker chip crisp dip burger nugget pop pocket bread mix seasoning cleaner punch treat dressing rub marinade noodle perogies roll wrap bagel cake pie muffin pudding yogurt kit paste puree ramen pretzel popcorn sandwich bbq mustard ham cutlets cutlettes bacon ravioli salad chai extract concentrate tomato chicken sausage lotion shampoo soap margarine smoothie jerky blend slice helper leaf leaves oil winegum'))
+// Words that do the same in front of it ("stuffed chicken", "iced tea").
+const fronts=new Set(tokens('stuffed breaded smoked deli shaved dried sundried flavoured flavored sprouting sparkling iced energy imitation cooked roasted instant mini sauce mustard cleaner drops toast syrup latte protein pasta spread bar pancake drink milked gummies cake'))
+const variants={milk:'chocolate strawberry vanilla banana goat butter sheep',pepper:'black cayenne ground white lemon peppercorn',onion:'diced',egg:'quail duck liquid',potato:'sweet',water:'coconut flavoured tonic',tea:'iced ice kombucha chocolate cocoa',gum:'wine coconut',almond:'butter milked',cashew:'butter milked goodday',juice:'punch lemonade fruitopia cocktail',yogurt:'kefir lassi',coffee:'latte mocha cappuccino frappe',chip:'ahoy',rice:'cauliflower',chicken:'butter',lemon:'pure',grape:'pure',breast:'strip deli sliced',beef:'plant'}
+// 0 is the food itself, 1 a prepared or flavoured kind, 2 something that only mentions it.
+function closeness(x,texts){
+ if(x.wanted)return 0
+ const cut=String(x.name).split(/\b(?:with|in|for|made|contains)\b/i),lead=tokens(cut[0]),all=x.words
+ let best=2
+ for(const text of texts){
+  const words=tokens(text).filter(w=>!/^\d/.test(w)),root=words.at(-1),asked=new Set(words)
+  if(!root)return 0
+  const at=lead.lastIndexOf(root)
+  let level=0
+  if(at<0&&all?.has(root)&&cut.length>1)level=2
+  else{
+   const after=at<0?lead:lead.slice(at+1),own=(variants[root]||'').split(' ')
+   if(after.some(w=>changers.has(w)&&!asked.has(w)))level=at<0?1:2
+   else if(lead.some(w=>!asked.has(w)&&(fronts.has(w)||own.includes(w))))level=1
+  }
+  best=Math.min(best,level)
+ }
+ return best
+}
+// Closest matches first. The chosen sort still decides the order within each group.
+const byCloseness=(list,texts)=>texts?.length?list.map(x=>({x,c:closeness(x,texts)})).sort((a,b)=>a.c-b.c).map(e=>e.x):list
+function closest(list,texts){
+ const levels=list.map(x=>closeness(x,texts)),low=levels.reduce((a,b)=>Math.min(a,b),2)
+ return list.filter((_,i)=>levels[i]===low)
+}
+// loose=true may drop words rather than show nothing.
+function searchCatalog(spoken,available,loose=false){
+ const ask=readQuery(spoken)
+ let pool=available
+ if(ask.cap)pool=pool.filter(x=>x.price>0&&x.price<=ask.cap)
+ if(ask.sale)pool=pool.filter(isDeal)
+ if(ask.without.length)pool=pool.filter(x=>!ask.without.some(w=>x.words?.has(w)))
+ const run=text=>({texts:[text],...searchEveryday(text,pool)})
+ const first=run(ask.text)
+ if(first.matched.length||!ask.text)return first
+ // "chicken no skin" means without, unless a label really says "no skin".
+ if(/\S no [a-z]+$/i.test(ask.text))return searchCatalog(spoken.replace(/ no ([a-z]+)\s*$/i,' without $1'),available,loose)
+ const fixed=fixSpelling(ask.text)
+ if(fixed){const again=run(fixed);if(again.matched.length)return {...again,instead:fixed}}
+ if(loose){
+  const words=(fixed||norm(ask.text)).split(' ')
+  const plain=words.filter(w=>!/^(?:fresh|good|great|large|small|big|medium|family|size|jumbo|regular|normal|natural|real|healthy|new|local|whole|raw|quality|favourite|favorite|kids?|bulk|the|a|of|for|and|with)$/.test(w))
+  const tries=[plain,...plain.map((_,i)=>plain.slice(i+1)),...plain.map((_,i)=>plain.slice(0,-i-1))]
+  for(const t of tries){
+   if(!t.length||t.join(' ').length<3||t.length===words.length)continue
+   const again=run(t.join(' '))
+   if(again.matched.length)return {...again,relaxed:t.join(' ')}
+  }
+ }
+ return first
+}
+// Search end.
+// Words for the suggestion chips. Things added before come first, then names that start with the letters typed.
+const recentKey='marketlist.recent.v1'
+let recent=[]
+try{recent=JSON.parse(localStorage.getItem(recentKey)||'[]').filter(x=>typeof x==='string'&&x.trim()&&x.length<=60).slice(0,30)}catch{}
+function keepRecent(want){
+ recent=[want,...recent.filter(x=>norm(x)!==norm(want))].slice(0,30)
+ try{localStorage.setItem(recentKey,JSON.stringify(recent))}catch{}
+}
+let phrases
+function suggest(typed,max=8){
+ const q=norm(typed)
+ if(!q)return uniq([...recent.slice(0,6),...popular])
+ phrases??=[...popular,...common,...everyday.split('|=zzz>')[0].split('|').map(r=>r.replace(/^=/,'').split('>')[0])]
+ const seen=new Set(),out=[]
+ const add=list=>{for(const s of list){const k=tokens(s).sort().join('');if(!seen.has(k)){seen.add(k);out.push(s[0].toUpperCase()+s.slice(1))}}}
+ const starts=s=>norm(s).startsWith(q),inside=s=>(' '+norm(s)).includes(' '+q)
+ add(recent.filter(inside));add(phrases.filter(starts));add(phrases.filter(inside))
+ if(!out.length){const fixed=fixSpelling(q);if(fixed)add(phrases.filter(s=>(' '+tokens(s).join(' ')).includes(' '+fixed)))}
+ return out.slice(0,max)
+}
+function chips(host,list,pick){
+ host.replaceChildren(...list.map(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>pick(s);return b}))
+ host.scrollLeft=0
+}
+const listChips=()=>chips($('addQuick'),suggest($('addItem').value),s=>{$('addItem').value=s;askSize(s)})
+function shopChips(){
+ const typed=$('find').value,q=norm(typed),list=q?suggest(typed).filter(s=>norm(s)!==q):[]
+ $('suggest').hidden=!list.length
+ chips($('suggest'),list,s=>{$('find').value=s;aisle=type='';limit=35;wideQuery=null;lookup();$('find').blur()})
+}
+function searchEveryday(spoken,available){
  const own=searchWords(spoken,available)
  const other=wholeType.has(norm(spoken))?null:otherWords(spoken,!own.matched.length)
  if(!other)return own
@@ -930,7 +1074,7 @@ function searchCatalog(spoken,available){
  const join=lists=>[...new Set(lists.flat())]
  const exactKind=join(parts.map(p=>p.exactKind.length?p.exactKind:p.matched))
  if(!exactKind.length)return own
- return {matched:join(parts.map(p=>p.matched)),kind:parts.find(p=>p.exactKind.length)?.kind||'Mixed',exactKind,also:other.to.filter((q,i)=>parts[i+(other.only?0:1)].matched.length)}
+ return {texts:[...(other.only?[]:[spoken]),...other.to],matched:join(parts.map(p=>p.matched)),kind:parts.find(p=>p.exactKind.length)?.kind||'Mixed',exactKind,also:other.to.filter((q,i)=>parts[i+(other.only?0:1)].matched.length)}
 }
 // Everything that answers these exact words, and the part that is the kind of product named.
 function searchWords(spoken,available){
@@ -954,7 +1098,8 @@ function lookup(){
  const q=norm($('find').value),terms=tokens(q)
  const chain=$('chain').value
  const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!(x.ref||x.online)))
- const {matched,exactKind,also}=searchCatalog($('find').value.trim(),available)
+ const {matched,exactKind,also,texts,instead,relaxed}=searchCatalog($('find').value.trim(),available,true)
+ shopChips()
  const strict=exactKind.length>0&&wideQuery!==q
  const hidden=strict?matched.length-exactKind.length:0
  const shown=strict?exactKind:matched
@@ -962,8 +1107,9 @@ function lookup(){
  if(q&&aisle&&shown.length&&!shown.some(x=>x.aisle===aisle&&(!type||x.type===type)))aisle=type=''
  showAisles(shown)
  results=sortOffers(shown.filter(x=>(!aisle||x.aisle===aisle)&&(!type||x.type===type)),$('findSort').value)
+ if(q)results=byCloseness(results,texts)
  const show=q||aisle||$('priceKind').value||chain!=='All stores'
- $('count').textContent=show?countText()+(also?.length?' · includes “'+also.slice(0,2).join('”, “')+'”':''):available.length.toLocaleString()+' prices from '+uniq(available.map(x=>x.store)).length+' stores'
+ $('count').textContent=show?(instead?'Showing “'+instead+'”. ':relaxed?'No exact match. Showing “'+relaxed+'”. ':'')+countText()+(also?.length?' · includes “'+also.slice(0,2).join('”, “')+'”':''):available.length.toLocaleString()+' prices from '+uniq(available.map(x=>x.store)).length+' stores'
  const host=$('results')
  host.innerHTML=''
  $('home').hidden=!!show
@@ -1000,7 +1146,7 @@ function lookup(){
   if(amount){const tip=document.createElement('small');tip.className='unsure';tip.textContent=amount;el.append(tip)}
   const extra=saleNote(x)
   if(extra){const tip=document.createElement('small');tip.className='also';tip.textContent=extra;el.append(tip)}
-  if(bestUnit&&i===0){const best=document.createElement('small');best.className='best';best.textContent='Lowest price per '+bestUnit;el.querySelector('.cost').after(best)}
+  if(bestUnit&&i===0){const best=document.createElement('small');best.className='best';best.textContent=(results.some(y=>!y.preview&&!y.away&&unitInfoFor(y)?.unit===lead.unit&&unitInfoFor(y).rate<lead.rate)?'Best match, lowest price per ':'Lowest price per ')+bestUnit;el.querySelector('.cost').after(best)}
   if(x.preview){const soon=document.createElement('small');soon.className='soon';soon.textContent='Not on sale yet';el.append(soon)}
   else el.append(stepper(x.wanted?{...x,name:titled(x.wanted)+' ('+x.name+' sale)',find:x.wanted}:x))
   host.append(el)
@@ -1038,8 +1184,8 @@ let answers=new Map(),answerTimer
 function answersFor(want){
  if(!answers.has(want)){
   const pool=catalog.filter(x=>!x.preview&&!x.away&&x.price>0&&!excluded.has(x.store)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked))
-  const {matched,kind,exactKind}=searchCatalog(want,pool)
-  answers.set(want,kind?exactKind:matched)
+  const {matched,kind,exactKind,texts}=searchCatalog(want,pool)
+  answers.set(want,closest(kind?exactKind:matched,texts))
  }
  return answers.get(want)
 }
@@ -1079,6 +1225,7 @@ function askSize(raw){
   const item={want,size},line=basketLine(item)
   setAmount(item,(line?.n||0)+1)
   closeAsk();$('addItem').value=''
+  keepRecent(want);listChips()
   wantPhotos(want)
   say('Added '+want+(size?', '+sizeName(size):'')+'.')
  }
@@ -1091,7 +1238,7 @@ function askSize(raw){
  $('ask').hidden=false
 }
 $('addForm').onsubmit=e=>{e.preventDefault();if($('addItem').value.trim())askSize($('addItem').value);else $('addItem').focus()}
-$('addItem').oninput=closeAsk
+$('addItem').oninput=()=>{closeAsk();listChips()}
 // "See options" lets one product take the place of a general item.
 let swapping=null
 function seeOptions(item){swapping=item;which=-1;queryFor(item.want);say('Tap + Add on the '+item.want.toLowerCase()+' you want.')}
@@ -1484,7 +1631,7 @@ function baseWord(t){
  if(/ies$/.test(t)&&!/(cookies|brownies|smoothies|pies|fries)$/.test(t))return t.slice(0,-3)+'y'
  return t.length>3&&!/(ss|us|is|ous|asparagus|couscous)$/.test(t)?t.replace(/s$/,''):t
 }
-const tokens=s=>norm(s).split(' ').filter(Boolean).map(baseWord)
+function tokens(s){return norm(s).split(' ').filter(Boolean).map(baseWord)}
 const otherUses={
  egg:'kinder surprise chocolate choc mini candy cadbury creme easter christmas hatching toy nog roll noodle bite salad sandwich muffin wrap pudding tart cookie custard pickled pickling mayonnaise powder quail duck',
  milk:'thistle bone chocolatebar cocoa formula toner skin tea soap shake powder powdered evaporated condensed coconut almond oat soy cashew plant creamer dog spread boba maker',
@@ -1539,6 +1686,15 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
+ ['Pantry','Soup, broth & gravy','tim horton (?:\\S+ )*(?:soup|chili)'],
+ ['Pantry','Pasta, rice & noodles','tortell?oni|tortellini|ravioli'],
+ ['Bakery','Bread','texas toast'],
+ ['Frozen','Appetizers & dumplings','fillo twister|spanakopita'],
+ ['Pets','Pet food & supplies','(?:wild )?bird (?:food|seed)|birdseed'],
+ ['Dairy & eggs','Milk','milk2go|liberte goat milk'],
+ ['Drinks','Pop','coca cola (?:\\S+ )*oreo'],
+ ['Frozen','Appetizers & dumplings','bagel bite'],
+ ['Frozen','Fries & potatoes','cheemo'],
  ['Pantry','Pasta, rice & noodles','(?:cheddar|cheese|broccoli) (?:\\S+ )?(?:pasta|rice|shell)|great value rice|cheddar and shell'],
  ['Dairy & eggs','Milk','(?:chocolate|strawberry|vanilla) milk(?! bar| candy| chocolate)(?= \\d| ultra| carton| 1l|$)|lactantia (?:\\S+ )*milk|lactantia ultrapur|lactantia purfiltre'],
  ['Dairy & eggs','Sour cream','sour cream (?:\\d+\\S*|light|fat|regular)|(?:light|regular|fat free) sour cream'],
@@ -1552,7 +1708,7 @@ const aisleRules=[
  ['Health & beauty','Vitamins & nutrition','emergen c|immune|\\d+ ?mg|gemmotherapy|herbalgem|amino|flavour drop|multivitamin'],
  ['Health & beauty','Hair, skin & body','dabble|(?:body|shower|bath|hair) gel|liquid dye'],
  ['Not groceries','Toys & games','penguin|book|reader|yarn|worsted|wecool|we cool'],
- ['Drinks','Tea & hot chocolate','celebration herbal'],
+ ['Drinks','Tea & hot chocolate','celebration herbal (?:\\S+ )*tea'],
  ['Dairy & eggs','Plant-based milk','silk (?:\\w+ )?(?:almond|oat|soy|coconut|cashew) milk'],
  ['Baby','Formula & baby food','baby formula|laboratoire modilac'],
  ['Not groceries','Home & kitchen','mini fridge|(?:electric|mini|beverage) cooler|cooler warmer|fridge|soda maker|soda machine|feeder'],
