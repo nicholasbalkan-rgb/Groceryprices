@@ -239,3 +239,10 @@ create a `work` folder, update the release date in `backend/places/*.py`, and ru
 
 The page works out distances on the device. Only the three-character area is remembered.
 The map uses Leaflet (`vendor/`) with OpenStreetMap tiles, loaded when the map is opened.
+
+## Page layout and loading
+
+- **List** builds the list. **Shop** shows where to buy it and lets shoppers tick items off. **Browse** searches every price. **More** holds preferences, nearby stores and imports.
+- At startup the page waits for every price source, up to 7 seconds, then builds the catalogue once (`settle`). Later sources rebuild it as they arrive.
+- `sw.js` keeps the last copy of the page and prices for poor signal. The network always comes first.
+- **More > Import prices** accepts a Market List export, or JSON Lines from a Superstore scraper that the shopper runs themselves. The files stay on their device. This project does not run that scraper, because the store's site refuses automated requests.

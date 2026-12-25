@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Market List · Grocery search</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Market List · Grocery search</title><meta name=theme-color content="#115742"><meta name=description content="Build a grocery list and see the cheapest place to buy it in Alberta and BC."><meta name=apple-mobile-web-app-title content="Market List"><link rel=icon href=icon.png><link rel=apple-touch-icon href=icon.png><link rel=manifest href=manifest.json>
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:#f4f5ee;color:#183e35;font:15px/1.42 system-ui}main{max-width:1130px;margin:auto;padding:20px}header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:10px 0 20px}header b{font: bold 27px Georgia;letter-spacing:-1px}small,.sub{font-size:13px;color:#526860;display:block}h1,h2,p{margin:0 0 10px}h2{font: bold 23px Georgia}h1{font:40px Georgia}button,select,input{border:1px solid #cdd7cd;border-radius:9px;padding:9px;background:white;color:inherit;font:inherit;max-width:100%;min-width:0}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#16805e}button.on,.primary{color:white;background:#115742}input[type=checkbox]{accent-color:#14684e}section,details.panel{background:#fff;border-radius:17px;padding:19px;border:1px solid #dbe1d7;margin:14px 0}.hero{background:#103e33;color:white;padding:24px;border-radius:19px}.hero small{color:#d2e9de}.hero b{color:#c7f599;font-size:17px}.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:start}.line{border-top:1px solid #e1e8df;padding:13px 0}.row{margin:7px 0}.bar{justify-content:flex-start}.grow{flex:1}.tag{background:#e4f3cc;border-radius:6px;padding:4px 8px;font-size:12px}.money{font-weight:bold;font-variant-numeric:tabular-nums}.warning{color:#944321}.tiny{font-size:13px;padding:6px}.pill{display:inline-block;margin:4px 4px 4px 0;font-size:13px}summary{padding:5px 0}.scroll{max-height:410px;overflow:auto}.list{max-height:280px;overflow:auto}.price{text-align:right}label{display:inline-block}#stores{columns:2}a{color:#14654b} @media(max-width:760px){.grid{display:block}main{padding:12px}section,details.panel{padding:14px}#stores{columns:1}h1{font-size:34px}input,select{font-size:16px}}
 [hidden]{display:none!important}#find{min-width:190px;font-size:17px;padding:13px}#finder{border:1px solid #85b1a3}#results{max-height:380px;overflow:auto}#feedback{color:#176142;margin:5px 0}.hit{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;gap:12px;margin:5px 0;padding:12px}.hit:hover,.compare{background:#eaf6dd}.hit .price{flex-shrink:0}.hit span:first-child,.grow{overflow-wrap:anywhere}textarea{width:100%;padding:10px;font:inherit;border:1px solid #adc8bb;border-radius:10px}#quick{margin:8px 0}#finder h2{margin:0}#chain,#area{font-size:14px}#list .line,#extras .line{overflow-wrap:anywhere}#results button:focus{outline:2px solid #136852;outline-offset:-3px}#recipes summary{font-size:18px}#backRecipe{margin-top:8px}#sizePanel{padding:7px 10px;background:#f1f6ed;border-radius:10px;margin:9px 0}#sizeControls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}#sizeControls label{font-size:13px;flex:1;min-width:142px}#sizeControls select,#sizeControls input{display:block;width:100%;margin-top:5px}#sizeControls input[hidden]{display:none}#limitChips{margin-top:5px}#sizeMessage{margin-top:6px}.discount{font-weight:700;color:#216341}#priceURL{min-width:0;max-width:100%}#priceResult{overflow-wrap:anywhere}#orderItem{max-width:100%;width:100%;min-width:0}
@@ -56,6 +56,14 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 .storeList{display:grid;gap:8px;margin:10px 0}.storeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:10px 12px;font-weight:400}.storeRow small{display:block}.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:2px 14px;margin:6px 0}#prefs h3{margin:16px 0 4px}#askBrand:not(:empty){margin-top:12px;border-top:1px solid #d5e0cf;padding-top:8px}#askBrand select{margin-left:6px}
 #searchBar #suggest{margin:10px 0 0}#suggest[hidden]{display:none!important}#suggest button{font-size:14px;padding:8px 13px}
 #nearList .line{display:flex;justify-content:space-between;gap:12px}#nearList small{display:block}#nearList .km{white-space:nowrap;font-weight:600}#map{height:min(70vh,520px);border-radius:14px;overflow:hidden;background:#dfe9e4;z-index:0}#map .code{background:none;border:0;box-shadow:none;font:700 12px system-ui;color:#103e33;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}#map .code:before{display:none}#nearMe{flex:none;border-radius:18px;padding:8px 11px}header #area{min-width:0}#mapKey{display:block;margin:6px 0}#mapKey i{font-style:normal}
+.tiny{min-height:38px;padding:7px 12px}.linky{border:0;background:none;color:#14654b;padding:6px 0;min-height:36px;font-size:13px;text-align:left}.linky:hover{text-decoration:underline}
+#saved .item .row{align-items:center}#saved .item .stepper{align-self:center}.item.got{opacity:.6}.stepper svg{display:block;margin:auto}
+#goShop{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:7;max-width:560px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:26px;padding:12px 20px;box-shadow:0 4px 14px #103e3340;text-align:left}#goShop b{font-size:18px}#goShop small{color:#d2e9de}
+body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
+.pickRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid #e1e8df;border-radius:0;background:none;padding:11px 0;font-weight:400;min-height:52px}.pickRow .grow{min-width:0;overflow-wrap:anywhere}.pickRow i{flex:0 0 26px;height:26px;border:2px solid #85b1a3;border-radius:50%;display:grid;place-items:center;font:700 15px system-ui;color:#fff}.pickRow[aria-checked=true] i{background:#115742;border-color:#115742}.pickRow[aria-checked=true] .grow,.pickRow[aria-checked=true]>b{text-decoration:line-through;opacity:.55}
+.meter{height:6px;border-radius:3px;background:#d5e2d0;overflow:hidden;margin-top:8px}.meter span{display:block;height:100%;background:#115742}#tripDone{margin:12px 0}#tripDone .bar{margin-top:10px}
+.shops .sizeRow{display:flex;gap:10px;flex-wrap:wrap}#fresh{padding:4px 0}#locform input{flex:1 1 100%}
+@media(min-width:900px){#saved{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}#saved>:not(.item){grid-column:1/-1;justify-self:start}#saved>.undo{justify-self:stretch}#locform input{flex:1}}
 </style>
 <main>
 <header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select><button id=nearMe aria-label="Stores near you">📍</button></header>
@@ -82,28 +90,32 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 </div></div>
 <div data-view=list>
 <section id=mine>
-<form id=addForm><input type=text id=addItem maxlength=60 placeholder="What do you need?" autocomplete=off enterkeyhint=done aria-label="Add an item to your list"><button class=primary>Find prices</button></form>
+<form id=addForm><input type=text id=addItem maxlength=600 placeholder="What do you need?" autocomplete=off enterkeyhint=done aria-label="Add an item, or several with commas between"><button class=primary>Add</button></form>
 <div class=strip id=addQuick></div>
 <div id=ask hidden><b id=askTitle></b><div id=askSizes></div><div id=askBrand></div></div>
-<div class=row><h2>My list</h2><b id=savedTotal></b></div>
-<div class=prefLine><small id=prefSaid></small><button class=tiny onclick="reveal('prefs')">Preferences</button></div><div id=saved></div></section>
-<section id=trip hidden><h2>Where to shop</h2>
-<div class=choice role=group aria-label="How to shop"><button id=planCheap type=button>Cheapest overall<small>Any number of stops</small></button><button id=planOne type=button>One store<small>One stop</small></button></div>
-<div id=tripBody></div><small>Before tax, deposits and delivery. Online and flyer prices can differ from your branch.</small></section>
-<section id=order>
-<div class=row><h2>Shop online</h2><button class=primary id=copyOrder>Copy list</button></div>
-<p class=sub>Choose an item to search at a store. Add items and check out on the store’s site.</p>
-<div class=bar><select id=orderItem aria-label="Shopping list item"></select><input class=grow type=search id=orderQuery aria-label="Search online stores" placeholder="Search for another product"></div>
-<div id=shops class=bar></div>
-<small id=orderStatus role=status></small>
-<details id=orderPreview><summary>Review shopping list</summary><textarea id=orderText readonly rows=6 aria-label="Shopping list to copy"></textarea></details>
-</section>
+<div class=row><h2>My list</h2><button class=tiny onclick="reveal('prefs')">Preferences</button></div>
+<small id=prefSaid></small><small id=fresh role=status>Getting the latest prices…</small><div id=saved></div></section>
+<button id=goShop class=primary type=button hidden><span><b>Where to shop</b><small id=goShopSaid></small></span><b id=savedTotal></b></button>
 <section id=recipes><details id=panel><summary>Import a recipe</summary>
 <p class=sub id=recipehelp></p>
 <textarea rows=4 id=recipe placeholder="Paste a recipe link or ingredients, one per line"></textarea>
 <div class=bar><button id=read class=primary>Find prices</button><button id=sample>Try an example</button></div>
 <p id=message role=status></p><div id=pantry></div>
 </details></section>
+</div>
+<div data-view=trip hidden>
+<section id=tripEmpty><h2>Where to shop</h2><p class=sub>Add items to your list first. Then this page shows the cheapest stores, and you can tick things off as you shop.</p><button class=primary type=button data-go=list>Go to my list</button></section>
+<section id=trip hidden><h2>Where to shop</h2>
+<div class=choice role=group aria-label="How to shop"><button id=planCheap type=button>Cheapest overall<small>Any number of stops</small></button><button id=planOne type=button>One store<small>One stop</small></button></div>
+<div id=tripDone hidden><b id=tripGot role=status></b><div class=meter><span id=tripMeter></span></div><div class=bar><button id=clearGot type=button class=tiny></button><button id=untick type=button class=tiny>Untick all</button></div></div><div id=tripUndo></div><div id=tripBody></div><small>Tap an item when it is in your cart. Before tax, deposits and delivery. Online and flyer prices can differ from your branch.</small></section>
+<section id=order>
+<div class=row><h2>Share or order online</h2><span class=bar><button id=shareOrder type=button hidden>Share</button><button class=primary id=copyOrder>Copy list</button></span></div>
+<p class=sub>To order online, choose an item and open it at a store. You check out on the store’s site.</p>
+<div class=bar><select id=orderItem aria-label="Shopping list item"></select><input class=grow type=search id=orderQuery aria-label="Search online stores" placeholder="Search for another product"></div>
+<div id=shops class=bar></div>
+<small id=orderStatus role=status></small>
+<details id=orderPreview><summary>Review shopping list</summary><textarea id=orderText readonly rows=6 aria-label="Shopping list to copy"></textarea></details>
+</section>
 </div>
 <div data-view=more hidden>
 <section id=prefs tabindex=-1><h2>Shopping preferences</h2><p class=sub>These apply to your list, recipes and Browse. You can switch any of them off for a single item.</p>
@@ -123,13 +135,15 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <details><summary>Other areas and past flyers</summary><small id=localhelp></small>
 <div id=historyBox hidden><label>Saved flyers <select id=historyDay></select></label>
 <button id=historyLoad>View date</button></div></details></section>
+<section id=ownPrices><h2>Add your own prices</h2><p class=sub>Import a price file you collected yourself: a Market List export, or the calgary.jsonl and vancouver.jsonl files from the Superstore scraper. They stay on this device.</p>
+<div class=bar><button id=importButton>Import prices</button><input hidden type=file id=priceFile multiple accept=".json,.jsonl,application/json"><button id=forgetPrices hidden>Clear imports</button></div><small id=importSaid role=status></small></section>
+<details class=panel id=advanced><summary>Price tools and raw data</summary>
 <section><h2>Prices</h2><small id=stamp></small><details id=references>
 <summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
 <p id=autoStatus role=status>Checking automatic updates…</p>
 <small id=cityStatus></small>
 <p class=sub>Online prices may differ from your branch. Check package sizes before adding items. Imported files stay private to your browser.</p>
-<div class=bar><button id=nearBook>Nearby prices</button><button id=bcBook>Load BC prices</button><button id=importButton>Import prices</button>
-<input hidden type=file id=priceFile accept=".json,application/json"><button id=forgetPrices hidden>Clear imports</button></div>
+<div class=bar><button id=nearBook>Nearby prices</button><button id=bcBook>Load BC prices</button></div>
 <small><a href="https://github.com/ameerhamzagh3-png/weekday-fork-prices" target=_blank rel=noopener>Weekday Fork</a> · <a href="https://prices.openfoodfacts.org/" target=_blank rel=noopener>Open Prices (ODbL)</a> · Shopper reports cover the past 90 days. · BC reference prices may differ from your store. Imported prices stay on this device.</small>
 <div class=bar><input class=grow id=refQuery type=search placeholder="Search collected prices" aria-label="Search collected prices"><select id=refStore aria-label="Filter collected prices by store"></select></div>
 <div class=bar><label>Sort <select class=sortOffers id=refQuerySort aria-label="Sort regular prices"></select></label><button class=tiny onclick="openLimit('refQuery')">Max container size</button></div>
@@ -167,9 +181,9 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 <p>Snapshot only. A flyer price may have purchase limits or other conditions. Check the ad before buying. The optimizer uses repeatable whole packs and counts each banner as one stop. It excludes tax, deposits, travel, delivery and points. Walmart online prices may differ from Calgary shelves. No automatic ad matches are assumed.</p>
 <p>Only confirmed package rows and your entries are ranked. Unclassified brands are excluded in name-brand mode. Tags require explicit evidence or your own confirmation. An organic label alone does not establish free-run or halal status. Check certifications on the actual pack.</p>
 <label>Load a new market JSON <input type=file id=load accept=".json"></label><p class=sub>Replaces this snapshot and clears the comparison. Confirm offers from the new flyers before using them. List changes last until you reload. Comparable price observations persist locally. Low-price labels use 3–52 consecutive Thursday weeks, including the snapshot week. Missing weeks break the comparison.</p></details>
-</div>
+</details></div>
 <p id=feedback role=status></p>
-<nav aria-label="Sections"><button data-go=list class=on><span>📝</span>List<i id=badge hidden></i></button><button data-go=shop><span>🛒</span>Browse</button><button data-go=more><span>⚙️</span>More</button></nav>
+<nav aria-label="Sections"><button data-go=list class=on><span>📝</span>List<i id=badge hidden></i></button><button data-go=trip><span>🛒</span>Shop</button><button data-go=shop><span>🔍</span>Browse</button><button data-go=more><span>⚙️</span>More</button></nav>
 </main>
 <script>
 // Thursday boundaries in Calgary local time. Integer keys survive DST changes.
@@ -205,6 +219,8 @@ function observePrices(batch,record,lookup){
 }
 if(typeof module!=='undefined')module.exports={observePrices,priceWeek,lowLabel}
 let revision=0
+// While prices are still arriving, wait and build the catalogue once.
+let holding=true,built=false,quiet=false,stale=false
 async function remember(){
  const id=++revision
  const batch={postal:market.postal,at:market.at,rows}
@@ -339,12 +355,14 @@ function refreshOrder(){
   sections.get(place).push(label)
  }
  $('orderText').value=aisleOrder.filter(a=>sections.has(a)).map(a=>a.toUpperCase()+'\n'+sections.get(a).join('\n')).join('\n\n')
- $('copyOrder').disabled=!lines.length
+ $('copyOrder').disabled=$('shareOrder').disabled=!lines.length
  $('orderStatus').textContent=lines.length?(needs.some(x=>!x.have&&!x.picked)?'Includes unchecked recipe ingredients.':'Check prices and availability with the store.'):'Add groceries or type a search above.'
  shopLinks()
 }
 $('orderQuery').oninput=shopLinks
 $('orderItem').onchange=()=>{$('orderQuery').value='';shopLinks()}
+$('shareOrder').hidden=!navigator.share
+$('shareOrder').onclick=()=>navigator.share({title:'Shopping list',text:$('orderText').value}).catch(()=>{})
 $('copyOrder').onclick=async()=>{
  try{
   await navigator.clipboard.writeText($('orderText').value)
@@ -359,7 +377,7 @@ $('copyOrder').onclick=async()=>{
 function update(){
  pricesChanged()
  refreshOrder()
- lookup()
+ lookupSoon()
  $('coverage').textContent=(stores().length-excluded.size)+' of '+stores().length+' banners enabled · '+market.offers.length.toLocaleString()+' flyer entries'
  $('modes').innerHTML=['Unlimited stops','One stop','Up to 2 stops'].map((v,i)=>'<button class="'+(mode===i?'on':'')+'" onclick="mode='+i+';update()">'+v+'</button>').join('')
  if(unpriced.length){
@@ -415,13 +433,17 @@ function reviewReference(x){
  reveal('editor')
 }
 function referencePrices(){
- return [...searched,...shelfPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published),...bcPrices]
+ return [...searched,...shelfPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published).filter(x=>!(inBC(market)&&/, AB$/.test(x.area))).map(x=>/, BC$/.test(x.area)?{...x,bc:true}:x),...bcPrices]
 }
 function showPrices(message=''){
  const all=referencePrices()
  // Rebuild the shared catalogue only when a source delivers new prices.
  const sources=[searched,shelfPrices,automatic,nearbyPrices,captures,fromCollector,published,bcPrices]
- if(sources.some((x,i)=>x!==refSources[i])){refSources=sources;rebuild();lookup();if($('cheapest').open)rank()}
+ if(sources.some((x,i)=>x!==refSources[i])){refSources=sources;if(!quiet){rebuild();lookupSoon();if($('cheapest').open)rank()}}
+ $('forgetPrices').hidden=!captures.length
+ $('importSaid').textContent=captures.length?captures.length.toLocaleString()+' imported prices on this device.':''
+ // The raw list is long, so it is drawn only when open.
+ if(!$('references').open)return
  const store=$('refStore').value
  const stores=[...new Set(all.map(x=>x.store))].sort()
  $('refStore').replaceChildren(new Option('All stores',''),...stores.map(s=>new Option(s,s)))
@@ -431,7 +453,6 @@ function showPrices(message=''){
    words.every(w=>norm([x.name,x.group,x.store,x.area,x.sku].join(' ')).includes(w))).filter(rawFits),$('refQuerySort').value)
  suggestedUnits.refQuery=hits.map(measureOffer).find(Boolean)?.unit
  $('refStatus').textContent=message+' '+hits.length+' matches · '+published.length+' shared · '+fromCollector.length+' from Chrome · '+nearbyPrices.length+' nearby · '+captures.length+' imported · '+bcPrices.length+' BC · '+shelfPrices.length+' online'
- $('forgetPrices').hidden=!captures.length
  const list=$('refList')
  list.replaceChildren()
  for(const x of hits.slice(0,refLimit)){
@@ -469,6 +490,9 @@ $('references').ontoggle=()=>{
  if($('references').open){loadCollected();if(!bcPrices.length&&!$('bcBook').disabled)$('bcBook').click();$('refQuery').value=$('find').value;showPrices()}
 }
 const inBC=m=>m.province==='BC'||!m.province&&m.postal.startsWith('V')
+const lookupSoon=()=>{if(view==='shop')lookup();else stale=true}
+$('references').addEventListener('toggle',()=>{if($('references').open)showPrices()})
+$('advanced').addEventListener('toggle',()=>{if($('advanced').open)browse()})
 function useReports(){
  if(market.regional){
   const since=new Date(Date.now()-90*86400000).toISOString().slice(0,10)
@@ -496,6 +520,22 @@ async function loadCatalogue(){
   useReports()
  }catch{$('autoStatus').textContent='Automatic updates unavailable. Other price sources still work.'}
 }
+// Rows from the Superstore scraper the shopper runs themselves: one JSON object per line.
+function scrapedPrices(text){
+ const cities={calgary:'Calgary, AB',vancouver:'Vancouver, BC'},rows=[]
+ for(const line of text.split('\n')){
+  let r
+  try{r=JSON.parse(line)}catch{continue}
+  const area=cities[r?.store],cents=n=>Math.round(parseFloat(String(n??'').replace(/[^\d.]/g,''))*100),price=cents(r?.price),was=cents(r?.was_price)
+  if(!area||!r.name||!r.product_id||!(price>0)||!Number.isFinite(Date.parse(r.scraped_at)))continue
+  const brand=String(r.brand||'').trim(),named=brand&&!r.name.toLowerCase().includes(brand.toLowerCase())?brand+' '+r.name:r.name
+  // Weighed food lists an estimate per item, so use its price per pound.
+  const pound=!r.package_size&&String(r.unit_price||'').match(/\$([\d.]+)\s*\/\s*1?\s*lb/i),current=pound?cents(pound[1]):price
+  if(!(current>0))continue
+  rows.push({store:'Real Canadian Superstore',area,name:(named+(r.package_size?', '+r.package_size:'')).slice(0,200),sku:String(r.product_id),at:r.scraped_at,current,regular:!pound&&was>price?was:null,...(pound&&{sold:'lb'})})
+ }
+ return rows
+}
 function validatedPrices(data,previous=[]){
   if(data.marketList!==1||!Array.isArray(data.rows))throw Error()
   const byId=new Map()
@@ -506,7 +546,7 @@ function validatedPrices(data,previous=[]){
    const key=JSON.stringify([x.store,x.area,x.sku])
    if(!byId.has(key)||byId.get(key).at<=x.at){
     const {store,area,name,sku,at,current,regular}=x
-    byId.set(key,{store,area,name,sku,at,current,regular})
+    byId.set(key,{store,area,name,sku,at,current,regular,...(x.sold==='lb'&&{sold:'lb'})})
    }
   }
   return [...byId.values()]
@@ -525,7 +565,10 @@ async function loadCollected(){
  try{
   const r=await fetch(apiBase+'/collected',{credentials:'omit',signal:AbortSignal.timeout(10000)})
   if(!r.ok)return
-  published=validatedPrices(await r.json(),published)
+  // Coming back to the page should not rebuild everything when nothing is new.
+  const next=validatedPrices(await r.json(),published)
+  if(JSON.stringify(next)===JSON.stringify(published))return
+  published=next
   showPrices()
  }catch{ /* Offline collection and the published file remain available. */ }
 }
@@ -712,7 +755,7 @@ async function openRegional(){
  const spot=[aisle,type],store=$('chain').value,typed=$('find').value,y=scrollY
  setArea(m);say('');$('notice').hidden=true;[aisle,type]=spot;$('find').value=typed
  if([...$('chain').options].some(x=>x.value===store))$('chain').value=store
- lookup();scrollTo(0,y)
+ lookupSoon();scrollTo(0,y)
 }
 // Any product, on demand: flyer deals near the postal code plus online listings.
 $('searchMore').onclick=async()=>{
@@ -755,19 +798,28 @@ async function loadSharedPrices(){
 }
 $('importButton').onclick=()=>$('priceFile').click()
 $('priceFile').onchange=async e=>{
- const file=e.target.files[0]
- if(!file)return
+ const files=[...e.target.files]
+ if(!files.length)return
  e.target.value=''
+ say('Reading prices…')
  try{
-  if(file.size>6000000)throw Error()
-  const data=JSON.parse(await file.text())
-  if(!data.rows?.length)throw Error()
-  const updated=validatedPrices(data,captures)
+  let updated=captures,count=0
+  for(const file of files){
+   if(file.size>80000000)throw Error()
+   const text=await file.text()
+   let data
+   try{data=JSON.parse(text)}catch{}
+   if(!data?.marketList)data={marketList:1,rows:scrapedPrices(text)}
+   if(!data.rows?.length)throw Error()
+   count+=data.rows.length
+   updated=validatedPrices(data,updated)
+  }
   localStorage.setItem(priceKey,JSON.stringify(updated))
   captures=updated
   $('refStore').value=''
   showPrices('Prices imported.')
- }catch{showPrices('Could not save this file. Choose a Market List extension export and check device storage.')}
+  say('Imported '+count.toLocaleString()+' prices.')
+ }catch{say('Could not import that file. Choose a Market List export or a scraper .jsonl file, and check this device has free storage.')}
 }
 $('forgetPrices').onclick=()=>{
  if(confirm('Clear all imported prices on this device?')){
@@ -873,6 +925,7 @@ function previewSavings(){
 $('edit').oninput=previewSavings
 $('edit').onreset=()=>{$('saving').textContent=''}
 function browse(){
+ if(!$('advanced').open)return
  const match=productMatcher($('search').value)
  const matches=sortOffers(market.offers.concat(market.upcoming||[]).map((x,i)=>({x,i,name:x[1],price:Math.round(x[2]*100),preview:!!x[5]})).filter(({x,i})=>($('filter').selectedIndex===0||$('filter').value===x[0])&&match(flyerIndex[i])&&rawFits(flyerIndex[i])),$('searchSort').value)
  suggestedUnits.search=matches.map(measureOffer).find(Boolean)?.unit
@@ -922,6 +975,7 @@ const initial=rows.slice()
 let here=null,near=new Map(),catalog=[],limit=35,results=[],reviewing=-1,unpriced=[],needs=[],pasting=[],sourceTitle='',which=-1
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim()
 let sayTimer
+const shortDates=s=>s.replace(/\b(?:20\d\d-)?(0[1-9]|1[0-2])-([0-3]\d)\b/g,(_,m,d)=>new Date(2024,m-1,+d).toLocaleDateString('en-CA',{month:'short',day:'numeric'}))
 const say=s=>{$('feedback').textContent=s;clearTimeout(sayTimer);sayTimer=setTimeout(()=>$('feedback').textContent='',6000)}
 // Stores and postal areas from Overture Maps. Built by backend/places/build.py.
 let places=null,placesLoad=null,nearby=[],nearLimit=15,hereName=''
@@ -957,14 +1011,16 @@ function within(store,online=false){
  return !r||!here||(!online&&(near.get(storeKey(store))?.km??Infinity)<=r)
 }
 function rebuild(){
+ if(holding&&built)return
+ built=true
  const uniqs=new Set()
  catalog=[]
  function add(x){
   const key=JSON.stringify([x.store,x.name,x.price,x.note])
   if(uniqs.has(key))return
   uniqs.add(key)
-  x.text=norm(x.name+' '+x.store+' '+x.store.replaceAll(' ','')+' '+(x.item||'')+' '+(x.tags||'')+' '+x.note)
-  x.first=norm(x.name)
+  x.first=normOnce(x.name)
+  x.text=[x.first,...[x.store+' '+x.store.replaceAll(' ',''),x.item||'',x.tags||'',x.note].map(normOnce)].filter(Boolean).join(' ')
   Object.assign(x,placeProduct(x.name,x.item||x.ref?.group))
   // Drugstore flyers also carry toys and electronics.
   if(x.drug&&x.type==='Unsorted')return
@@ -994,7 +1050,7 @@ function rebuild(){
   listed.add(same)
   // BC shelf prices stay visible outside BC but rank after local offers.
   const away=!!x.bc&&!inBC(market)
-  add({ref:x,away,store:x.store,name:x.name,size:x.size,price:x.current,regular:x.regular>x.current?x.regular:null,
+  add({ref:x,away,...(x.sold&&{sold:x.sold}),store:x.store,name:x.name,size:x.size,price:x.current,regular:x.regular>x.current?x.regular:null,
    note:x.flyer?x.area:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online')+(x.area==='Canada'?'':' · '+x.area)+' · '+x.at.slice(0,10)})
  }
  applyBundles(catalog)
@@ -1262,7 +1318,11 @@ function chips(host,list,pick){
  host.replaceChildren(...list.map(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>pick(s);return b}))
  host.scrollLeft=0
 }
-const listChips=()=>chips($('addQuick'),suggest($('addItem').value),s=>{$('addItem').value=s;askSize(s)})
+// After a comma, suggestions finish the last item only.
+const listChips=()=>{
+ const typed=$('addItem').value,cut=typed.lastIndexOf(',')+1
+ chips($('addQuick'),suggest(typed.slice(cut)),s=>{if(cut){$('addItem').value=typed.slice(0,cut)+' '+s+', ';listChips();$('addItem').focus()}else{$('addItem').value=s;askSize(s)}})
+}
 function shopChips(){
  const typed=$('find').value,q=norm(typed),list=q?suggest(typed).filter(s=>norm(s)!==q):[]
  $('suggest').hidden=!list.length
@@ -1362,7 +1422,7 @@ function lookup(){
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
   const el=document.createElement('article')
   el.className='card'
-  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+(price==='Review'?price:priceText(x))+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)&&!(byWeight(x)&&x.sold==='lb')?unitLabel(unitInfoFor(x),x)+' · ':'')+esc(x.sold?x.note.replace('check quantity · ',''):x.note)+'</small>'
+  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+(price==='Review'?price:priceText(x))+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)&&!(byWeight(x)&&x.sold==='lb')?unitLabel(unitInfoFor(x),x)+' · ':'')+esc(shortDates(x.sold?x.note.replace('check quantity · ',''):x.note))+'</small>'
   const amount=amountNote(x)
   if(amount){const tip=document.createElement('small');tip.className='unsure';tip.textContent=amount;el.append(tip)}
   const extra=saleNote(x)
@@ -1471,11 +1531,12 @@ function pricesChanged(){
  if(needs.some(x=>!x.have&&!x.picked))needTimer=setTimeout(renderNeeds,250)
 }
 function closeAsk(){$('ask').hidden=true;$('askSizes').replaceChildren();$('askBrand').replaceChildren()}
+function readItem(text){const given=packageMeasure(text);return {given,want:titled(given?text.replace(/\b(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|pack|pk|ct|count)\b/ig,' ').replace(/\s+/g,' ').trim():text)}}
 // Type an item, pick a flavour if it comes in several, then pick a size.
 function askSize(raw){
  // "milk 4 L" already says the size.
- const text=raw.trim().replace(/\s+/g,' '),given=packageMeasure(text)
- let want=titled(given?text.replace(/\b(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|pack|pk|ct|count)\b/ig,' ').replace(/\s+/g,' ').trim():text)
+ const text=raw.trim().replace(/\s+/g,' ')
+ let {want,given}=readItem(text)
  if(!norm(want))return
  // Named a brand? Start on it alone. Otherwise offer the brands stores really have.
  const named=brandsIn(want)[0]||''
@@ -1521,7 +1582,25 @@ function askSize(raw){
  }
  flavourStep(10)
 }
-$('addForm').onsubmit=e=>{e.preventDefault();if($('addItem').value.trim())askSize($('addItem').value);else $('addItem').focus()}
+// "milk, eggs, bread" or a pasted list adds everything at once, in any size.
+function addMany(parts){
+ let added=0
+ for(const part of parts.slice(0,60)){
+  const text=part.replace(/^(?:[\s\-*•·☐✓]|\[[ x]?\]|\d+[.)]\s)+/i,'').replace(/\s+/g,' ').trim().slice(0,60),{want,given}=readItem(text)
+  if(!norm(want))continue
+  const item={want,size:given?sizeOf({name:text,price:1}):null,...(brandsIn(want).length&&{strict:true})}
+  if(basketLine(item))continue
+  basket.push({...item,n:1});keepRecent(want);added++
+ }
+ $('addItem').value='';closeAsk();listChips();saveBasket()
+ say(added?'Added '+added+(added===1?' item':' items')+'. Open one to choose its size or brand.':'Those are already on your list.')
+}
+const splitItems=text=>text.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean)
+$('addItem').onpaste=e=>{
+ const text=e.clipboardData?.getData('text')||'',parts=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+ if(parts.length>1){e.preventDefault();addMany(parts)}
+}
+$('addForm').onsubmit=e=>{e.preventDefault();const parts=splitItems($('addItem').value);if(parts.length>1)addMany(parts);else if(parts.length)askSize(parts[0].slice(0,60));else $('addItem').focus()}
 $('addItem').oninput=()=>{closeAsk();listChips()}
 // "See options" lets one product take the place of a general item.
 let swapping=null
@@ -1556,7 +1635,7 @@ function undoRemove(){
 function setAmount(x,n){
  const line=basketLine(x)
  if(n<1){if(line)removeLines([line]);return}
- if(line)line.n=Math.min(99,n)
+ if(line){line.n=Math.min(99,n);delete line.got}
  else if(x.want)basket.unshift({want:x.want,...(x.flavour&&{flavour:x.flavour}),...(x.brand&&{brand:x.brand}),...(typeof x.strict==='boolean'&&{strict:x.strict}),size:x.size,n})
  else basket.unshift({store:x.store,name:x.name,price:x.price>0?x.price:null,note:x.note||'',n,...(x.sold&&{sold:x.sold}),...(x.find&&{find:x.find}),...(x.from&&{from:x.from}),...(typeof x.strict==='boolean'&&{strict:x.strict})})
  if(n===1&&!line&&which>=0&&needs[which]){needs[which].picked=true;needs[which].pick=x.want?null:x;which=-1;renderNeeds()}
@@ -1574,7 +1653,10 @@ function stepper(x){
  box.className='stepper'
  const button=(text,label,n)=>{
   const b=document.createElement('button')
-  b.textContent=text
+  if(text==='−'&&n()<1){
+   label='Remove'
+   b.innerHTML='<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.2 stroke-linecap=round aria-hidden=true><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'
+  }else b.textContent=text
   b.setAttribute('aria-label',label+' '+x.name)
   b.onclick=()=>{setAmount(x,n());paint()}
   return b
@@ -1755,20 +1837,25 @@ function saveBasket(){
  try{localStorage.setItem(basketKey,JSON.stringify(basket))}catch{}
  drawBasket();refreshOrder()
 }
+$('clearGot').onclick=()=>removeLines(basket.filter(l=>l.got))
+$('untick').onclick=()=>{for(const l of basket)delete l.got;saveBasket()}
+$('goShop').onclick=()=>{$('feedback').textContent='';go('trip');scrollTo(0,0)}
 const priceDay=x=>new Date(x.ref.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})
 const rowNote=r=>[r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
 function itemCard(line,shown,pick){
- const {info,diets,need,rows,type,brands}=shown,key=lineKey(line),open=opened.has(key),card=el('div','item'),top=el('div','row'),text=el('div','grow')
+ const {info,diets,need,rows,type,brands}=shown,key=lineKey(line),open=opened.has(key),card=el('div','item'+(line.got?' got':'')),top=el('div','row'),text=el('div','grow')
  const best=rows.find(r=>r.cost&&!r.skip)
  text.append(el('b','',line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name))
  const about=!info.size&&need?(need.lb?'Compared per lb':'Comparing about '+sizeName(need)):''
- text.append(el('small','',best?about:rows.some(r=>r.ships&&r.cost)?'Only found at stores that ship to you.':'No price found that fits. Try the switches below or another size.'))
+ text.append(el('small','',line.got?'In your cart':best?about:holding?'Checking prices…':rows.some(r=>r.ships&&r.cost)?'Only found at stores that ship to you.':'No price found that fits. Try the switches below or another size.'))
+ const more=()=>{open?opened.delete(key):opened.add(key);drawBasket()},see=act(open?'Close ▴':'See all '+rows.length+(rows.length===1?' price':' prices')+' ▾',more,'linky')
+ see.setAttribute('aria-expanded',open);if(rows.length||open)text.append(see)
  top.append(photoBox((pick||best||rows[0])?.x||placeProduct(info.product||info.want)),text,stepper({...line,name:line.want||line.name}))
  card.append(top)
  if(rows.length&&!open){
   const strip=el('div','strip prices')
   for(const r of rows.slice(0,8)){
-   const b=act('',()=>{open?opened.delete(key):opened.add(key);drawBasket()},'banner'+(r===best?' low':'')+(r.skip||!r.cost?' faint':''))
+   const b=act('',more,'banner'+(r===best?' low':'')+(r.skip||!r.cost?' faint':''))
    b.append(el('b','',money(r.cost||r.x.price)+(r.unsure?'*':'')),el('span','',r.store))
    if(r.x.next)b.append(el('span','','Starts '+r.x.next))
    if(r.x.away)b.append(el('span','','BC price'))
@@ -1780,8 +1867,7 @@ function itemCard(line,shown,pick){
  if(info.brand||info.product)bar.append(tick(info.brand?'Only '+info.brand:'Only this product',info.strict,on=>{line.strict=on;saveBasket()}))
  for(const d of offered.filter(d=>open||prefs.diets.includes(d)||line.diets?.[d]))
   bar.append(tick(dietRules[d].name,diets.includes(d),on=>{line.diets={...line.diets,[d]:on};saveBasket()}))
- bar.append(act(open?'Close':'See all '+rows.length+(rows.length===1?' price':' prices'),()=>{open?opened.delete(key):opened.add(key);drawBasket()},'tiny'))
- if(!open)card.append(bar)
+ if(!open){if(bar.childNodes.length)card.append(bar)}
  else{
   const more=el('div','shops')
   for(const r of rows){
@@ -1791,6 +1877,14 @@ function itemCard(line,shown,pick){
    more.append(l)
   }
   if(!rows.length)more.append(el('small','','Nothing listed right now.'))
+  const sizes=line.want?sizesFor(line.want,line.flavour):[]
+  if(sizes.length){
+   if(line.size&&!sizes.some(s=>sizeName(s)===sizeName(line.size)))sizes.unshift(line.size)
+   const l=el('label','','Size '),s=el('select')
+   s.append(new Option('Any size',''),...sizes.map(z=>new Option(sizeName(z),sizeName(z))));s.value=line.size?sizeName(line.size):''
+   s.onchange=()=>resize(line,sizes.find(z=>sizeName(z)===s.value)||null)
+   l.append(s);more.append(l)
+  }
   if(line.want&&!brandsIn(line.want).length&&brands.length){
    const l=el('label','','Brand '),s=el('select')
    s.append(new Option('Any brand',''),...brands.map(b=>new Option(b,b)));s.value=line.brand||''
@@ -1801,22 +1895,39 @@ function itemCard(line,shown,pick){
   if(line.want)more.append(act('Pick an exact product',()=>seeOptions(line),'tiny'))
   card.append(more,bar)
  }
- const off=act('Remove',()=>removeLines([line]),'tiny remove')
- off.setAttribute('aria-label','Remove '+(line.want?itemName(line):line.name))
- bar.append(off)
+ if(open){
+  const off=act('Remove',()=>removeLines([line]),'tiny remove')
+  off.setAttribute('aria-label','Remove '+(line.want?itemName(line):line.name))
+  bar.append(off)
+ }
  return card
 }
+// Changes the size of an item already on the list. Two lines that end up the same become one.
+function resize(line,size){
+ opened.delete(lineKey(line))
+ const twin=basketLine({...line,size})
+ if(twin&&twin!==line){twin.n=Math.min(99,twin.n+line.n);basket=basket.filter(b=>b!==line);opened.add(lineKey(twin))}
+ else{line.size=size;opened.add(lineKey(line))}
+ saveBasket()
+}
 function tripLine(line,r,vague){
- const l=el('div','line row'),t=el('div','grow')
- t.append(el('b','',(line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name)))
+ const l=act('',()=>{if(line.got)delete line.got;else line.got=true;saveBasket();$('tripBody').querySelectorAll('.pickRow')[at()]?.focus({preventScroll:true})},'pickRow'),t=el('span','grow'),at=()=>basket.indexOf(line)<0?-1:[...$('tripBody').querySelectorAll('.pickRow')].findIndex(b=>b.line===line)
+ l.line=line;l.setAttribute('role','checkbox');l.setAttribute('aria-checked',!!line.got)
+ l.append(el('i','',line.got?'✓':''))
+ t.append(el('b','',(line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name)+(r&&r.loose&&line.n>1?' × '+line.n:'')))
  t.append(el('small','',r?(r.loose?'':r.k+' × ')+r.x.name+(r.x.next?' · starts '+r.x.next:'')+(r.x.away?' · BC price':'')+(r.unsure?' · size not listed':''):vague?vague.store+' lists '+vague.x.name+' at '+priceText(vague.x)+(vague.kind?', a different kind':', size unknown')+'. Not counted.':'No price listed'))
  l.append(t,el('b','',r?money(r.cost):'–'))
  return l
 }
 function drawTrip(plan){
  const {cheap,stores,one}=plan,all=basket.length,host=$('tripBody')
- $('trip').hidden=!all
+ $('trip').hidden=$('order').hidden=!all;$('tripEmpty').hidden=!!all
  if(!all)return
+ const got=basket.filter(l=>l.got)
+ $('tripDone').hidden=!got.length
+ $('tripGot').textContent=got.length===all?'All '+all+' items are in your cart.':got.length+' of '+all+' in your cart'
+ $('tripMeter').style.width=got.length*100/all+'%'
+ $('clearGot').textContent=got.length===all?'Done, clear my list':'Remove ticked items'
  $('planCheap').classList.toggle('on',prefs.plan!=='one');$('planOne').classList.toggle('on',prefs.plan==='one')
  $('planCheap').setAttribute('aria-pressed',prefs.plan!=='one');$('planOne').setAttribute('aria-pressed',prefs.plan==='one')
  const full=stores.filter(s=>s.found===all),stops=n=>n+(n===1?' stop':' stops'),group=(store,lines)=>{
@@ -1853,13 +1964,17 @@ function drawPrefs(){
  const names=[...new Set(catalog.filter(x=>x.price>0&&!x.preview).map(x=>x.store))].filter(s=>!shipsOnly.has(s)).sort()
  $('prefStores').replaceChildren(...names.map(s=>tick(s,!prefs.skip.includes(s),on=>setPrefs({skip:on?prefs.skip.filter(x=>x!==s):[...prefs.skip,s]}))))
  const said=[...prefs.diets.map(d=>dietRules[d].name),prefs.loyal?'My brands only':'',prefs.skip.length?prefs.skip.length+(prefs.skip.length===1?' store':' stores')+' left out':''].filter(Boolean)
- $('prefSaid').textContent=said.length?said.join(' · '):'Any brand, no food preferences'
+ $('prefSaid').textContent=said.join(' · ')
 }
 function drawBasket(){
  const items=basket.reduce((n,x)=>n+x.n,0),plan=shoppingPlan()
  $('badge').hidden=!items;$('badge').textContent=items
- $('savedTotal').textContent=items&&plan.total?money(plan.total):''
- if(!items)$('saved').innerHTML='<p class=sub>Your list is empty. Search for something you need and you’ll see its price at every store.</p>'
+ $('savedTotal').textContent=items&&!holding&&plan.total?money(plan.total):''
+ $('goShop').hidden=!items
+ const found=plan.picks.filter(Boolean).length,stops=new Set(plan.picks.filter(Boolean).map(r=>r.store)).size
+ $('goShopSaid').textContent=holding?'Checking prices…':!found?'No prices yet':(stops===1?plan.picks.find(Boolean).store:stops+' stores')+(found<basket.length?' · '+found+' of '+basket.length+' priced':'')
+ document.body.classList.toggle('totalled',view==='list'&&!!items)
+ if(!items)$('saved').innerHTML='<p class=sub>Your list is empty. Type what you need above and you’ll see its price at every store. You can add several at once: milk, eggs, bread.</p>'
  else{
   // Keep each price strip where it was scrolled to.
   const at=[...document.querySelectorAll('#saved .prices')].map(e=>e.scrollLeft)
@@ -1869,7 +1984,8 @@ function drawBasket(){
  if(removed){
   const bar=el('div','undo');bar.setAttribute('role','status');bar.append(el('span','',removed.text),act('Undo',undoRemove,'tiny'))
   $('saved').insertBefore(bar,items?$('saved').children[removed.at]||null:$('saved').firstChild)
- }
+  const again=bar.cloneNode(true);again.lastChild.onclick=undoRemove;$('tripUndo').replaceChildren(again)
+ }else $('tripUndo').replaceChildren()
  if(basket.length>1)$('saved').append(act('Remove all items',()=>removeLines(basket.slice()),'tiny'))
  drawTrip(plan)
  fillPhotos();chaseSoon()
@@ -1895,13 +2011,15 @@ function track(){
 addEventListener('popstate',e=>{
  const s=e.state
  if(!s||s.view===undefined)return
- restoring=true
+ restoring=true;clearTimeout(typing)
  try{aisle=s.aisle;type=s.type;limit=35;wideQuery=null;$('find').value=s.q;go(s.view);lookup()}finally{restoring=false}
 })
 function go(name){
  view=name
+ if(name==='shop'&&stale){stale=false;lookup()}
  for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view
  for(const b of document.querySelectorAll('[data-go]')){b.classList.toggle('on',b.dataset.go===view);b.setAttribute('aria-current',b.dataset.go===view?'page':'false')}
+ document.body.classList.toggle('totalled',view==='list'&&basket.length>0)
  track()
 }
 function reveal(id){
@@ -1911,7 +2029,7 @@ function reveal(id){
  el.scrollIntoView({block:'start'})
  if(el.matches('input'))el.focus()
 }
-for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{if(b.dataset.go==='shop'&&view==='shop')goHome();else{swapping=null;go(b.dataset.go);scrollTo(0,0)}}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{if(b.dataset.go==='shop'&&view==='shop')goHome();else{swapping=null;$('feedback').textContent='';go(b.dataset.go);scrollTo(0,0)}}
 $('title').onclick=()=>{swapping=null;go('list');scrollTo(0,0)}
 // The same item is often listed twice, once with its size repeated: "Cola 2l" and "Cola 2l 2 L".
 const sizeWord=/^(?:\d+[a-z]*|x|ml|l|kg|g|gram|lbs?|oz|ct|count|pack|each|ea|large|medium|small|xl|jumbo|s|m|size|eggs)$/
@@ -2012,7 +2130,7 @@ function setArea(m){
  aisle=type=''
  searched=[]
  market=m
- useReports()
+ quiet=true;useReports();quiet=false
  rows=m.postal==='T2G0G1'&&m.at===originalTime?initial.slice():m.live?[]:stocked.slice()
  excluded.clear();cart=[];unpriced=[];reviewing=-1;which=-1;needs.forEach(x=>x.picked=false);renderNeeds()
  $('editor').open=false;$('edit').reset();$('search').value='';$('chain').selectedIndex=0
@@ -2025,6 +2143,7 @@ const originalTime=market.at
 function canSwitch(){return !(cart.length||unpriced.length)||confirm('Changing areas clears your current basket. Continue?')}
 const areaOf=m=>m.area||m.postal
 $('area').onchange=async e=>{
+ holding=false
  const area=e.target.value,back=()=>{e.target.value=areaOf(market)}
  if(!canSwitch())return back()
  if(!regional){
@@ -2174,7 +2293,10 @@ $('openMap').onclick=async()=>{
  finally{$('openMap').disabled=false}
 }
 $('radius').onchange=()=>{if(!here&&+$('radius').value){$('radius').value='0';say('Enter your postal code first.')}update()}
-$('find').oninput=$('chain').onchange=$('priceKind').onchange=()=>{limit=35;wideQuery=null;swapping=null;lookup()}
+let typing
+$('chain').onchange=$('priceKind').onchange=()=>{clearTimeout(typing);limit=35;wideQuery=null;swapping=null;lookup()}
+// Wait for a short pause, so typing stays smooth on slower phones.
+$('find').oninput=()=>{clearTimeout(typing);typing=setTimeout($('chain').onchange,110)}
 $('find').onkeydown=e=>{if(e.key==='Enter')$('find').blur()}
 $('notice').hidden=true
 function showConnection(){
@@ -2429,9 +2551,12 @@ const otherUses={
  oat:'milk drink cookie bar cereal'
 }
 const exclusions=Object.fromEntries(Object.entries(otherUses).map(([k,v])=>[k,new Set(tokens(v))]))
+// Names repeat across rebuilds, so each is read once.
+const remembered=make=>{const seen=new Map();return s=>{let v=seen.get(s);if(v===undefined){if(seen.size>80000)seen.clear();v=make(s);seen.set(s,v)}return v}}
+const normOnce=remembered(norm),wordsOnce=remembered(s=>new Set(tokens(s))),storeWords=remembered(s=>[...tokens(s),norm(s).replaceAll(' ','')])
 function indexProduct(x){
- x.words=new Set(tokens(x.name+' '+(x.item||'')+' '+(x.tags||'')))
- x.keys=new Set([...x.words,...tokens(x.store),norm(x.store).replaceAll(' ','')])
+ x.words=wordsOnce(x.name+' '+(x.item||'')+' '+(x.tags||''))
+ x.keys=new Set([...x.words,...storeWords(x.store)])
 }
 // typing=true treats the last word as unfinished, so "gala ap" finds Gala apples.
 function productMatcher(query,typing=false){
@@ -2536,6 +2661,7 @@ const aisleRules=[
  ['Snacks & sweets','Bars & snack packs','protein .*(?:bar|donut|pastry)|bar cinnamon'],
  ['Snacks & sweets','Chips, popcorn & pretzels','(?:potato|kettle|tortilla|pita|lentil|chickpea|banana|pop) ?chip|popchip|kettle (?:chip|food|cooked|brand)|popcorn|pretzel(?! bar)'],
  ['Snacks & sweets','Crackers','table water cracker'],
+ ['Snacks & sweets','Chips, popcorn & pretzels','(?:cheese|cheddar) (?:\\w+ )?(?:crunchie|crunchy|puff|twist|popcorn|stick snack)(?! .*pastry)'],
  ['Snacks & sweets','Chocolate','(?:dark|milk|white) chocolate (?:\\w+ )*(?:bar|sea salt|almond)|chocolate bar'],
  ['Snacks & sweets','Nuts & dried fruit','planter(?= .*(?:nut|cashew|almond|pecan|peanut|pistachio))'],
  ['Drinks','Energy & sports drinks','energy drink|sparkling energy'],
@@ -2846,7 +2972,9 @@ const brandRules=brandNames.map(name=>{
 const brandCache=new Map()
 const brandName=b=>({Coke:'Coca-Cola',PC:"President's Choice",GoldEgg:'Gold Egg'})[b]||b
 // Checks one brand, so a search of every price stays quick.
-const hasBrand=(x,brand)=>{const text=x.first||norm(x.name);return brandRules.some(b=>brandName(b.name)===brand&&b.test.test(text))}
+const rulesFor=new Map()
+for(const b of brandRules)rulesFor.set(brandName(b.name),[...(rulesFor.get(brandName(b.name))||[]),b.test])
+const hasBrand=(x,brand)=>{const text=x.first||norm(x.name);return (rulesFor.get(brand)||[]).some(t=>t.test(text))}
 // Every brand a name mentions. A flyer line can cover two.
 function brandsIn(name){
  if(!brandCache.has(name)){
@@ -3140,13 +3268,22 @@ for(const select of document.querySelectorAll('.sortOffers')){
 }
 
 setup()
-showPrices()
-openRegional().then(restoreHere,restoreHere)
-loadShelf()
-$('bcBook').click()
-loadSharedPrices()
-loadCatalogue()
-loadCollected()
+track()
+async function settle(sources){
+ await Promise.race([Promise.allSettled(sources),new Promise(r=>setTimeout(r,7000))])
+ // Sort new names into aisles in short turns, so the page keeps responding.
+ const names=[...referencePrices().map(x=>[x.name,x.group]),...market.offers.map(x=>[x[1]]),...(market.upcoming||[]).map(x=>[x[1]])]
+ for(let i=0,turn=performance.now();holding&&i<names.length;i++){
+  placeProduct(names[i][0],names[i][1]);normOnce(names[i][0]);wordsOnce(names[i][0]+'  ')
+  if(performance.now()-turn>24){await new Promise(r=>setTimeout(r));turn=performance.now()}
+ }
+ holding=false;refSources=[];showPrices()
+ clearTimeout(answerTimer);await new Promise(r=>setTimeout(r))
+ drawBasket();refreshOrder()
+ $('fresh').hidden=true
+}
+settle([openRegional().then(restoreHere,restoreHere),loadShelf(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
+if('serviceWorker' in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})
 checkWorker()
 drawPrefs();drawBasket()
 </script></html>
