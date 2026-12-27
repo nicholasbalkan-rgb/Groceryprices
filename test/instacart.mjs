@@ -38,7 +38,7 @@ test('one product keeps the price of every store that sells it',()=>{
  assert.deepEqual([...page.hits(data,{store:'B'})],[0,1])
 })
 test('the shelf keeps products out of the wrong aisle',()=>{
- for(const [name,shelf,kind] of [["Amy's Kitchen Cheese Enchilada, 255 g",'frozen','Frozen|Meals & entrees'],['Olympic Organic Milk 2% Jug, 4 L','dairy','Dairy & eggs|Milk'],
+ for(const [name,shelf,kind] of [["Amy's Kitchen Cheese Enchilada, 255 g",'frozen','Frozen|Meals & entrees'],['Olympic Organic Milk 2% Jug, 4 L','dairy','Dairy & eggs|Milk'],['Thai Kitchen Unsweetened Coconut Milk, 750 mL','dairy','Pantry|Canned fruit & coconut milk'],['Maison Riviera Plain Coconut Milk Kefir, 946 mL','dairy','Dairy & eggs|Yogurt'],
   ['Lucerne 18% Coffee Cream, 1 L','dairy','Dairy & eggs|Cream & coffee creamer'],['Hot White Cheddar Cheese Mashed Potatoes','3095-prepared-foods','Deli & prepared|Party trays & ready meals'],
   ['Hot White Cheddar Cheese','dairy','Dairy & eggs|Cheese'],['Non-Stick Frying Pan','kitchen-supplies',null]])assert.equal(placeListing([name,shelf]),kind,name)
 })

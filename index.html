@@ -1462,14 +1462,17 @@ let wordCount=new Map()
 const changers=new Set(tokens('juice sauce soup broth dumpling wonton gel flake powder sundried dried sprouting sprout seed flavour flavor flavoured flavored cartridge pizza bites snack drink drops beverage tea bar cookie cereal mayo mayonnaise spread jelly jam syrup candy cracker chip crisp dip burger nugget pop pocket bread mix seasoning cleaner punch treat dressing rub marinade noodle perogies roll wrap bagel cake pie muffin pudding yogurt kit paste puree ramen pretzel popcorn sandwich bbq mustard ham cutlets cutlettes bacon ravioli salad chai extract concentrate tomato chicken sausage lotion shampoo soap margarine smoothie jerky blend slice helper leaf leaves oil winegum'))
 // Words that do the same in front of it ("stuffed chicken", "iced tea").
 const fronts=new Set(tokens('stuffed breaded smoked deli shaved dried sundried flavoured flavored sprouting sparkling iced energy imitation cooked roasted instant mini sauce mustard cleaner drops toast syrup latte protein pasta spread bar pancake drink milked gummies cake'))
-const variants={milk:'chocolate strawberry vanilla banana goat butter sheep',pepper:'black cayenne ground white lemon peppercorn',onion:'diced',egg:'quail duck liquid',potato:'sweet',water:'coconut flavoured tonic',tea:'iced ice kombucha chocolate cocoa',gum:'wine coconut',almond:'butter milked',cashew:'butter milked goodday',juice:'punch lemonade fruitopia cocktail',yogurt:'kefir lassi',coffee:'latte mocha cappuccino frappe',chip:'ahoy',rice:'cauliflower',chicken:'butter',lemon:'pure',grape:'pure',breast:'strip deli sliced',beef:'plant'}
+const variants={milk:'chocolate strawberry vanilla banana goat butter sheep bean coconut pea taro melon fig flavoured flavored',lettuce:'stem',pepper:'black cayenne ground white lemon peppercorn',onion:'diced',egg:'quail duck liquid',potato:'sweet',water:'coconut flavoured tonic',tea:'iced ice kombucha chocolate cocoa',gum:'wine coconut',almond:'butter milked',cashew:'butter milked goodday',juice:'punch lemonade fruitopia cocktail',yogurt:'kefir lassi',coffee:'latte mocha cappuccino frappe',chip:'ahoy',rice:'cauliflower',chicken:'butter',lemon:'pure',grape:'pure',breast:'strip deli sliced',beef:'plant'}
 // Recipe staples that stores label in many ways. "White sugar" is any plain sugar, "active dry yeast" is any baking yeast,
 // and "dried thyme" is the jar, not the plant or a scented soap.
 const herbs='allspice anise basil caraway cardamom cayenne cinnamon clove coriander cumin dill fennel fenugreek marjoram mint nutmeg oregano paprika parsley rosemary saffron sage sumac tarragon thyme turmeric chive ginger garlic onion mustard'.split(' ')
 const alsoFresh=new Set('ginger garlic onion mustard fennel mint chive'.split(' '))
 const stapleRules=[
+ [/^(?:(?:extra|virgin|pure|light) )*olive oil$/,/olive\b.*\boil/,/tomato|tuna|sardine|anchov|mussel|oyster|mayo|chip|cracker|bread|spread|margarine|blend|canola|vegetable oil|soap|popcorn|garlic|basil|pepper/,['Oils & vinegar']],
+ [/^honey$/,/honey/,/graham|crumb|bread|oat|dew|grain|loaf|roll|chicken|ham|mustard|garlic|drink|tea|syrup|yuzu|citron|lemonade|sauce|sparkling|mango|teriyaki|royal jelly|candy/,['Honey & syrup']],
+ [/^corn ?starch$/,/corn ?starch/,/bihon|noodle|stick|vermicelli/,['Baking supplies']],
  [/^(?:plain |regular )?(?:white|granulated|granulated white|white granulated|caster|castor|superfine) sugar$/,/sugar/,/brown|icing|coconut|demerara|turbinado|yellow|golden|raw|date|maple|palm|vanilla|stevia|splenda|sweetener|substitute|cube|syrup|free|low|pea|snap|paper|storage|bar|rimmer|glaze|box|organic|twin|scrub|bite|quaker|tomato|cinnamon|melon|zero|cranberry|spice/,['Flour & sugar']],
- [/^(?:(?:active|instant|quick rise|quick|rapid rise|rapid|fast rising|bread machine|bread|baking|traditional|dry|dried|active dry|instant dry) )*yeast$/,/yeast/,/nutritional|brewer|candida|control|protein|booster|vitamin|b12/,['Baking supplies']],
+ [/^(?:(?:active|instant|quick rise|quick|rapid rise|rapid|fast rising|bread machine|bread|baking|traditional|dry|dried|active dry|instant dry) )*yeast$/,/yeast/,/nutritional|brewer|wine|beer|candida|control|protein|booster|vitamin|b12/,['Baking supplies']],
  [/^(?:(?:crushed|dried|hot) )*(?:(?:red pepper|red chill?i|chill?i|hot pepper|chill?i pepper|red chill?i pepper) flake|red pepper)$/,/(?:crushed|flaked?).*(?:chill?i|pepper)|(?:chill?i|pepper).*(?:flake|crushed)/,/jalapeno|calabria|tuna|salmon|sauce/,['Spices & seasoning'],/^(?:red pepper)$/],
  [/^(?:ground |fresh ground |freshly ground |cracked |whole |freshly cracked )*(?:black )?(?:pepper|peppercorn)$/,/black.*pepper|pepper.*black/,/salt|lemon|garlic|jerky|chip|snack|sauce/,['Spices & seasoning'],/^pepper$/],
  [/^(?:dried |whole |fresh )*bay lea(?:f|ve)$/,/\bbay\b/,/soap|candle|old bay/,['Spices & seasoning']],
@@ -1509,6 +1512,11 @@ function closeness(x,texts){
  if(x.wanted)return 0
  const staple=stapleFor(texts[0]||'')
  if(staple?.types.includes(x.type)&&staple.test(x))return 0
+ // Honey bread is not honey, so it waits behind the honey itself.
+ if(staple)return Math.max(1,otherwise(x,texts))
+ return otherwise(x,texts)
+}
+function otherwise(x,texts){
  const brand=brandOf(texts[0]||'')
  if(brand)return x.type===brand.type?0:1
  // A search that is only a brand wants all of it: "PEPSI SOFT DRINKS" is as much Pepsi as "Pepsi Cola".
@@ -2927,6 +2935,9 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
+ ['Dairy & eggs','Butter & margarine','goat milk butter'],
+ ['Dairy & eggs','Plant-based milk','coconut milk (?:\\S+ )?(?:beverage|drink)|(?:black|red|mung|soy|green|walnut) ?bean milk|pea milk|milked (?:oat|almond|cashew|walnut)|(?:walnut|peanut|quinoa|sesame|hemp|macadamia|pistachio) milk(?! tea| choc)'],
+ ['Frozen','Meals & entrees','paneer (?:butter masala|makhani|tikka)(?!.* samosa)'],
  ['Pantry','Sauces & condiments','mayonnaise'],
  ['Snacks & sweets','Cookies & biscuits','chips? ahoy|oreo (?:\\S+ ){0,6}cookies?(?! kit| crumb)'],
  ['Drinks','Energy & sports drinks','gatorade|powerade|sports? drink'],
@@ -3342,7 +3353,7 @@ const flavourLists={
  spread:"Herb & garlic:(?:herbs? (?:and )?garlic|garlic (?:and )?herbs?)|Chive & onion:(?:chives? (?:and )?onion|onion (?:and )?chives?)|Pepper & garlic:pepper (?:and )?garlic|Roasted garlic:(?:roasted )?garlic|Roasted red pepper:(?:roasted )?red pepper|Jalapeño:jalapeno|Smoked salmon:(?:smoked )?salmon|Dill:dill|Spinach:spinach|French onion:french onion|Strawberry:strawberry|Pineapple:pineapple|Blueberry:blueberry|Lemon:lemon|Beet:beet|=Original:original|=Original:classic|=Original:plain",
 cheese:"Cheddar:(?:old |mild |medium |sharp |white |aged )*cheddar|Mozzarella:mozzarella|Parmesan:parm(?:esan|igiano)\\w*|Feta:feta|Marble:marble|Gouda:gouda|Swiss:(?:swiss|emmental)|Havarti:havarti|Brie or camembert:(?:brie|camembert)|Cream cheese:cream cheese|Cottage:cottage|Ricotta:ricotta|Goat:goat|Monterey jack:(?:monterey )?jack|Tex mex:tex mex|Provolone:provolone|Blue:blue|Paneer:paneer|Halloumi:hallou?mi?|Bocconcini:bocconcini|Slices:(?:single|slice)",
  bread:"Whole wheat:(?:whole wheat|whole ?grain wheat)|Multigrain:(?:multi ?grain|12 grain|14 grain|whole ?grain|ancient grain)|Rye:(?:rye|pumpernickel)|Sourdough:sourdough|Garlic:garlic|Raisin:raisin|Gluten free:gluten free|Potato:potato|Flax:flax|White:white",
- milk:"Lactose free:lactose free|Chocolate:chocolate|2%:2|1%:1|Skim:(?:skim|0|fat free)|Homo 3.25%:(?:homo\\w*|whole|3 25|3 8|3 5)",
+ milk:"Lactose free:lactose free|Chocolate:chocolate|2%:2pct|1%:1pct|Skim:(?:skim|0pct|fat free)|Homo 3.25%:(?:homo\\w*|whole|3[ .]\\d+pct|3 25|3 8)",
  rice:"Basmati:basmati|Jasmine:jasmine|Brown:brown|Long grain:long grain|Sushi or calrose:(?:sushi|calrose|kokuho|botan)|Arborio:arborio|Wild:wild|Instant:(?:instant|minute)",
  shape:"Spaghetti:spaghett\\w*|Penne:penne|Fusilli:(?:fusilli|rotini)|Macaroni:(?:macaroni|elbow)|Lasagna:lasagn\\w*|Linguine:linguin\\w*|Fettuccine:fett\\w*|Rigatoni:rigatoni|Farfalle:(?:farfalle|bow tie)|Orzo:orzo|Shells:shell",
  coffee:"K-Cups or pods:(?:k cup|pod|t disc|tassimo|keurig|nespresso|single serve|capsule)|Instant:(?:instant|nescafe)|Whole bean:(?:whole )?bean|Ground:ground",
@@ -3367,7 +3378,9 @@ const flavourCache=new Map()
 function flavoursIn(name,group){
  const key=group+'|'+name
  if(flavourCache.has(key))return flavourCache.get(key)
- let text=' '+norm(name).replace(/\borange crush crush\b/,'crush')+' ',found=[]
+ // "2 L" is a size and "2%" is a fat content, so keep the percent sign as a word. "1, 2%" names both.
+ const said=group!=='milk'?name:String(name).replace(/(\d)\s*(?:,|\/|&|-|\bor\b|\band\b)\s*(?=(?:\d\s*(?:,|\/|&|-|or|and)\s*)*\d(?:\.\d+)?\s*%)/gi,'$1pct ').replace(/(\d)\s*%/g,'$1pct ').replace(/(^| )([012]) (?=(?:partly|skim|milk)\b)/gi,'$1$2pct ')
+ let text=' '+norm(said).replace(/\borange crush crush\b/,'crush')+' ',found=[]
  if(/ (?:any|all|assorted|selected|various) (?:variet|flavou?r)/.test(text))found=['all']
  else if(/ (?:variety|assorted|multi ?pack|mixed pack)/.test(text))found=['Variety pack']
  else for(const f of flavourLists[group]||[]){

@@ -28,6 +28,18 @@ test('staples accept the names stores use',()=>{
  assert.ok(ok('red pepper flakes','Great Value Crushed Chili Peppers 100 G'))
  for(const q of ['garlic','ginger','red pepper','pepper','milk','basil pesto'])assert.equal(page.staple(q),null,q)
 })
+test('a percent is not mistaken for a size',()=>{
+ for(const [name,want] of [['Yin On Sweetened Black Bean Milk, 2 L',[]],['Natrel Fine Filtered 2% Milk 2 L',['2%']],['Beatrice Homogenized Milk 3.25%, 1 L',['Homo 3.25%']],['Neilson 2% Fresh Partly Skimmed Milk, 1 L',['2%']],
+  ['Beatrice Skim Milk 0%, 1 L',['Skim']],['Beatrice Milk 1%, 2 L',['1%']],['Lucerne Milk Skim, 1% or 2%, 4 L',['2%','1%','Skim']],['DAIRYLAND MILK 1%, 2%, 3.25%, 4 L',['2%','1%','Homo 3.25%']]])
+  assert.deepEqual([...page.flavours(name,'milk')].sort(),[...want].sort(),name)
+})
+test('honey, olive oil and corn starch are not foods that only mention them',()=>{
+ const ok=(q,name)=>page.staple(q).test({name,type:page.staple(q).types[0]})
+ assert.ok(ok('honey','Billybee Pure Natural Honey, 1 kg'));assert.ok(!ok('honey','Great Value Honey Graham Crumbs 1 Kg'))
+ assert.ok(ok('olive oil','Gallo Extra Virgin Olive Oil, 750 mL'));assert.ok(!ok('olive oil','Stewed Tomatoes Garlic & Olive Oil, 540 mL'))
+ assert.ok(ok('cornstarch','Kingsford Corn Starch, 454 g'));assert.ok(!ok('cornstarch','Super Q Golden Bihon Cornstarch Sticks, 454 g'))
+ assert.ok(!ok('yeast','Panda Wine Yeast, 142 g'))
+})
 test('flavours are read from product names',()=>{
  for(const [name,group,want] of [["Lay's Potato Chips - Salt & Vinegar - 235g",'chips',['Salt & vinegar']],["Lay's Sour Cream and Onion Flavoured Potato Chips",'chips',['Sour cream & onion']],
   ["Lay's Classic Potato Chips 235 G",'chips',['Original']],['Doritos Cool Ranch Tortilla Chips','chips',['Ranch']],["LAY'S POTATO CHIPS, 177-235 G",'chips',[]],

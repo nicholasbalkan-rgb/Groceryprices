@@ -52,6 +52,7 @@ test('products land in the right aisle and type',()=>{
   ['Lactantia Salted Butter 454 g','Dairy & eggs','Butter & margarine'],
   ['Triple A Cheese Sour Cream 14% 454mL','Dairy & eggs','Sour cream'],
   ['LACTANTIA LACTOSE FREE MILK, 2 L','Dairy & eggs','Milk'],
+  ['Yin On Sweetened Black Bean Milk, 2 L','Dairy & eggs','Plant-based milk'],['Ripple Pea Milk Original Unsweetened, 1.42 L','Dairy & eggs','Plant-based milk'],
   ['Valley Selections Cheddar Pasta With Vegetables','Pantry','Pasta, rice & noodles'],
   ['zzyzx','Other','Unsorted']
  ])assert.deepEqual({...place(name)},{aisle,type},name)
