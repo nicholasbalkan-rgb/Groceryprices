@@ -54,7 +54,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 .prices{margin-top:10px!important}.prices .banner{display:grid;gap:1px;text-align:left;border-radius:12px;padding:8px 12px;border-color:#dbe1d7;color:#183e35;font-weight:400}.prices .banner b{font-size:16px}.prices .banner span{font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis}.prices .banner .from,.from{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#50655d;max-width:none}.from.via{color:#0b5d2a}.from svg{width:13px;height:13px;flex:none}.prices .low{background:#e4f3cc;border-color:#7ea64a}.prices .faint{opacity:.62;border-style:dashed}
 .switches{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px}.switches .tiny{margin:0!important}.switches .tiny:nth-last-child(2){margin-left:auto!important}.remove{color:#9b2c1f;border-color:#e3c3bd}.undo{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1f6ed;border-radius:14px;padding:8px 12px;margin:10px 0;overflow-wrap:anywhere}.undo .tiny{margin:0!important;flex:none}.switch{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px}.switch input{flex:none;width:19px;height:19px;margin:0;accent-color:#115742}
 .shops{border-top:1px solid #e1e8df;margin-top:8px}.shops .row,#tripBody .row{flex-wrap:nowrap}.shops .grow,#tripBody .grow{min-width:0}.shops .name{display:block;font-size:14px;overflow-wrap:anywhere}.shops>label{display:block;margin:10px 0}.prefLine{display:flex;justify-content:space-between;align-items:center;gap:10px}.prefLine button{flex:none}
-.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.choice button{border-radius:14px;padding:12px 8px}.choice small{display:block;font-weight:400;color:inherit}.choice .on,.storeRow.on{background:#e4f3cc;border-color:#115742;color:#103e33}.tripHead{background:#f1f6ed;border-radius:14px;padding:12px;margin-bottom:8px}.tripHead .cost{font-size:22px;margin-right:10px}.tripHead small{display:block}
+#tripStops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}#tripStops button{border-radius:14px;padding:10px 4px;min-width:0}#tripStops small{display:block;font-weight:400;color:inherit}#tripStops .on{background:#e4f3cc;border-color:#115742;color:#103e33}@media(min-width:760px){#tripStops{grid-template-columns:repeat(6,1fr)}}.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.choice button{border-radius:14px;padding:12px 8px}.choice small{display:block;font-weight:400;color:inherit}.choice .on,.storeRow.on{background:#e4f3cc;border-color:#115742;color:#103e33}.tripHead{background:#f1f6ed;border-radius:14px;padding:12px;margin-bottom:8px}.tripHead .cost{font-size:22px;margin-right:10px}.tripHead small{display:block}
 .storeList{display:grid;gap:8px;margin:10px 0}.storeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:10px 12px;font-weight:400}.storeRow small{display:block}.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:2px 14px;margin:6px 0}#prefs h3{margin:16px 0 4px}#askBrand:not(:empty){margin-top:12px;border-top:1px solid #d5e0cf;padding-top:8px}#askBrand select{margin-left:6px}
 #searchBar #suggest{margin:10px 0 0}#suggest[hidden]{display:none!important}#suggest button{font-size:14px;padding:8px 13px}
 #nearList .line{display:flex;justify-content:space-between;gap:12px}#nearList small{display:block}#nearList .km{white-space:nowrap;font-weight:600}#map{height:min(70vh,520px);border-radius:14px;overflow:hidden;background:#dfe9e4;z-index:0}#map .code{background:none;border:0;box-shadow:none;font:700 12px system-ui;color:#103e33;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}#map .code:before{display:none}#nearMe{flex:none;border-radius:18px;padding:8px 11px}header #area{min-width:0}#mapKey{display:block;margin:6px 0}#mapKey i{font-style:normal}
@@ -125,21 +125,21 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <div class=planForm><label>Weekly budget<span class=dollar>$<input id=planBudget type=number inputmode=decimal min=5 max=2000 step=5></span></label>
 <div class=count><span>Meals<small id=planDaily></small></span><span><button id=planMealsLess type=button aria-label="Fewer meals">−</button><b id=planMealsN role=status></b><button id=planMealsMore type=button aria-label="More meals">+</button></span></div>
 <div class=count><span>People</span><span><button id=planPeopleLess type=button aria-label="Fewer people">−</button><b id=planPeopleN role=status></b><button id=planPeopleMore type=button aria-label="More people">+</button></span></div>
-<label>Shop at<select id=planStore></select></label></div>
+<label>Stops<select id=planStops></select></label><label id=planStoreAsk>Shop at<select id=planStore></select></label></div>
 <label class=switch><input type=checkbox id=planMeatless> No meat or fish</label><label class=switch><input type=checkbox id=planQuick> 45 minutes or less</label>
 <div class=bar><button id=makePlan class=primary type=button disabled>Plan my week</button></div><small id=mealSaid role=status></small></section>
 <section id=planOut hidden></section>
 <section id=bestMeals hidden></section>
 </div>
 <div data-view=pantry hidden>
-<section><h2>Pantry and fridge</h2><p class=sub>Add what you have at home. Meal plans use it first and only buy the rest. This stays on your device.</p>
+<section><h2>Pantry and fridge</h2><p class=sub>Add what you have at home. Meal plans use it first and only buy the rest, and it comes off your shopping list unless you typed it in. This stays on your device.</p>
 <form id=pantryForm><input type=text id=pantryItem maxlength=300 placeholder="2 kg rice, 6 eggs, soy sauce" autocomplete=off enterkeyhint=done aria-label="Add what you have, with commas between"><select id=pantryWhere aria-label="Where it is kept"><option value="">Auto</option><option>Fridge</option><option>Freezer</option><option>Pantry</option></select><button class=primary>Add</button></form>
-<div id=pantryChips class=bar></div><div class=bar><button id=pantryBasics class=tiny type=button>Add common basics (salt, oil, flour, spices…)</button></div><div id=pantryBody></div></section>
+<div id=pantryChips class=bar></div><div class=bar><button id=pantryBasics class=tiny type=button>Add common basics (salt, oil, flour, spices…)</button></div><div id=pantryUndo role=status></div><div id=pantryBody></div></section>
 </div>
 <div data-view=trip hidden>
 <section id=tripEmpty><h2>Where to shop</h2><p class=sub>Add items to your list first. Then this page shows the cheapest stores, and you can tick things off as you shop.</p><button class=primary type=button data-go=list>Go to my list</button></section>
 <section id=trip hidden><h2>Where to shop</h2>
-<div class=choice role=group aria-label="How to shop"><button id=planCheap type=button>Cheapest overall<small>Any number of stops</small></button><button id=planOne type=button>One store<small>One stop</small></button></div>
+<p class=sub id=stopsAsk>How many stores will you go to?</p><div id=tripStops role=group aria-labelledby=stopsAsk><button id=planOne type=button data-stops=1></button><button type=button data-stops=2></button><button type=button data-stops=3></button><button type=button data-stops=4></button><button type=button data-stops=5></button><button id=planCheap type=button data-stops=0></button></div>
 <div id=tripDone hidden><b id=tripGot role=status></b><div class=meter><span id=tripMeter></span></div><div class=bar><button id=clearGot type=button class=tiny></button><button id=untick type=button class=tiny>Untick all</button></div></div><div id=tripUndo></div><div id=tripBody></div><small>Tap an item when it is in your cart. Before tax, deposits and delivery. Online and flyer prices can differ from your branch.</small></section>
 <section id=order>
 <div class=row><h2>Share or order online</h2><span class=bar><button id=shareOrder type=button hidden>Share</button><button class=primary id=copyOrder>Copy list</button></span></div>
@@ -1205,7 +1205,11 @@ $('edit').onsubmit=e=>{
 $('unitItem').onchange=rank
 $('cheapest').ontoggle=()=>{if($('cheapest').open)rank()}
 for(const id of ['private','loyal','online'])$(id).onchange=update
-$('planCheap').onclick=()=>setPrefs({plan:'cheap'});$('planOne').onclick=()=>setPrefs({plan:'one'})
+for(const b of document.querySelectorAll('#tripStops button'))b.onclick=()=>{
+ prefs.stops=+b.dataset.stops
+ try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}
+ drawBasket();refreshOrder()
+}
 $('prefLoyal').onchange=e=>setPrefs({loyal:e.target.checked});$('prefShipped').onchange=e=>setPrefs({shipped:e.target.checked});$('prefBc').onchange=e=>setPrefs({bc:e.target.checked})
 $('prefInstacart').onchange=e=>{prefs.instacart=e.target.checked;instacart=null;instacartFor='';refSources=[];showPrices();setPrefs({});loadInstacart()}
 $('search').oninput=browse;$('filter').onchange=browse
@@ -2063,14 +2067,31 @@ function planMeals({recipes,keep=[],count,people,budget,offers,pantry,tags}){
  }
  return best
 }
+// What the pantry takes off the shopping list. Only lines a meal plan or a recipe put there can go: anything typed in by hand stays.
+// "full" is what the meals need in all, so a pantry with half of it leaves the other half on the list.
+function pantryCuts(lines,pantry,inPantry){
+ const gone=[],less=new Map()
+ for(const line of lines){
+  if(line.kept)continue
+  if(line.food){
+   const full=(line.full??line.need)*line.n,short=full-(pantry.get(line.food)||0)
+   if(short<=full*.02)gone.push(line)
+   else if(Math.abs(short/line.n-line.need)>.5)less.set(line,short/line.n)
+  }else if(line.recipe&&inPantry(line))gone.push(line)
+ }
+ return {gone,less}
+}
 // Meals end.
 const planKey='marketlist.meals.v1',pantryKey='marketlist.pantry.v1'
 let mealData=null,mealAsked=false,mealOffers=null,mealTimer,mealBand=0,mealMore=false,mealStores=false
-let plan={budget:15000,meals:7,daily:true,people:4,store:'',meatless:false,quick:false,picks:[]},pantryList=[]
+let plan={budget:15000,meals:7,daily:true,people:4,stops:1,store:'',meatless:false,quick:false,picks:[]},pantryList=[]
 try{const p=JSON.parse(localStorage.getItem(planKey)||'null');if(p&&Array.isArray(p.picks))plan={...plan,...p,picks:p.picks.filter(x=>typeof x?.url==='string')};
+ if(plan.store==='any'){plan.store='';plan.stops=0}
  // Plans saved when five meals was the default move to one a day.
  if(p&&!p.daily){plan.daily=true;if(plan.meals===5)plan.meals=7}}catch{}
 try{pantryList=JSON.parse(localStorage.getItem(pantryKey)||'[]').filter(x=>typeof x?.name==='string'&&(x.grams===null||x.grams>0))}catch{}
+// Lines added before this kept only what was still short.
+for(const l of basket)if(l.food&&!l.full)l.full=l.need+pantryList.reduce((n,p)=>n+(p.key===l.food&&p.grams||0),0)/l.n
 const keepPlan=()=>{try{localStorage.setItem(planKey,JSON.stringify(plan))}catch{}}
 function keepPantry(){try{localStorage.setItem(pantryKey,JSON.stringify(pantryList))}catch{}}
 async function loadMeals(){
@@ -2142,7 +2163,7 @@ function roundOldList(){
   if(!f)continue
   const s=line.size,was=s?s.one*s.packs*line.n*(s.unit==='g'?1:s.unit==='mL'?(f.cup||240)/240:f.piece||100):f.piece||454
   const short=needs.has(f.key)?needs.get(f.key)-(pantry.get(f.key)||0):0
-  Object.assign(line,{want:f.name,food:f.key,need:short>0?short:was,size:null,n:1})
+  Object.assign(line,{want:f.name,food:f.key,need:short>0?short:was,full:short>0?needs.get(f.key):was,size:null,n:1})
  }
  saveBasket()
 }
@@ -2162,30 +2183,53 @@ function startMeals(){
  drawPantry()
  if(view==='meals'&&!holding)step();else if(holding)$('mealSaid').textContent='Getting the latest prices…'
 }
-// People do the week's shopping at one store, so meals are priced there. What that store has no price for is estimated
-// from the middle of the other stores, never the cheapest, so a store with gaps does not look like a bargain.
+// Meals are priced at the stores the week's shopping is done at: one store unless more stops are chosen. What those have no
+// price for is estimated from the middle of the other stores, never the cheapest, so a store with gaps does not look like a bargain.
+// atStore holds the chosen stores with a line break between them. Empty means every store.
 let atStore='',storeOffers=new Map()
-function offersAt(store){
- if(!storeOffers.has(store))storeOffers.set(store,new Map([...mealOffers].map(([k,list])=>{
-  if(!store){const common=list.filter(o=>o.common);return [k,new Set(common.map(o=>o.store)).size>2?common:list]}
-  const own=list.filter(o=>o.store===store)
-  if(own.length||!list.length)return [k,own]
-  const each=[...new Set(list.map(o=>o.store))].map(n=>list.filter(o=>o.store===n)).map(l=>({l,cost:packFor(l,200).cost})).sort((a,b)=>a.cost-b.cost)
-  const usual=[...each[(each.length-1)>>1].l];usual.guess=true
-  return [k,usual]
- })))
- return storeOffers.get(store)
+const atList=()=>atStore?atStore.split('\n'):[]
+const listed=names=>names.length<3?names.join(' and '):names.slice(0,-1).join(', ')+' and '+names.at(-1)
+function offersAt(at){
+ if(!storeOffers.has(at)){
+  const stores=at?at.split('\n'):[]
+  storeOffers.set(at,new Map([...mealOffers].map(([k,list])=>{
+   const common=list.filter(o=>o.common),base=stores.length!==1&&new Set(common.map(o=>o.store)).size>2?common:list
+   if(!stores.length)return [k,base]
+   const inside=o=>stores.includes(o.store),own=base.some(inside)?base.filter(inside):list.filter(inside)
+   if(own.length||!list.length)return [k,own]
+   const each=[...new Set(list.map(o=>o.store))].map(n=>list.filter(o=>o.store===n)).map(l=>({l,cost:packFor(l,200).cost})).sort((a,b)=>a.cost-b.cost)
+   const usual=[...each[(each.length-1)>>1].l];usual.guess=true
+   return [k,usual]
+  })))
+ }
+ return storeOffers.get(at)
 }
 const offersNow=()=>offersAt(atStore)
+const weekNeeds=()=>plan.picks.filter(p=>!p.cooked).map(p=>mealBy(p.url)).filter(Boolean).reduce((n,r)=>addUses(n,r,plan.people),new Map())
 // Stores with prices for most foods, the cheapest for this week's meals first. Before there is a week, for the 40 best-rated dinners.
 function weekStores(){
- const picks=plan.picks.filter(p=>!p.cooked).map(p=>mealBy(p.url)).filter(Boolean),pantry=pantryMap(),needs=picks.reduce((n,r)=>addUses(n,r,plan.people),new Map())
+ const needs=weekNeeds(),pantry=pantryMap()
  return [...new Set([...mealOffers.values()].flat().map(o=>o.store))].filter(s=>!shipsOnly.has(s)&&[...offersAt(s).values()].filter(l=>!l.guess&&l.length).length>mealOffers.size*.7).map(store=>{
   const offers=offersAt(store)
-  if(picks.length){const buy=toBuy(needs,offers,pantry);return {store,total:buyTotal(buy),guess:buy.filter(b=>offers.get(b.key)?.guess).length}}
+  if(needs.size){const buy=toBuy(needs,offers,pantry);return {store,total:buyTotal(buy),guess:buy.filter(b=>offers.get(b.key)?.guess).length}}
   return {store,total:mealData.recipes.slice(0,40).reduce((n,r)=>n+(mealCost(r,offers,plan.people)||0),0),guess:0}
  }).sort((a,b)=>a.total-b.total)
 }
+// The stores to go to for each number of stops, and what the week comes to there.
+function weekTrips(stores){
+ let needs=weekNeeds()
+ const started=needs.size>0,pantry=pantryMap(),items=[],one=plan.store||stores[0]?.store||''
+ if(!started)needs=mealData.recipes.slice(0,40).reduce((n,r)=>addUses(n,r,plan.people),new Map())
+ for(const [k,g] of needs){
+  const list=mealOffers.get(k)||[],have=pantry.get(k)||0,short=g-have,costs=new Map()
+  if(!list.length||short<=g*.02)continue
+  for(const store of new Set(list.map(o=>o.store)))costs.set(store,packFor(offersAt(store).get(k),short).cost)
+  const usual=[...costs.values()].sort((a,b)=>a-b)
+  items.push({costs,none:usual[(usual.length-1)>>1]*1.1})
+ }
+ return [...bestStops(items).map((set,i)=>i?set:one?[one]:[]),[]].map(set=>{const at=set.join('\n');return {at,set,total:started?buyTotal(toBuy(needs,offersAt(at),pantry)):0}})
+}
+const tripFor=trips=>trips[plan.stops?plan.stops-1:maxStops]
 const pantryMap=()=>{const m=new Map();for(const p of pantryList)if(p.key)m.set(p.key,p.grams===null?Infinity:(m.get(p.key)||0)+p.grams);return m}
 const mealBy=url=>mealData?.recipes.find(r=>r.url===url)
 const meatFree=r=>!r.uses.some(([k])=>mealData.foods.get(k).tags||k==='broth-chicken'||k==='broth-beef'||k==='gravy'||k==='oyster-sauce'||k==='fish-sauce')
@@ -2195,9 +2239,23 @@ function mealChoices(offers){
  return mealData.recipes.filter(r=>(!plan.meatless||meatFree(r))&&(!plan.quick||r.minutes&&r.minutes<=45)&&r.uses.every(([k])=>offers.get(k)?.length)&&r.uses.filter(([k])=>away(k)).length<3)
 }
 function planNow(keep=[],without=[],count=plan.meals){
- const offers=offersNow(),recipes=mealChoices(offers).filter(r=>!without.includes(r.url)),kept=keep.map(p=>mealBy(p.url)).filter(Boolean)
- const made=planMeals({recipes,keep:kept,count,people:plan.people,budget:plan.budget,offers,pantry:pantryMap(),tags:mealData.tags})
- plan.picks=(made?.picks||kept).map(r=>keep.find(p=>p.url===r.url)||{url:r.url})
+ const kept=keep.map(p=>mealBy(p.url)).filter(Boolean)
+ // The best stores depend on the meals and the meals on the stores. So plan a week at each likely set of stores, see what
+ // each week costs at its own best stores, and keep the one with the best ratings for the money.
+ const pantry=pantryMap(),was=weekStores(),starts=new Set([atStore,...weekTrips(was).map(t=>t.at),...(plan.store?[]:was.slice(0,4).map(x=>x.store))]),tried=new Set()
+ let best=null
+ for(const at of starts){
+  const recipes=mealChoices(offersAt(at)).filter(r=>!without.includes(r.url))
+  const made=planMeals({recipes,keep:kept,count,people:plan.people,budget:plan.budget,offers:offersAt(at),pantry,tags:mealData.tags}),picks=made?.picks||kept,key=picks.map(r=>r.url).sort().join()
+  if(tried.has(key))continue
+  tried.add(key)
+  plan.picks=picks.map(r=>keep.find(p=>p.url===r.url)||{url:r.url})
+  const trip=tripFor(weekTrips(weekStores())),can=new Set(mealChoices(offersAt(trip.at)))
+  if(best&&picks.some(r=>!kept.includes(r)&&!can.has(r)))continue
+  const fits=trip.total<=plan.budget,value=fits?picks.reduce((n,r)=>n+mealScore(r),0)-.08*trip.total/100/plan.people:-trip.total
+  if(!best||picks.length>best.n||picks.length===best.n&&(fits>best.fits||fits===best.fits&&value>best.value))best={picks:plan.picks,n:picks.length,fits,value}
+ }
+ plan.picks=best.picks
  plan.short=plan.picks.length<count
  keepPlan();drawMeals()
 }
@@ -2231,14 +2289,17 @@ function drawMeals(){
  $('planOut').hidden=$('bestMeals').hidden=!ready
  if(!ready){if(!mealData)$('mealSaid').textContent=mealAsked?'Getting recipes…':'Could not get the recipes. Check your connection and open Meals again.';return}
  const stores=weekStores(),names=stores.map(x=>x.store).sort()
- if(plan.store&&plan.store!=='any'&&!names.includes(plan.store))plan.store=''
- atStore=plan.store==='any'?'':plan.store||stores[0]?.store||''
- $('planStore').replaceChildren(new Option('Cheapest one store',''),...names.map(n=>new Option(n,n)),new Option('Any stores, several stops','any'));$('planStore').value=plan.store
+ if(plan.store&&!names.includes(plan.store))plan.store=''
+ const trips=weekTrips(stores)
+ atStore=tripFor(trips).at
+ $('planStops').replaceChildren(...[1,2,3,4,5,0].map(n=>new Option(stopsText(n),n)));$('planStops').value=plan.stops
+ $('planStoreAsk').hidden=plan.stops!==1
+ $('planStore').replaceChildren(new Option('Cheapest one store',''),...names.map(n=>new Option(n,n)));$('planStore').value=plan.store
  const offers=offersNow(),choices=mealChoices(offers),ranked=rankMeals(choices.map(r=>({r,cost:mealCost(r,offers,plan.people)})))
- $('mealSaid').textContent=choices.length+' well-rated dinners, '+(atStore?'priced at '+atStore+(plan.store?'.':', the cheapest one store'+(plan.picks.length?' for your week.':' for most dinners here.')):'at the cheapest prices from any store.')
- drawPlan(offers,ranked,stores);drawBest(ranked)
+ $('mealSaid').textContent=choices.length+' well-rated dinners, '+(atStore?'priced at '+listed(atList())+(plan.stops===1&&plan.store?'.':', the cheapest '+(plan.stops===1?'one store':'stores')+(plan.picks.length?' for your week.':' for most dinners here.')):'at the cheapest prices from any store.')
+ drawPlan(offers,ranked,stores,trips);drawBest(ranked)
 }
-function drawPlan(offers,ranked,stores){
+function drawPlan(offers,ranked,stores,trips){
  const picks=plan.picks.map(p=>({p,r:mealBy(p.url)})).filter(x=>x.r),host=$('planOut')
  host.hidden=!picks.length
  if(!picks.length)return
@@ -2250,8 +2311,8 @@ function drawPlan(offers,ranked,stores){
  const head=el('div','planTotal'+(left<0?' over':''))
  head.append(el('b','',money(total)),el('span','',left<0?money(-left)+' over your budget':money(left)+' left of '+money(plan.budget)))
  const meter=el('div','meter'),fill=el('span');fill.style.width=Math.min(100,total/plan.budget*100)+'%';meter.append(fill)
- const notes=[el('small','','Full packages for '+picks.length+(picks.length===1?' meal':' meals')+', '+plan.people+(plan.people===1?' person':' people')+(saved>0?'. Your pantry saves '+money(saved):'')+'. '+(atStore?'All from '+atStore:'The cheapest prices, from '+stops+(stops===1?' store':' stores'))+'. Before tax.')]
- if(other.length)notes.push(el('small','unsure','Estimated, because '+atStore+' lists no price: '+other.map(b=>name(b.key)).join(', ')+'.'))
+ const notes=[el('small','','Full packages for '+picks.length+(picks.length===1?' meal':' meals')+', '+plan.people+(plan.people===1?' person':' people')+(saved>0?'. Your pantry saves '+money(saved):'')+'. '+(atStore?'All from '+listed(atList()):'The cheapest prices, from '+stops+(stops===1?' store':' stores'))+'. Before tax.')]
+ if(other.length)notes.push(el('small','unsure','Estimated, because '+listed(atList())+(atList().length>1?' list':' lists')+' no price: '+other.map(b=>name(b.key)).join(', ')+'.'))
  if(shared>=100)notes.push(el('small','shareNote','Sharing ingredients between meals saves '+money(shared)+', compared with buying packages for each meal on its own.'))
  if(left<0)notes.push(el('small','unsure','This is the cheapest set found. Try fewer meals, or add what you already have to Pantry.'))
  if(plan.short&&picks.length<plan.meals)notes.push(el('small','unsure','Only '+picks.length+' meals fit these choices.'))
@@ -2266,15 +2327,26 @@ function drawPlan(offers,ranked,stores){
  const shop=el('details','planBuy');shop.open=!!plan.showBuy;shop.ontoggle=()=>{plan.showBuy=shop.open;keepPlan()}
  shop.append(el('summary','','What to buy ('+buy.length+')'),...buy.map(b=>{
   const l=el('div','line row'),t=el('div','grow')
-  t.append(el('b','',name(b.key)),el('small','',b.none?'No price here':'Need '+amountText(mealData.foods.get(b.key),b.short)+(other.includes(b)?' · estimated from ':' · ')+(b.o.loose?'':b.k+' × ')+b.o.x.name+(usedIn(b.key)>1?' · used in '+usedIn(b.key)+' meals':'')),...(b.none?[]:[el('small','pack',soldIn(b.o.x)),...(other.includes(b)||!atStore?[el('small','',b.o.store)]:[])]))
+  t.append(el('b','',name(b.key)),el('small','',b.none?'No price here':'Need '+amountText(mealData.foods.get(b.key),b.short)+(other.includes(b)?' · estimated from ':' · ')+(b.o.loose?'':b.k+' × ')+b.o.x.name+(usedIn(b.key)>1?' · used in '+usedIn(b.key)+' meals':'')),...(b.none?[]:[el('small','pack',soldIn(b.o.x)),...(other.includes(b)||atList().length!==1?[el('small','',b.o.store)]:[])]))
   l.append(t,el('b','',b.none?'–':money(b.cost)))
   return l
  }))
  const home=[...needs.keys()].filter(k=>!buy.some(b=>b.key===k))
  if(home.length)shop.append(el('small','','From your pantry: '+home.map(name).join(', ')+'.'))
  const same=[]
- if(buy.length&&stores.length>1){
-  same.push(el('h3','','The same week at each store'))
+ if(buy.length){
+  same.push(el('h3','','The same week by number of stops'))
+  trips.forEach((t,i)=>{
+   const n=i<maxStops?i+1:0
+   // An extra stop that saves nothing is left out, unless it is the one chosen.
+   if(i&&n&&n!==plan.stops&&t.set.length<n)return
+   const b=act('',()=>{plan.stops=n;keepPlan();drawMeals()},'storeRow planShop'+(n===plan.stops?' on':'')),g=el('span','grow'),names=n?t.set:[...new Set(toBuy(needs,offersAt(''),pantry).filter(x=>!x.none).map(x=>x.o.store))]
+   g.append(el('b','',stopsText(n)),el('small','',n?listed(names):names.length+(names.length===1?' store':' stores')+', the lowest price for everything'))
+   b.append(g,el('b','',money(t.total)));b.setAttribute('aria-pressed',n===plan.stops);same.push(b)
+  })
+ }
+ if(buy.length&&stores.length>1&&plan.stops===1){
+  same.push(el('h3','','The same week at one store'))
   for(const x of stores.slice(0,mealStores?99:5))same.push((()=>{const b=act('',()=>{plan.store=x.store;keepPlan();drawMeals()},'storeRow planShop'+(x.store===atStore?' on':'')),t=el('span','grow');t.append(el('b','',x.store),el('small','',(x===stores[0]?'Cheapest':'+'+Math.round((x.total/stores[0].total-1)*100)+'%')+(x.guess?' · '+x.guess+(x.guess===1?' price':' prices')+' estimated':'')));b.append(t,el('b','',money(x.total)));return b})())
   if(stores.length>5&&!mealStores)same.push(act('Show all '+stores.length+' stores',()=>{mealStores=true;drawMeals()},'tiny'))
  }
@@ -2287,7 +2359,7 @@ function drawBest(ranked){
  if(!all.length){$('bestMeals').hidden=true;return}
  const b=all[Math.min(mealBand,all.length-1)],chips=el('div','bar')
  chips.append(...all.map((x,i)=>{const c=act('Under '+money(x.top).replace('.00',''),()=>{mealBand=i;mealMore=false;drawBest(ranked)},'tiny');c.setAttribute('aria-pressed',x===b);return c}))
- $('bestMeals').replaceChildren(el('h2','','Top-rated meals by price'),el('p','sub','The cost of the ingredients used'+(atStore?' at '+atStore:'')+', for '+plan.people+(plan.people===1?' person':' people')+'. Each meal is listed once, at the lowest price it fits. Ratings come from each recipe’s own site.'),chips,
+ $('bestMeals').replaceChildren(el('h2','','Top-rated meals by price'),el('p','sub','The cost of the ingredients used'+(atStore?' at '+listed(atList()):'')+', for '+plan.people+(plan.people===1?' person':' people')+'. Each meal is listed once, at the lowest price it fits. Ratings come from each recipe’s own site.'),chips,
   ...b.list.slice(0,mealMore?30:5).map((m,i)=>mealRow(m.r,m.cost,'#'+(i+1)+' under '+money(b.top).replace('.00',''),plan.picks.some(p=>p.url===m.r.url)?el('small','','✓ In your week'):act('+ Add to my week',()=>{plan.picks.push({url:m.r.url});keepPlan();drawMeals();say('Added '+m.r.title+'.')},'tiny'))),
   ...(b.list.length>5&&!mealMore?[act('Show more',()=>{mealMore=true;drawBest(ranked)},'tiny')]:[]))
 }
@@ -2296,24 +2368,25 @@ function listMeals(buy){
  for(const b of buy){
   const f=mealData.foods.get(b.key),item={want:f.name,size:null},line=basket.find(l=>l.food===f.key)||basketLine(item)
   // Tapping twice does not double the list, and an item typed by hand keeps its own size.
-  if(!line)basket.push({...item,food:f.key,need:b.short,n:1})
-  else if(line.food&&line.need*line.n<b.short*.98){line.need=b.short;line.n=1;delete line.got}
+  if(!line)basket.push({...item,food:f.key,need:b.short,full:b.need,n:1})
+  else if(line.food&&line.need*line.n<b.short*.98){line.need=b.short;line.full=b.need;line.n=1;delete line.got}
   else continue
   n++
  }
  plan.rounded=true;keepPlan()
- // The Shop tab opens on the same store.
- oneStore=atStore;prefs.plan=atStore?'one':'cheap'
+ // The Shop tab opens on the same number of stops.
+ if(plan.stops===1)oneStore=atStore
+ prefs.stops=plan.stops
  try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}
  saveBasket()
  say(n?'Added '+n+' items to your list.':'Those are already on your list.')
 }
 function stockUp(buy){
  for(const b of buy){
-  const f=mealData.foods.get(b.key),old=pantryList.find(p=>p.key===b.key),grams=b.none?b.short:b.grams
+  const f=mealData.foods.get(b.key),old=pantryList.find(p=>p.key===b.key),grams=b.none?b.short:Math.max(b.grams,b.short)
   if(old){if(old.grams!==null)old.grams+=grams}else pantryList.push({name:f.name,key:f.key,grams,where:placeFor(f)})
  }
- keepPantry();drawPantry();drawMeals();say('Added to your pantry.')
+ const said=pantryChanged();drawMeals();say('Added to your pantry.'+said)
 }
 // Cooking takes the amounts out of the pantry. Unticking puts back what was taken.
 function cook(p,r){
@@ -2331,7 +2404,9 @@ function cook(p,r){
   }
   say(p.cooked.length?'Taken out of your pantry.':'Marked as cooked.')
  }
- keepPantry();keepPlan();drawPantry();drawMeals()
+ // The list no longer has to cover a meal that is already made.
+ for(const [k,g] of r.uses)for(const l of basket)if(l.food===k)l.full=Math.max(0,l.full+(p.cooked?-1:1)*g*plan.people/r.serves/l.n)
+ keepPantry();keepPlan();saveBasket();drawPantry();drawMeals()
 }
 const shelfPlaces=['Fridge','Freezer','Pantry']
 const placeFor=f=>{const a=placeProduct(f.search).aisle;return a==='Frozen'?'Freezer':/Dairy|Meat|Produce/.test(a)&&!/onion|potato|garlic$/.test(f.key)?'Fridge':'Pantry'}
@@ -2351,8 +2426,8 @@ function drawPantry(){
    unit.setAttribute('aria-label','Unit for '+p.name);amount.setAttribute('aria-label','Amount of '+p.name)
    amount.type='number';amount.min=0;amount.step='any';amount.inputMode='decimal';amount.hidden=p.grams===null
    if(p.grams!==null)amount.value=Math.round(p.grams/grams[unit.value]*100)/100
-   amount.onchange=()=>{const n=Number(amount.value);if(n>0){p.grams=n*grams[unit.value];p.unit=unit.value;pantryChanged()}else dropPantry(p)}
-   unit.onchange=()=>{if(!unit.value){p.grams=null;delete p.unit}else{p.grams=(Number(amount.value)||1)*grams[unit.value];p.unit=unit.value}pantryChanged()}
+   amount.onchange=()=>{const n=Number(amount.value);if(n>0){p.grams=n*grams[unit.value];p.unit=unit.value;const t=pantryChanged();if(t)say(t.trim())}else dropPantry(p)}
+   unit.onchange=()=>{if(!unit.value){p.grams=null;delete p.unit}else{p.grams=(Number(amount.value)||1)*grams[unit.value];p.unit=unit.value}const t=pantryChanged();if(t)say(t.trim())}
    const off=act('✕',()=>dropPantry(p),'tiny');off.setAttribute('aria-label','Remove '+p.name)
    l.append(t,amount,unit,off)
    return l
@@ -2360,9 +2435,25 @@ function drawPantry(){
  }
  host.replaceChildren(...(out.length?out:[el('p','sub','Nothing here yet. Add what you have, and your meal plan will only buy the rest.')]))
 }
-function pantryChanged(){keepPantry();drawPantry()}
-function dropPantry(p){pantryList=pantryList.filter(x=>x!==p);pantryChanged()}
-function addPantry(raw){
+// Take what is now at home off the shopping list. Gives back a sentence saying so.
+function pantryChanged(){
+ keepPantry();drawPantry()
+ const inPantry=l=>{
+  const f=foodSaid(l.recipe)||foodSaid(l.want||l.name),p=pantryList.find(p=>f&&p.key?p.key===f.key:norm(p.name)===norm(l.want||l.name)||norm(p.name)===norm(l.recipe))
+  return !!p
+ }
+ const {gone,less}=pantryCuts(basket,pantryMap(),inPantry),names=gone.map(l=>l.want||l.name)
+ for(const [l,g] of less)l.need=g
+ if(gone.length){removeLines(gone);removed.pantry=gone;drawPantryUndo()}else if(less.size)saveBasket()
+ return names.length?' Taken off your shopping list: '+(names.length>3?names.length+' items':listed(names))+'.':less.size?' The amounts on your shopping list have changed.':''
+}
+function drawPantryUndo(){
+ const bar=el('div','undo')
+ if(removed?.pantry)bar.append(el('span','',removed.text+' from your shopping list'),act('Put back',undoRemove,'tiny'))
+ $('pantryUndo').replaceChildren(...(removed?.pantry?[bar]:[]))
+}
+function dropPantry(p){pantryList=pantryList.filter(x=>x!==p);say('Removed '+p.name+'.'+pantryChanged())}
+function addPantry(raw,last=true){
  const text=raw.trim().slice(0,60)
  if(!text)return
  const {want}=readItem(text),size=sizeOf({name:text,price:1}),count=text.match(/^(\d+(?:\.\d+)?)\s+(?!\d)/),f=foodSaid(want)
@@ -2373,9 +2464,10 @@ function addPantry(raw){
  // "2 kg rice" on top of 1 kg makes 3 kg. No amount means there is plenty.
  if(old){old.grams=grams===null||old.grams===null?null:old.grams+grams;if(unit)old.unit=unit}
  else pantryList.push({name,...(f&&{key:f.key}),grams,...(unit&&{unit}),where:$('pantryWhere').value||(f?placeFor(f):/Dairy|Meat|Produce/.test(placeProduct(name).aisle)?'Fridge':'Pantry')})
- $('pantryItem').value='';pantryChanged();say('Added '+name+' to your '+(old||pantryList.at(-1)).where.toLowerCase()+'.')
+ $('pantryItem').value=''
+ if(last)say('Added '+name+' to your '+(old||pantryList.at(-1)).where.toLowerCase()+'.'+pantryChanged())
 }
-$('pantryForm').onsubmit=e=>{e.preventDefault();for(const t of splitItems($('pantryItem').value))addPantry(t)}
+$('pantryForm').onsubmit=e=>{e.preventDefault();splitItems($('pantryItem').value).forEach((t,i,all)=>addPantry(t,i===all.length-1))}
 $('pantryItem').oninput=drawPantry
 $('pantryBasics').onclick=()=>{
  let n=0
@@ -2383,12 +2475,13 @@ $('pantryBasics').onclick=()=>{
   const f=mealData?.foods.get(k)
   if(f&&!pantryList.some(p=>p.key===k)){pantryList.push({name:f.name,key:k,grams:null,where:'Pantry'});n++}
  }
- pantryChanged();say(n?'Added '+n+' basics. Remove any you don’t have.':'The basics are already there.')
+ const said=pantryChanged();say((n?'Added '+n+' basics. Remove any you don’t have.':'The basics are already there.')+said)
 }
 const planStep=(id,key,low,high)=>{for(const [end,by] of [['Less',-1],['More',1]])$(id+end).onclick=()=>{plan[key]=Math.min(high,Math.max(low,plan[key]+by));keepPlan();drawMeals()}}
 planStep('planMeals','meals',1,14);planStep('planPeople','people',1,12)
 $('planBudget').onchange=()=>{const n=Math.round(Number($('planBudget').value)*100);if(n>=500&&n<=200000)plan.budget=n;keepPlan();drawMeals()}
 $('planStore').onchange=()=>{plan.store=$('planStore').value;keepPlan();drawMeals()}
+$('planStops').onchange=()=>{plan.stops=+$('planStops').value;keepPlan();drawMeals()}
 $('planMeatless').onchange=()=>{plan.meatless=$('planMeatless').checked;keepPlan();drawMeals()}
 $('planQuick').onchange=()=>{plan.quick=$('planQuick').checked;keepPlan();drawMeals()}
 $('makePlan').onclick=()=>{
@@ -2578,6 +2671,7 @@ function askSize(raw){
   const item={want,...(flavour&&{flavour}),...(brand&&{brand}),...((named||brand)&&{strict}),size},line=basketLine(item)
   // Show this item at every store right away, and fold the last one.
   opened=new Set([lineKey(item)])
+  if(line)line.kept=true
   setAmount(item,(line?.n||0)+1)
   closeAsk();$('addItem').value=''
   keepRecent(want);listChips()
@@ -2624,7 +2718,9 @@ function addMany(parts){
   const text=part.replace(/^(?:[\s\-*•·☐✓]|\[[ x]?\]|\d+[.)]\s)+/i,'').replace(/\s+/g,' ').trim().slice(0,60),{want,given}=readItem(text)
   if(!norm(want))continue
   const item={want,size:given?sizeOf({name:text,price:1}):null,...(brandsIn(want).length&&{strict:true})}
-  if(basketLine(item))continue
+  const old=basketLine(item)
+  // Typed in by hand as well as needed for a meal, so the pantry does not take it off.
+  if(old){old.kept=true;continue}
   basket.push({...item,n:1});keepRecent(want);added++
  }
  $('addItem').value='';closeAsk();listChips();saveBasket()
@@ -2658,18 +2754,20 @@ function removeLines(lines){
  for(const x of back)x.picked=false
  if(back.length)renderNeeds()
  clearTimeout(removedTimer)
- removedTimer=setTimeout(()=>{removed=null;drawBasket()},8000)
+ removedTimer=setTimeout(()=>{removed=null;drawBasket();drawPantryUndo()},8000)
  saveBasket()
 }
 function undoRemove(){
  if(!removed)return
- const {before,needs:back}=removed
+ const {before,needs:back,pantry}=removed
+ // Put back means it is wanted, so the pantry leaves it alone from now on.
+ for(const l of pantry||[])l.kept=true
  // Anything added since stays.
  basket=[...basket.filter(b=>!before.includes(b)),...before]
  for(const x of back)x.picked=true
  if(back.length)renderNeeds()
  clearTimeout(removedTimer);removed=null
- saveBasket()
+ saveBasket();drawPantryUndo()
 }
 function setAmount(x,n){
  const line=basketLine(x)
@@ -2711,10 +2809,10 @@ function stepper(x){
 }
 // Preferences stay on this device.
 const prefsKey='marketlist.prefs.v1'
-let prefs={diets:[],loyal:false,skip:[],shipped:false,bc:true,instacart:true,plan:'cheap'}
+let prefs={diets:[],loyal:false,skip:[],shipped:false,bc:true,instacart:true,stops:0}
 try{
  const saved=JSON.parse(localStorage.getItem(prefsKey)||'{}')
- prefs={diets:(saved.diets||[]).filter(d=>dietRules[d]),loyal:saved.loyal===true,skip:(saved.skip||[]).filter(s=>typeof s==='string'),shipped:saved.shipped===true,bc:saved.bc!==false,instacart:saved.instacart!==false,plan:saved.plan==='one'?'one':'cheap'}
+ prefs={diets:(saved.diets||[]).filter(d=>dietRules[d]),loyal:saved.loyal===true,skip:(saved.skip||[]).filter(s=>typeof s==='string'),shipped:saved.shipped===true,bc:saved.bc!==false,instacart:saved.instacart!==false,stops:Number.isInteger(saved.stops)&&saved.stops>=0&&saved.stops<=5?saved.stops:saved.plan==='one'?1:0}
 }catch{}
 function setPrefs(patch){
  Object.assign(prefs,patch)
@@ -2885,7 +2983,10 @@ function brandChoices(want){
 function shoppingPlan(){
  const lines=basket.map(compareLine),rows=lines.map(l=>l.rows),cheap=planCheapest(rows),stores=planStores(rows)
  const one=stores.find(s=>s.store===oneStore)||stores[0]||{store:'',picks:rows.map(()=>null),total:0,found:0}
- return {lines,cheap,stores,one,picks:prefs.plan==='one'?one.picks:cheap.picks,total:prefs.plan==='one'?one.total:cheap.total}
+ // One trip for each number of stops. The last, any number of stops, is the cheapest of all.
+ const sets=bestStops(rows.map(l=>{const costs=new Map();for(const r of priced(l))if(!(costs.get(r.store)<=rankOf(r)))costs.set(r.store,rankOf(r));return {costs,none:1e9}}))
+ const trips=[...sets.map((set,i)=>i?planCheapest(rows.map(l=>l.filter(r=>set.includes(r.store)))):{...one,stops:one.found?[one.store]:[]}),cheap],trip=prefs.stops?trips[prefs.stops-1]:cheap
+ return {lines,cheap,stores,one,trips,trip,picks:trip.picks,total:trip.total}
 }
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 const act=(text,go,cls)=>{const b=el('button',cls,text);b.type='button';b.onclick=go;return b}
@@ -3006,20 +3107,25 @@ function drawTrip(plan){
  $('tripGot').textContent=got.length===all?'All '+all+' items are in your cart.':got.length+' of '+all+' in your cart'
  $('tripMeter').style.width=got.length*100/all+'%'
  $('clearGot').textContent=got.length===all?'Done, clear my list':'Remove ticked items'
- $('planCheap').classList.toggle('on',prefs.plan!=='one');$('planOne').classList.toggle('on',prefs.plan==='one')
- $('planCheap').setAttribute('aria-pressed',prefs.plan!=='one');$('planOne').setAttribute('aria-pressed',prefs.plan==='one')
+ for(const b of $('tripStops').children){
+  const n=+b.dataset.stops,t=n?plan.trips[n-1]:cheap,on=n===prefs.stops
+  b.replaceChildren(document.createTextNode(stopsText(n)),el('small','',t.found?money(t.total)+(t.found<all?' · '+t.found+' of '+all:''):'–'))
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)
+ }
  const full=stores.filter(s=>s.found===all),stops=n=>n+(n===1?' stop':' stops'),group=(store,lines)=>{
   const h=el('div','typeHead');h.append(el('h3','',store),el('b','',money(lines.reduce((n,[,r])=>n+r.cost,0))))
   return [h,...lines.map(([l,r])=>tripLine(l,r))]
  }
  const guess=picks=>{const n=picks.filter(r=>r?.x.away).length,m=picks.filter(r=>r?.x.ref?.instacart).length;return [...(m?[el('small','',m+(m===1?' price here is':' prices here are')+' from Instacart. The same item can cost less in the store.')]:[]),...(n?[el('small','',n+(n===1?' price here is':' prices here are')+' from BC stores this month. Alberta prices may differ.')]:[])]}
  const left=(picks,store)=>{const m=basket.map((l,i)=>[l,i]).filter(([,i])=>!picks[i]);if(!m.length)return [];const h=el('div','typeHead');h.append(el('h3','','Still to find'));return [h,...m.map(([l,i])=>tripLine(l,null,plan.lines[i].rows.find(r=>!store||r.store===store)))]}
- if(prefs.plan!=='one'){
-  const save=full[0]&&cheap.found===all?full[0].total-cheap.total:0
+ if(prefs.stops!==1){
+  const trip=plan.trip,save=full[0]&&trip.found===all?full[0].total-trip.total:0,more=trip.total-cheap.total
   const head=el('div','tripHead')
-  head.append(el('b','cost',money(cheap.total)),el('span','',stops(cheap.stops.length)+' · '+cheap.found+' of '+all+' items priced'))
+  head.append(el('b','cost',money(trip.total)),el('span','',stops(trip.stops.length)+' · '+trip.found+' of '+all+' items priced'))
   if(save>0)head.append(el('small','','Saves '+money(save)+' over buying it all at '+full[0].store+'.'))
-  host.replaceChildren(head,...cheap.stops.flatMap(s=>group(s,basket.map((l,i)=>[l,cheap.picks[i]]).filter(([,r])=>r?.store===s))),...left(cheap.picks),...guess(cheap.picks))
+  if(prefs.stops&&trip.stops.length<prefs.stops&&trip.found)head.append(el('small','','More stops would not make it cheaper.'))
+  else if(prefs.stops&&more>0&&trip.found===cheap.found)head.append(el('small','','The cheapest of all is '+money(more)+' less, with '+stops(cheap.stops.length)+'.'))
+  host.replaceChildren(head,...trip.stops.flatMap(s=>group(s,basket.map((l,i)=>[l,trip.picks[i]]).filter(([,r])=>r?.store===s))),...left(trip.picks),...guess(trip.picks))
   return
  }
  if(!stores.length){host.replaceChildren(el('p','sub','No prices yet for this list.'),...left(one.picks));return}
@@ -3554,7 +3660,10 @@ function takeNeed(x){
  // Salt in two steps of a recipe is still one box.
  const twice=needs.some(y=>y!==x&&y.picked&&(o?y.pick===o:!y.pick&&y.q===x.q))
  which=-1;x.pick=o;x.picked=true;x.more=false
- if(!twice||!basketLine(item))setAmount(item,(basketLine(item)?.n||0)+1)
+ const had=basketLine(item)
+ if(!twice||!had)setAmount(item,(had?.n||0)+1)
+ const line=basketLine(item)
+ if(!had&&line){line.recipe=x.q;saveBasket()}
 }
 function addNeeds(){
  const missing=needs.filter(x=>!x.have&&!x.picked&&norm(x.q))
@@ -4247,6 +4356,32 @@ function planStores(lines){
   return {store,picks,total:got.reduce((n,r)=>n+r.cost,0),found:got.length}
  }).sort((a,b)=>b.found-a.found||a.total-b.total)
 }
+// The best stores to visit for 1, 2, 3 stops and so on. Each item has its cost at every store that sells it, and "none",
+// what it counts as when no chosen store does. Up to three stops every combination is tried, after that one store is added at a time.
+const maxStops=5
+function bestStops(items,most=maxStops){
+ const stores=[...new Set(items.flatMap(x=>[...x.costs.keys()]))],table=stores.map(s=>items.map(x=>x.costs.get(s)??x.none)),none=items.map(x=>x.none)
+ const add=(low,i)=>low.map((c,k)=>Math.min(c,table[i][k])),sum=low=>low.reduce((n,c)=>n+c,0),low=set=>set.reduce(add,none)
+ let best={set:[],sum:sum(none)}
+ const out=[],take=(set,total)=>{if(total<best.sum)best={set,sum:total}}
+ for(let n=1;n<=most;n++){
+  if(n<4){
+   const walk=(from,set,now)=>{for(let i=from;i<stores.length;i++){const next=add(now,i);if(set.length+1===n)take([...set,i],sum(next));else walk(i+1,[...set,i],next)}}
+   walk(0,[],none)
+  }else{
+   const start=best.set,now=low(start)
+   stores.forEach((_,i)=>take([...start,i],sum(add(now,i))))
+   for(let pass=0,moved=true;moved&&pass<4;pass++){
+    const was=best.sum
+    for(const out of best.set){const rest=best.set.filter(i=>i!==out),now=low(rest);stores.forEach((_,i)=>take([...rest,i],sum(add(now,i))))}
+    moved=best.sum<was
+   }
+  }
+  out.push(best.set.map(i=>stores[i]))
+ }
+ return out
+}
+const stopsText=n=>n?n+(n===1?' stop':' stops'):'Unlimited'
 // Basket end.
 const limits=new Map()
 const settingsKey='marketlist.package.limits.v1'

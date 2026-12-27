@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm'
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 const between=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b))
 const page=runInNewContext(html.match(/const norm=.*/)[0]+'\n'+between('// Basket start.','// Basket end.')+
- ';({brands:n=>[...brandsIn(n)],plain:plainSearch,diets:(t,w)=>[...dietsFor(t,w)],ok:dietOk,cost:offerCost,cheap:planCheapest,stores:planStores})')
+ ';({brands:n=>[...brandsIn(n)],plain:plainSearch,diets:(t,w)=>[...dietsFor(t,w)],ok:dietOk,cost:offerCost,cheap:planCheapest,stores:planStores,stops:bestStops})')
 const plainObject=x=>JSON.parse(JSON.stringify(x))
 
 test('brands are found in product names, and everyday words are not brands',()=>{
@@ -55,4 +55,14 @@ test('multi-buy deals and limits set the price of several packages',()=>{
  assert.equal(dealCost('2 for $6.00',349,2),600);assert.equal(dealCost('2 for $6.00',349,3),949);assert.equal(dealCost('2 for $6.00',349,1),349)
  assert.equal(dealCost('limit 2, then $3.29',169,3),667);assert.equal(dealCost('limit 2, then $3.29',169,2),338)
  assert.equal(dealCost('$4.00 each if you buy 2',499,2),800);assert.equal(dealCost('about $2.78 for one',150,2),300);assert.equal(dealCost(undefined,150,2),300)
+})
+test('the best stores are found for each number of stops',()=>{
+ const item=(costs,none=1e9)=>({costs:new Map(Object.entries(costs)),none})
+ const items=[item({A:100,B:300,C:500}),item({A:900,B:300,C:200}),item({A:900,B:300,D:100}),item({B:400,D:350})]
+ const sets=[...page.stops(items)].map(s=>[...s].sort().join(''))
+ assert.deepEqual(sets,['B','BD','ACD','ACD','ACD'])
+ const many=Array.from({length:9},(_,i)=>item(Object.fromEntries('ABCDEFGHI'.split('').map((s,j)=>[s,i===j?100:200+(i*7+j*3)%5]))))
+ const total=set=>many.reduce((n,x)=>n+Math.min(...[...set].map(s=>x.costs.get(s))),0)
+ const totals=[...page.stops(many)].map(total)
+ assert.ok(totals.every((t,i)=>!i||t<totals[i-1]))
 })

@@ -6,7 +6,7 @@ import {readLine,readItems} from '../backend/foods.mjs'
 import {serves,minutes,readRecipe} from '../backend/refresh-recipes.mjs'
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
-const page=runInNewContext(html.slice(html.indexOf('// Meals start.'),html.indexOf('// Meals end.'))+';({packFor,mealCost,rankMeals,toBuy,buyTotal,planMeals,mealScore})')
+const page=runInNewContext(html.slice(html.indexOf('// Meals start.'),html.indexOf('// Meals end.'))+';({packFor,mealCost,rankMeals,toBuy,buyTotal,planMeals,mealScore,pantryCuts})')
 const plain=x=>JSON.parse(JSON.stringify(x))
 const line=(text,key,grams)=>{const r=readLine(text);assert.equal(r?.key,key,text);assert.ok(Math.abs(r.grams-grams)<=grams*.03+.5,text+' '+r.grams)}
 
@@ -69,4 +69,13 @@ test('meals that share a package are preferred even with money to spare',()=>{
  const recipes=[meal('alone',[['saffron',90]],4.9),meal('one',[['leek',400]],4.8),meal('two',[['leek',400]],4.8)]
  const out=page.planMeals({recipes,count:2,people:4,budget:100000,offers:packs,pantry:new Map(),tags:new Map()})
  assert.deepEqual([[...out.picks].map(r=>r.url).sort(),out.total],[['one','two'],900])
+})
+test('the pantry takes meal and recipe items off the list, never ones typed by hand',()=>{
+ const rice={want:'Rice',food:'rice',need:500,full:500,n:1},beef={want:'Beef',food:'beef',need:800,full:800,n:1},typed={want:'Rice',n:1},recipe={want:'Eggs',recipe:'egg',n:1},kept={want:'Milk',food:'milk',need:200,full:200,n:1,kept:true}
+ const {gone,less}=page.pantryCuts([rice,beef,typed,recipe,kept],new Map([['rice',Infinity],['beef',300],['milk',900]]),l=>l.recipe==='egg')
+ assert.ok(gone.length===2&&gone[0]===rice&&gone[1]===recipe)
+ assert.ok(less.size===1&&less.get(beef)===500)
+ // Taking the beef back out of the pantry puts the amount back.
+ beef.need=500
+ assert.equal(page.pantryCuts([beef],new Map(),()=>false).less.get(beef),800)
 })
