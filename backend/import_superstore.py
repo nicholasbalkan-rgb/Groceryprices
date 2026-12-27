@@ -11,6 +11,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 CITIES = {"Calgary": "AB", "Edmonton": "AB", "Vancouver": "BC"}
+HISTORY = Path(__file__).resolve().parent.parent / "price-history.json"
 OUT = Path(__file__).resolve().parent.parent / "superstore-prices.json"
 PHOTOS = "https://digital.loblaws.ca/PCX/"
 
@@ -118,6 +119,32 @@ def read_city(sheet, city, at):
     return {"city": city, "province": CITIES[city], "at": at, "kinds": kinds, "rows": rows}
 
 
+def record_history(old, new):
+    """Note prices that moved since the last file. Same rules as backend/history.mjs."""
+    history = json.loads(HISTORY.read_text())
+    source = history["sources"].setdefault(f"Real Canadian Superstore|{new['city']}, {new['province']}", {"days": [], "changed": {}})
+    day, before = new["at"][:10], {r[1]: r[2] for r in old["rows"]} if old else {}
+    if source["days"] and day < source["days"][-1]:
+        raise SystemExit(f"{new['city']} already has newer prices from {source['days'][-1]}")
+    if day not in source["days"]:
+        source["days"].append(day)
+    for row in new["rows"]:
+        sku, price, points = row[1], row[2], source["changed"].get(row[1])
+        last = points[-1][1] if points else before.get(sku)
+        if last == price or (last is None and not old):
+            continue
+        points = points or ([[source["days"][0], last]] if last is not None else [])
+        if points and points[-1][0] == day:
+            points[-1][1] = price
+        else:
+            points.append([day, price])
+        source["changed"][sku] = points
+    pack = lambda x: json.dumps(x, separators=(",", ":"))
+    HISTORY.write_text('{"history":1,"sources":{\n' + ",\n".join(
+        json.dumps(k) + ':{"days":' + pack(s["days"]) + ',"changed":{\n' + ",\n".join(json.dumps(i) + ":" + pack(p) for i, p in s["changed"].items()) + "}}"
+        for k, s in history["sources"].items()) + "\n}}\n")
+
+
 def main(paths):
     kept = {s["city"]: s for s in json.loads(OUT.read_text())["stores"]} if OUT.exists() else {}
     for path in paths:
@@ -127,6 +154,7 @@ def main(paths):
                 store = read_city(book[city], city, read_date(book))
                 if len(store["rows"]) < 2000:
                     raise SystemExit(f"{city} looks incomplete: {len(store['rows'])} products")
+                record_history(kept.get(city), store)
                 kept[city] = store
     parts = []
     for store in kept.values():

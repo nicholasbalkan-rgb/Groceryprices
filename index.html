@@ -64,6 +64,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 .meter{height:6px;border-radius:3px;background:#d5e2d0;overflow:hidden;margin-top:8px}.meter span{display:block;height:100%;background:#115742}#tripDone{margin:12px 0}#tripDone .bar{margin-top:10px}
 .shops .sizeRow{display:flex;gap:10px;flex-wrap:wrap}#fresh{padding:4px 0}#locform input{flex:1 1 100%}
 @media(min-width:900px){#saved{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}#saved>:not(.item){grid-column:1/-1;justify-self:start}#saved>.undo{justify-self:stretch}#locform input{flex:1}}
+.trendLink{align-self:flex-start}#trend{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:#183e35}#trend::backdrop{background:#0006}#trend h2{font-size:18px;margin:0;overflow-wrap:anywhere}#trend .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#trendShut{flex:none}#trendPlot{position:relative;margin:12px 0 4px;touch-action:pan-y;outline-offset:4px}#trendPlot svg{display:block;width:100%;height:auto}#trendPlot text{font-size:12px;fill:#5b6b64}#trendTip{position:absolute;top:0;pointer-events:none;background:#fff;border:1px solid #cdd7cd;border-radius:10px;padding:7px 10px;font-size:12px;box-shadow:0 3px 12px #0002;max-width:210px}#trendTip div,#trendKey span{display:flex;align-items:center;gap:6px}#trendKey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}#trend i{flex:0 0 14px;height:3px;border-radius:2px}#trend table{width:100%;border-collapse:collapse;font-size:13px}#trend td,#trend th{text-align:left;padding:5px 4px;border-top:1px solid #e1e8df}#trend td:last-child{text-align:right}
 </style>
 <main>
 <header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select><button id=nearMe aria-label="Stores near you">📍</button></header>
@@ -135,8 +136,8 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <details><summary>Other areas and past flyers</summary><small id=localhelp></small>
 <div id=historyBox hidden><label>Saved flyers <select id=historyDay></select></label>
 <button id=historyLoad>View date</button></div></details></section>
-<section id=ownPrices><h2>Add your own prices</h2><p class=sub>Import a price file you collected yourself: a Market List export, or the calgary.jsonl and vancouver.jsonl files from the Superstore scraper. They stay on this device.</p>
-<div class=bar><button id=importButton>Import prices</button><input hidden type=file id=priceFile multiple accept=".json,.jsonl,application/json"><button id=forgetPrices hidden>Clear imports</button></div><small id=importSaid role=status></small></section>
+<section id=ownPrices><h2>Add your own prices</h2><p class=sub>Import a price file you collected yourself: a price spreadsheet (.csv), a Market List export, or the calgary.jsonl and vancouver.jsonl files from the Superstore scraper. Prices stay on this device. Import a newer file later and each product keeps a graph of its prices.</p>
+<div class=bar><button id=importButton>Import prices</button><input hidden type=file id=priceFile multiple accept=".json,.jsonl,.csv,application/json,text/csv"><button id=forgetPrices hidden>Clear imports</button></div><small id=importSaid role=status></small></section>
 <details class=panel id=advanced><summary>Price tools and raw data</summary>
 <section><h2>Prices</h2><small id=stamp></small><details id=references>
 <summary>Regular prices · Shared, nearby &amp; BC<span id=collectorCount></span></summary>
@@ -183,6 +184,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <label>Load a new market JSON <input type=file id=load accept=".json"></label><p class=sub>Replaces this snapshot and clears the comparison. Confirm offers from the new flyers before using them. List changes last until you reload. Comparable price observations persist locally. Low-price labels use 3–52 consecutive Thursday weeks, including the snapshot week. Missing weeks break the comparison.</p></details>
 </details></div>
 <p id=feedback role=status></p>
+<dialog id=trend aria-labelledby=trendName><div class=head><h2 id=trendName></h2><button id=trendShut class=tiny type=button>Close</button></div><p class=sub id=trendSays></p><div id=trendPlot tabindex=0 role=img></div><div id=trendKey></div><small id=trendNote></small><details><summary>All prices</summary><table id=trendTable></table></details></dialog>
 <nav aria-label="Sections"><button data-go=list class=on><span>📝</span>List<i id=badge hidden></i></button><button data-go=trip><span>🛒</span>Shop</button><button data-go=shop><span>🔍</span>Browse</button><button data-go=more><span>⚙️</span>More</button></nav>
 </main>
 <script>
@@ -536,6 +538,56 @@ function scrapedPrices(text){
  }
  return rows
 }
+// A spreadsheet of prices from several stores: one row per product, with the column names on the first line.
+function csvRows(text){
+ const rows=[];let row=[],cell='',quoted=false
+ text=text.replace(/^\ufeff/,'')
+ for(let i=0;i<text.length;i++){
+  const c=text[i]
+  if(quoted){if(c!=='"')cell+=c;else if(text[i+1]==='"'){cell+='"';i++}else quoted=false}
+  else if(c==='"')quoted=true
+  else if(c===','){row.push(cell);cell=''}
+  else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell=''}
+  else cell+=c
+ }
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ return rows
+}
+function tablePrices(text){
+ const [names=[],...lines]=csvRows(text),need=['retailer','sku','product_name','price','price_captured_at']
+ if(!need.every(n=>names.includes(n)))return []
+ const rows=[],cents=s=>Math.round(parseFloat(s)*100),amount=/\d\s*(?:ml|l|g|kg|oz|lbs?|ct|count|pack|pk)\b/i
+ for(const line of lines){
+  const r=Object.fromEntries(names.map((n,i)=>[n,(line[i]||'').trim()])),price=cents(r.price)
+  if(!r.retailer||!r.sku||!r.product_name||!(price>0)||r.currency&&r.currency!=='CAD'||!Number.isFinite(Date.parse(r.price_captured_at)))continue
+  // "Safeway Jasper Avenue, Edmonton #4381" is the Jasper Avenue, Edmonton branch.
+  const unsure=/not verified/i.test(r.store_label),last=r.retailer.split(' ').pop()
+  const branch=unsure?'Calgary (branch not verified)':(r.store_label||'').replace(/\s*#\d+$/,'').replace(r.retailer,'').replace(new RegExp('^'+last+'\\b'),'').trim()
+  const area=(branch||'Branch not listed')+', '+(r.province||'AB'),fresh=/MEAT|PRODUCE|PROTEIN/.test(r.department)
+  let name=r.product_name,size=r.size.replace(/(\d)\.0(?=\D)/g,'$1').replace(/\bea\b/i,'each').replace(/(\d ?)(m?)l\b/i,(a,n,m)=>n+m.toLowerCase()+'L'),pound=0
+  // Weighed food: the price is a guess for one, or per kg. Use the price per pound.
+  if(r.unit_price_per==='kg'&&(/_KG$/.test(r.sku)||!size))pound=cents(r.unit_price*0.45359237)
+  else if(fresh&&/^1 kg$/i.test(size)&&/^(?:Safeway|FreshCo)$/.test(r.retailer)&&!/\b1 ?kg\b/i.test(name))pound=cents(r.price*0.45359237)
+  if(r.brand&&!name.toLowerCase().replace(/[^a-z0-9]/g,'').includes(r.brand.toLowerCase().replace(/[^a-z0-9]/g,'')))name=r.brand+' '+name
+  if(!size&&!pound&&!amount.test(name)&&r.unit_price>=.5&&/^100(?:g|ml)$/.test(r.unit_price_per)){
+   // The store gives a price per 100 g but no size, so work the size out.
+   const n=price/r.unit_price,about=n>=100?Math.round(n/5)*5:Math.round(n)
+   size='about '+about+(r.unit_price_per==='100g'?' g':' mL')
+  }
+  if(!pound&&size&&!/^1 each$/.test(size)&&!amount.test(name))name+=', '+size
+  const regular=cents(r.regular_price)
+  rows.push({store:r.retailer,area,name:name.slice(0,200),sku:r.sku,at:r.price_captured_at,current:pound||price,regular:!pound&&regular>price?regular:null,
+   ...(pound&&{sold:'lb'}),...(r.department&&{kind:'dept/'+r.department.replace('DEPT_','')})})
+ }
+ return rows
+}
+// Prices seen on other days, oldest first, one per day.
+function pastPrices(...lists){
+ const days=new Map()
+ for(const [at,cents] of lists.flat())if(typeof at==='string'&&Number.isFinite(Date.parse(at))&&Number.isSafeInteger(cents)&&cents>0)
+  if(!(days.get(at.slice(0,10))?.[0]>at))days.set(at.slice(0,10),[at,cents])
+ return [...days.values()].sort((a,b)=>a[0]<b[0]?-1:1).slice(-100)
+}
 function validatedPrices(data,previous=[]){
   if(data.marketList!==1||!Array.isArray(data.rows))throw Error()
   const byId=new Map()
@@ -544,10 +596,10 @@ function validatedPrices(data,previous=[]){
       ![x.name,x.sku,x.at,x.area].every(s=>typeof s==='string'&&s.trim()&&s.length<=200)||
       !Number.isFinite(Date.parse(x.at))||![x.current,x.regular??1].every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000000))throw Error()
    const key=JSON.stringify([x.store,x.area,x.sku])
-   if(!byId.has(key)||byId.get(key).at<=x.at){
-    const {store,area,name,sku,at,current,regular}=x
-    byId.set(key,{store,area,name,sku,at,current,regular,...(x.sold==='lb'&&{sold:'lb'})})
-   }
+   const old=byId.get(key),same=!old||old.sold===x.sold,newer=!old||old.at<=x.at,top=newer?x:old
+   const past=pastPrices(old&&(same||!newer)&&old.past||[],(same||newer)&&Array.isArray(x.past)?x.past:[],old&&same?[newer?[old.at,old.current]:[x.at,x.current]]:[]).filter(p=>p[0].slice(0,10)<top.at.slice(0,10))
+   const {store,area,name,sku,at,current,regular}=top
+   byId.set(key,{store,area,name,sku,at,current,regular,...(top.sold==='lb'&&{sold:'lb'}),...(/^dept\/[A-Z]+$/.test(top.kind)&&{kind:top.kind}),...(past.length&&{past})})
   }
   return [...byId.values()]
 }
@@ -832,7 +884,7 @@ $('priceFile').onchange=async e=>{
    const text=await file.text()
    let data
    try{data=JSON.parse(text)}catch{}
-   if(!data?.marketList)data={marketList:1,rows:scrapedPrices(text)}
+   if(!data?.marketList){const table=tablePrices(text);data={marketList:1,rows:table.length?table:scrapedPrices(text)}}
    if(!data.rows?.length)throw Error()
    count+=data.rows.length
    updated=validatedPrices(data,updated)
@@ -842,7 +894,7 @@ $('priceFile').onchange=async e=>{
   $('refStore').value=''
   showPrices('Prices imported.')
   say('Imported '+count.toLocaleString()+' prices.')
- }catch{say('Could not import that file. Choose a Market List export or a scraper .jsonl file, and check this device has free storage.')}
+ }catch{say('Could not import that file. Choose a price .csv, a Market List export or a scraper .jsonl file, and check this device has free storage.')}
 }
 $('forgetPrices').onclick=()=>{
  if(confirm('Clear all imported prices on this device?')){
@@ -1033,6 +1085,104 @@ function within(store,online=false){
  const r=+$('radius').value
  return !r||!here||(!online&&(near.get(storeKey(store))?.km??Infinity)<=r)
 }
+// One store can have prices from several branches. List the branch in this city, then the newest price.
+// The others stay on the product's graph.
+const skuKey=x=>x.store+'|'+x.sku
+function nearestBranch(list){
+ const best=new Map(),city=placeName(market),score=x=>x.area.includes(city)?2:x.area==='Canada'?1:0
+ for(const x of list){
+  if(!x.sku||x.flyer||x.bc||x.nearby)continue
+  const key=skuKey(x),held=best.get(key)
+  if(!held||score(x)>score(held)||score(x)===score(held)&&x.at>held.at)best.set(key,x)
+ }
+ return best
+}
+// Price graphs. Each line is one store branch, so a gap between two lines is never mistaken for a change.
+let priceHistory={sources:{}},bySku=null,bySkuFrom=null
+async function loadHistory(){
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/price-history.json',{credentials:'omit',signal:AbortSignal.timeout(25000)})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(data.history!==1||typeof data.sources!=='object')throw Error()
+  priceHistory=data
+ }catch{ /* Graphs still show the prices on hand. */ }
+}
+// A product with no entry kept today's price on every day it was checked.
+function checkedPoints(source,sku,at,current){
+ if(!source)return []
+ const moves=Object.hasOwn(source.changed,sku)?source.changed[sku]:null,first=moves?moves[0][0]:source.days[0]
+ return source.days.filter(d=>d>=first&&d<=at.slice(0,10)).map(d=>[d,moves?moves.findLast(m=>m[0]<=d)[1]:current])
+}
+function trendOf(x){
+ const ref=x?.ref
+ if(!ref?.sku||ref.flyer||ref.nearby)return []
+ if(bySkuFrom!==refSources){
+  bySku=new Map();bySkuFrom=refSources
+  for(const y of [...searched,...shelfPrices,...superstorePrices,...published,...captures,...fromCollector]){
+   if(!y.sku||y.flyer)continue
+   const k=skuKey(y);if(bySku.has(k))bySku.get(k).push(y);else bySku.set(k,[y])
+  }
+ }
+ const lines=new Map()
+ for(const y of bySku.get(skuKey(ref))||[]){
+  if((y.sold||'')!==(ref.sold||''))continue
+  lines.set(y.area,pastPrices(lines.get(y.area)||[],checkedPoints(priceHistory.sources[y.store+'|'+y.area],y.sku,y.at,y.current),y.past||[],[[y.at,y.current]]))
+ }
+ // The branch on screen comes first and keeps the first colour.
+ return [...lines].map(([area,points])=>({area,points})).sort((a,b)=>Number(b.area===ref.area)-Number(a.area===ref.area)||b.points.length-a.points.length).slice(0,3)
+}
+const trendColours=['#257de0','#f47230','#00b894']
+const trendArea=a=>a==='Canada'?'Online price':a.replace(/, (?:AB|BC)$/,'')
+const trendDay=t=>new Date(t).toLocaleDateString('en-CA',{month:'short',day:'numeric',timeZone:'UTC'})
+function trendLink(x){
+ const n=trendOf(x).reduce((sum,l)=>sum+l.points.length,0)
+ return n>1?act('📈 Price graph',()=>showTrend(x),'linky trendLink'):null
+}
+function showTrend(x){
+ const lines=trendOf(x),unit=x.sold==='lb'?'/lb':'',cash=c=>money(c)+unit
+ const pts=lines.map(l=>l.points.map(([at,c])=>({t:Date.parse(at.slice(0,10)),c}))),all=pts.flat(),days=[...new Set(all.map(p=>p.t))].sort((a,b)=>a-b)
+ const low=all.reduce((a,b)=>b.c<a.c?b:a),high=all.reduce((a,b)=>b.c>a.c?b:a),main=pts[0],now=main.at(-1),first=main[0],moved=now.c-first.c
+ $('trendName').textContent=x.store+' · '+x.name
+ $('trendSays').textContent=trendArea(lines[0].area)+' is '+cash(now.c)+(main.length>1?moved?', '+(moved>0?'up ':'down ')+money(Math.abs(moved))+' since '+trendDay(first.t):', the same since '+trendDay(first.t):' on '+trendDay(now.t))+'.'+
+  (low.c<high.c?' Lowest seen '+cash(low.c)+' ('+trendDay(low.t)+'), highest '+cash(high.c)+' ('+trendDay(high.t)+').':'')
+ const W=Math.max(270,Math.min(520,innerWidth-62)),H=230,L=52,R=14,T=14,B=28,day=864e5,t0=days[0]-(days.length<2?day:0),t1=days.at(-1)+(days.length<2?day:0)
+ const pad=Math.max(10,(high.c-low.c)*.2,high.c*.04),c0=Math.max(0,low.c-pad),c1=high.c+pad
+ const X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=c=>T+(c1-c)/(c1-c0)*(H-T-B)
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),put=(tag,o,text)=>{const e=document.createElementNS(NS,tag);for(const k in o)e.setAttribute(k,o[k]);if(text)e.textContent=text;svg.append(e);return e}
+ svg.setAttribute('viewBox','0 0 '+W+' '+H)
+ for(let i=0;i<4;i++){const c=c0+(c1-c0)*i/3,y=Y(c);put('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#e8ede6'});put('text',{x:L-7,y:y+4,'text-anchor':'end'},money(Math.round(c)))}
+ const marks=days.length>4?[0,1,2,3].map(i=>days[Math.round(i*(days.length-1)/3)]):days
+ let edge=-99
+ for(const t of marks){const at=X(t);if(at-edge<52||t!==days.at(-1)&&X(days.at(-1))-at<84)continue;edge=at;put('text',{x:at,y:H-7,'text-anchor':at>W-40?'end':at<L+20?'start':'middle'},trendDay(t))}
+ const hair=put('line',{y1:T,y2:H-B,stroke:'#8b9a92',visibility:'hidden'})
+ // A price holds until the next check, so the line steps. Later lines are drawn first to keep the main one on top.
+ for(let i=pts.length-1;i>=0;i--){
+  const p=pts[i]
+  put('path',{d:p.map((q,j)=>(j?'H'+X(q.t)+'V'+Y(q.c):'M'+X(q.t)+' '+Y(q.c))).join(''),fill:'none',stroke:trendColours[i],'stroke-width':2,'stroke-linejoin':'round'})
+  for(const [j,q] of p.entries())if(!j||j===p.length-1||q.c!==p[j-1].c)put('circle',{cx:X(q.t),cy:Y(q.c),r:5,fill:trendColours[i],stroke:'#fff','stroke-width':2})
+ }
+ const swatch=i=>{const s=el('i');s.style.background=trendColours[i];return s},tip=el('div');tip.id='trendTip';tip.hidden=true
+ const plot=$('trendPlot');plot.replaceChildren(svg,tip);plot.setAttribute('aria-label','Price graph. '+$('trendSays').textContent)
+ let spot=days.length
+ const point=i=>{
+  spot=Math.max(0,Math.min(days.length-1,i));const t=days[spot]
+  hair.setAttribute('x1',X(t));hair.setAttribute('x2',X(t));hair.setAttribute('visibility','visible')
+  tip.replaceChildren(el('b','',trendDay(t)),...pts.flatMap((p,j)=>{const q=p.findLast(q=>q.t<=t);if(!q)return [];const d=el('div');d.append(swatch(j),el('b','',cash(q.c)),el('span','',trendArea(lines[j].area)+(q.t<t?' ('+trendDay(q.t)+')':'')));return [d]}))
+  tip.hidden=false
+  const share=X(t)/W;tip.style.left=share<.5?'calc('+share*100+'% + 10px)':'';tip.style.right=share<.5?'':'calc('+(1-share)*100+'% + 10px)'
+ }
+ const clear=()=>{tip.hidden=true;hair.setAttribute('visibility','hidden')}
+ plot.onpointermove=plot.onpointerdown=e=>{const b=svg.getBoundingClientRect(),at=(e.clientX-b.left)/b.width*W;point(days.reduce((a,t,i)=>Math.abs(X(t)-at)<Math.abs(X(days[a])-at)?i:a,0))}
+ plot.onpointerleave=plot.onblur=clear
+ plot.onkeydown=e=>{const step={ArrowLeft:-1,ArrowRight:1}[e.key];if(step){e.preventDefault();point(spot+step)}}
+ $('trendKey').replaceChildren(...(lines.length>1?lines.map((l,i)=>{const s=el('span');s.append(swatch(i),document.createTextNode(trendArea(l.area)));return s}):[]))
+ $('trendNote').textContent=(lines.length>1?'Each line is one branch. The gap between lines is a difference between branches, not a price change. ':'')+(pts.every(p=>p.length<2)?'Each has been checked once so far. A line starts at the next check.':'')
+ $('trendTable').replaceChildren(...lines.flatMap(l=>[...l.points].reverse().map(([at,c])=>{const tr=el('tr');tr.append(el('td','',trendDay(at.slice(0,10))),el('td','',trendArea(l.area)),el('td','',cash(c)));return tr})))
+ $('trend').showModal()
+}
+$('trendShut').onclick=()=>$('trend').close()
+$('trend').onclick=e=>{if(e.target===$('trend'))$('trend').close()}
 function rebuild(){
  if(holding&&built)return
  built=true
@@ -1066,8 +1216,9 @@ function rebuild(){
   const later=Date.parse(from)-now,soon=later>0,next=soon&&later<3*86400000&&!running.has(store)?new Date(from).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):''
   add({store,name,regular,drug,next,preview:soon&&!next,price:Math.round(+p*100),note:soon?'Upcoming · '+(where?where+' · ':'')+'starts '+from.slice(0,10)+' · check terms':'Flyer · '+(where?where+' · ':'')+'check quantity · ends '+until.slice(5,10)})
  })
- const listed=new Set()
- for(const x of referencePrices()){
+ const listed=new Set(),refs=referencePrices(),branch=nearestBranch(refs)
+ for(const x of refs){
+  if(branch.has(skuKey(x))&&!x.bc&&!x.nearby&&!x.flyer&&branch.get(skuKey(x))!==x)continue
   const same=JSON.stringify([x.store,x.sku,x.current,x.bc?x.area:'',!!x.flyer])
   if(listed.has(same))continue
   listed.add(same)
@@ -1465,6 +1616,8 @@ function lookup(){
   if(bestUnit&&i===0){const best=document.createElement('small');best.className='best';best.textContent=(results.some(y=>!y.preview&&!y.away&&unitInfoFor(y)?.unit===lead.unit&&unitInfoFor(y).rate<lead.rate)?'Best match, lowest price per ':'Lowest price per ')+bestUnit;el.querySelector('.cost').after(best)}
   if(x.preview||x.next){const soon=document.createElement('small');soon.className='soon';soon.textContent=x.next?'Starts '+x.next:'Not on sale yet';el.append(soon)}
   else el.append(stepper(x.wanted?{...x,name:titled(x.wanted)+' ('+x.name+' sale)',find:x.wanted}:{...x,from:swapping?.want||$('find').value.trim()}))
+  const graph=trendLink(x)
+  if(graph)el.querySelector('.stepper,.soon')?.before(graph)
   host.append(el)
  }
  fillPhotos()
@@ -1926,6 +2079,7 @@ function itemCard(line,shown,pick){
   for(const r of rows){
    const l=el('div','line row'),t=el('div','grow')
    t.append(el('b','',r.store),el('span','name',r.x.name),el('small',r.unsure?'unsure':'',rowNote(r)))
+   const graph=trendLink(r.x);if(graph)t.append(graph)
    l.append(photoBox(r.x),t,el('b','',money(r.cost||r.x.price)))
    more.append(l)
   }
@@ -2959,7 +3113,20 @@ const aisleOf=new Map()
 for(const r of aisleRules)if(!aisleOf.has(r.type))aisleOf.set(r.type,r.aisle)
 const notFood=new Set(['Household','Not groceries','Pets','Health & beauty','Other'])
 const shelfFor=new Map()
+const deptType={PRODUCE:'Vegetables',DAIRY:'Cheese',SNACKS:'Other snacks',BEVERAGES:'Other drinks',MEAT:'Deli meats',FROZEN:'Meals & entrees',BAKERY:'Bread',PANTRY:'Other pantry',PROTEIN:'Deli meats',HEALTH:'Medicine & first aid'}
 function shelfPlace(kind,name){
+ // A spreadsheet's department is broad and sometimes wrong, so it only helps when the name does not settle it.
+ if(kind.startsWith('dept/')){
+  const dept=kind.slice(5),guess=placeProduct(name)
+  if(dept==='FROZEN'&&guess.aisle==='Produce')return {aisle:'Frozen',type:guess.type==='Potatoes, onions & roots'&&/fries|hash|wedge|potato/i.test(name)?'Fries & potatoes':'Fruit & vegetables'}
+  // "Fridge Pack" and "Air Fryer Crisps" are food, not kitchen goods.
+  if(guess.aisle==='Not groceries'&&deptType[dept]&&dept!=='HEALTH'){
+   const text=tokens(name).join(' '),rule=aisleRules.find(r=>!notFood.has(r.aisle)&&r.test.test(text)),type=rule?.type||deptType[dept]
+   return {aisle:aisleOf.get(type),type}
+  }
+  const type=guess.type==='Unsorted'&&deptType[dept]
+  return type?{aisle:aisleOf.get(type),type}:guess
+ }
  if(!shelfFor.has(kind))shelfFor.set(kind,storeShelves.find(s=>s.where.test(kind))||null)
  const shelf=shelfFor.get(kind),guess=placeProduct(name)
  if(!shelf)return notFood.has(guess.aisle)?{aisle:'Pantry',type:'Other pantry'}:guess
@@ -3430,7 +3597,7 @@ async function settle(sources){
  drawBasket();refreshOrder()
  $('fresh').hidden=true
 }
-settle([openRegional().then(restoreHere,restoreHere),loadShelf(),loadSuperstore(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
+settle([openRegional().then(restoreHere,restoreHere),loadShelf(),loadSuperstore(),loadHistory(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
 if('serviceWorker' in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})
 checkWorker()
 drawPrefs();drawBasket()

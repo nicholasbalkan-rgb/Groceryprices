@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 const cut=name=>{const at=html.indexOf('function '+name+'(');return html.slice(at,html.indexOf('\n}',at)+2)}
-const {scrapedPrices,validatedPrices}=runInNewContext(cut('scrapedPrices')+cut('validatedPrices')+';({scrapedPrices,validatedPrices})')
+const {scrapedPrices,validatedPrices}=runInNewContext(cut('scrapedPrices')+cut('pastPrices')+cut('validatedPrices')+';({scrapedPrices,validatedPrices})')
 const row=o=>JSON.stringify({store:'calgary',product_id:'1',brand:'No Name',name:'Salted Butter',package_size:'454 g',unit_price:'$0.44/100g',price:'1.99',was_price:'2.49',scraped_at:'2026-12-25T20:00:00Z',...o})
 test('a Superstore file becomes valid prices',()=>{
  const [x]=validatedPrices({marketList:1,rows:scrapedPrices(row({}))})

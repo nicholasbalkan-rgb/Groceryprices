@@ -203,6 +203,18 @@ Weighed food is priced per lb. Multi-buy deals and limits are applied to the qua
 The store's own category decides the aisle, and the product name picks the type within it.
 Prices are a snapshot of one branch on the day shown and do not refresh by themselves.
 
+## Price graphs
+
+A product with two or more known prices has a **Price graph** link in Browse and in the open list
+item. Each line is one store branch, because branches can charge different prices on the same day.
+`price-history.json` holds the days each store was checked and the prices that moved. The scheduled
+refresh and `backend/import_superstore.py` update it. A product with no entry has not changed.
+
+**More > Import prices** also accepts a `.csv` with these columns: retailer, store_label, sku,
+product_name, price and price_captured_at, plus optional brand, size, department, regular_price,
+unit_price and unit_price_per. Imports stay on the device and are never published. Importing a
+later file keeps the earlier prices, so those graphs grow too.
+
 ## Brand-wide sales
 
 A flyer line that names a brand without a flavour is treated as covering its whole
