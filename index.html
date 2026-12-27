@@ -42,7 +42,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #back{font-size:15px;padding:9px 14px;border-radius:18px;color:#115742;border-color:#115742}
 #addForm{display:flex;gap:8px;margin-bottom:10px}#addItem{flex:1;min-width:0;font-size:17px;padding:12px 16px;border-radius:24px;border-color:#85b1a3}#addForm button{border-radius:24px;padding:10px 20px}
 #found{margin:0 0 14px}#found[hidden]{display:none}#found>b{display:block;margin:4px 0 6px}#found .option{width:100%;margin-bottom:6px}.pack{display:block!important;width:fit-content;font-size:13px;font-weight:700;color:#174d3f;background:#eaf1e6;border-radius:6px;padding:1px 7px;margin:2px 0}.card .pack{align-self:flex-start}
-#planDaily{font-weight:400}#pantryForm{display:flex;gap:8px;flex-wrap:wrap}#pantryItem{flex:1 1 100%;min-width:0;font-size:16px}.planForm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.planForm label,.planForm .count{display:grid;gap:5px;min-width:0;font-weight:600}.planForm select,.dollar input{width:100%;min-width:0}.dollar{display:flex;align-items:center;gap:5px}.count>span:last-child{display:flex;align-items:center;justify-content:space-between}.count button{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}.count b{font-size:20px}.planTotal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px}.planTotal b{font-size:28px}.planTotal.over span{color:#9b2c1f;font-weight:700}.over+.meter span{background:#9b2c1f}#planOut>small{display:block;margin-top:6px}.meal{display:flex;gap:12px;align-items:flex-start}.meal small{display:block}.meal .tag{display:inline-block;margin-bottom:3px}.mealName{display:block;font-weight:700;color:#174d3f}.meal .bar{margin-top:6px;justify-content:flex-start}.meal.done{opacity:.6}.planBuy{margin:12px 0}#bestMeals button[aria-pressed=true]{background:#115742;color:#fff}.stock input{width:76px}.stock select{width:auto;max-width:96px}nav button{min-width:0}
+.planShop{width:100%;margin-top:8px}#homeCards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.homeCard{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;min-width:0}.homeCard small{display:block;font-weight:400;margin-top:2px}.homeIcon{font-size:24px}#saved>button.tiny{margin-right:8px}@media(max-width:360px){.homeCard .homeIcon{display:none}#title{font-size:18px;flex:none}header{gap:6px}header #area{flex:1 1 0;min-width:0;width:0}}#planDaily{font-weight:400}#pantryForm{display:flex;gap:8px;flex-wrap:wrap}#pantryItem{flex:1 1 100%;min-width:0;font-size:16px}.planForm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.planForm label,.planForm .count{display:grid;gap:5px;min-width:0;font-weight:600}.planForm select,.dollar input{width:100%;min-width:0}.dollar{display:flex;align-items:center;gap:5px}.count>span:last-child{display:flex;align-items:center;justify-content:space-between}.count button{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}.count b{font-size:20px}.planTotal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px}.planTotal b{font-size:28px}.planTotal.over span{color:#9b2c1f;font-weight:700}.over+.meter span{background:#9b2c1f}#planOut>small{display:block;margin-top:6px}.meal{display:flex;gap:12px;align-items:flex-start}.meal small{display:block}.meal .tag{display:inline-block;margin-bottom:3px}.mealName{display:block;font-weight:700;color:#174d3f}.meal .bar{margin-top:6px;justify-content:flex-start}.meal.done{opacity:.6}.planBuy{margin:12px 0}#bestMeals button[aria-pressed=true]{background:#115742;color:#fff}.stock input{width:76px}.stock select{width:auto;max-width:96px}nav button{min-width:0}
 #ask{background:#f1f6ed;border-radius:14px;padding:12px;margin:6px 0 12px}#askSizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#askSizes button{border-radius:20px;padding:10px 15px}
 #mine h2{margin:6px 0}#saved .tiny{margin-top:6px}
 .unsure{color:#8a5a12!important}
@@ -74,7 +74,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 .topEnds{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:13px}.topEnds>span:last-child{text-align:right}.topEnds i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#115742}.topEnds .b i{background:#c2571a}.topCost{text-align:right;white-space:nowrap}.topCost small{display:block}#top .photo{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:22px;overflow:hidden}#top .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 </style>
 <main>
-<header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select><button id=nearMe aria-label="Stores near you">📍</button></header>
+<header><button id=title aria-label="Market List, home">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select><button id=nearMe aria-label="Stores near you">📍</button><button data-go=more id=settings aria-label="Settings and more">⚙️</button></header>
 <div data-view=shop hidden>
 <div id=finder>
 <div id=notice class=warning>For interactive search, open the downloaded HTML in a browser with JavaScript enabled. File previews may disable controls.</div>
@@ -96,7 +96,14 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <div class=bar id=limitChips></div>
 <div id=dietNote class=prefLine hidden></div><small id=count></small><div id=results></div><div class=bar><button id=widen class=tiny hidden></button><button id=searchMore class=tiny hidden>Search more stores</button><button id=backRecipe class=tiny hidden onclick="$('panel').open=true;reveal('recipes')">Back to recipe</button></div>
 </div></div>
-<div data-view=list>
+<div data-view=home>
+<div id=homeCards></div>
+<section id=top><h2>30 groceries, store by store</h2>
+<p class=sub>The same everyday items at every store, and how much more you pay than at the cheapest one.</p>
+<div id=topPick><label>Compare <select id=topA aria-label="First store"></select></label><label>with <select id=topB aria-label="Second store"></select></label></div>
+<div id=topSaid role=status></div><div id=topStores></div><div id=topCart hidden></div><div id=topList></div></section>
+</div>
+<div data-view=list hidden>
 <section id=mine>
 <form id=addForm><input type=text id=addItem maxlength=600 placeholder="What do you need?" autocomplete=off enterkeyhint=done aria-label="Add an item, or several with commas between"><button class=primary>Add</button></form>
 <div class=strip id=addQuick></div>
@@ -105,10 +112,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <div class=row><h2>My list</h2><button class=tiny onclick="reveal('prefs')">Preferences</button></div>
 <small id=prefSaid></small><small id=fresh role=status>Getting the latest prices…</small><div id=saved></div></section>
 <button id=goShop class=primary type=button hidden><span><b>Where to shop</b><small id=goShopSaid></small></span><b id=savedTotal></b></button>
-<section id=top><h2>30 groceries, store by store</h2>
-<p class=sub>The same everyday items at every store, and how much more you pay than at the cheapest one.</p>
-<div id=topPick><label>Compare <select id=topA aria-label="First store"></select></label><label>with <select id=topB aria-label="Second store"></select></label></div>
-<div id=topSaid role=status></div><div id=topStores></div><div id=topCart hidden></div><div id=topList></div></section>
+
 <section id=recipes><details id=panel><summary>Import a recipe</summary>
 <p class=sub id=recipehelp></p>
 <textarea rows=4 id=recipe placeholder="Paste a recipe link or ingredients, one per line"></textarea>
@@ -139,6 +143,8 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <div id=tripDone hidden><b id=tripGot role=status></b><div class=meter><span id=tripMeter></span></div><div class=bar><button id=clearGot type=button class=tiny></button><button id=untick type=button class=tiny>Untick all</button></div></div><div id=tripUndo></div><div id=tripBody></div><small>Tap an item when it is in your cart. Before tax, deposits and delivery. Online and flyer prices can differ from your branch.</small></section>
 <section id=order>
 <div class=row><h2>Share or order online</h2><span class=bar><button id=shareOrder type=button hidden>Share</button><button class=primary id=copyOrder>Copy list</button></span></div>
+<p class=bar><button class=notesOut type=button>Send to Notes</button></p>
+<p class=sub id=notesHelp role=status></p>
 <p class=sub>To order online, choose an item and open it at a store. You check out on the store’s site.</p>
 <div class=bar><select id=orderItem aria-label="Shopping list item"></select><input class=grow type=search id=orderQuery aria-label="Search online stores" placeholder="Search for another product"></div>
 <div id=shops class=bar></div>
@@ -213,7 +219,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 </details></div>
 <p id=feedback role=status></p>
 <dialog id=trend aria-labelledby=trendName><div class=head><h2 id=trendName></h2><button id=trendShut class=tiny type=button>Close</button></div><p class=sub id=trendSays></p><div id=trendPlot tabindex=0 role=img></div><div id=trendKey></div><small id=trendNote></small><details><summary>All prices</summary><table id=trendTable></table></details></dialog>
-<nav aria-label="Sections"><button data-go=list class=on><span>📝</span>List<i id=badge hidden></i></button><button data-go=meals><span>🍽️</span>Meals</button><button data-go=pantry><span>🥫</span>Pantry</button><button data-go=trip><span>🛒</span>Shop</button><button data-go=shop><span>🔍</span>Browse</button><button data-go=more><span>⚙️</span>More</button></nav>
+<nav aria-label="Sections"><button data-go=home class=on><span>🏠</span>Home</button><button data-go=list><span>📝</span>List<i id=badge hidden></i></button><button data-go=meals><span>🍽️</span>Meals</button><button data-go=pantry><span>🥫</span>Pantry</button><button data-go=trip><span>🛒</span>Shop</button><button data-go=shop><span>🔍</span>Browse</button></nav>
 </main>
 <script>
 // Thursday boundaries in Calgary local time. Integer keys survive DST changes.
@@ -391,6 +397,31 @@ function refreshOrder(){
 }
 $('orderQuery').oninput=shopLinks
 $('orderItem').onchange=()=>{$('orderQuery').value='';shopLinks()}
+// A plain list for a notes app: one item per line, so the app's checklist button can turn each line into a tick box.
+function notesText(){
+ const {picks}=shoppingPlan(),stores=new Map()
+ basket.forEach((x,i)=>{
+  if(x.got)return
+  const r=picks[i],store=r?.store||'Any store',size=x.want?sizeName(x.size):'',need=lineNeed(x),name=x.want?itemName(x):x.name
+  if(!stores.has(store))stores.set(store,{lines:[],total:0})
+  const s=stores.get(store)
+  s.total+=r?.cost||0
+  s.lines.push([aisleOrder.indexOf(placeProduct(x.want||x.name).aisle),name+(need?', '+need:size?', '+size:'')+(x.n>1&&!need?' × '+x.n:'')+(r?' · '+money(r.cost):'')])
+ })
+ for(const x of needs)if(!x.have&&!x.picked){if(!stores.has('Any store'))stores.set('Any store',{lines:[],total:0});stores.get('Any store').lines.push([99,x.text])}
+ return ['Grocery list',...[...stores].sort((a,b)=>Number(a[0]==='Any store')-Number(b[0]==='Any store')||b[1].lines.length-a[1].lines.length).map(([store,s])=>store+(s.total?' · about '+money(s.total):'')+'\n'+s.lines.sort((a,b)=>a[0]-b[0]).map(l=>l[1]).join('\n'))].join('\n\n')
+}
+async function sendToNotes(){
+ const text=notesText(),tell=t=>{$('notesHelp').textContent=t;say(t)}
+ if(!text.includes('\n'))return tell('There is nothing left to buy on your list.')
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{
+  await navigator.share({text})
+  return tell('In Notes, select the lines and tap the checklist button to get tick boxes.')
+ }catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);tell('Copied. Open Notes, start a new note and paste.')}
+ catch{$('orderText').value=text;$('orderText').closest('details')?.setAttribute('open','');tell('This browser would not copy it. Select the text under Share or order online in Shop, and copy it.')}
+}
+for(const b of document.querySelectorAll('.notesOut'))b.onclick=sendToNotes
 $('shareOrder').hidden=!navigator.share
 $('shareOrder').onclick=()=>navigator.share({title:'Shopping list',text:$('orderText').value}).catch(()=>{})
 $('copyOrder').onclick=async()=>{
@@ -897,7 +928,7 @@ function bringIn(spoken,more={}){
  instacart.asked.add(key)
  const texts=[],types=[...(more.types||[])]
  const want=text=>{
-  const q=norm(text).replace(/^(?:frozen|canned) | (?:frozen|canned)$/g,'')
+  const q=norm(text).replace(/^(?:frozen|canned|fresh) | (?:frozen|canned)$/g,'')
   if(!q)return
   if(wholeType.has(q)){types.push(wholeType.get(q));return}
   texts.push(q,...(otherWords(text,true)?.to||[]).map(norm))
@@ -1600,6 +1631,12 @@ function searchCatalog(spoken,available,loose=false){
     return {...own,texts:[text,kept[2]||kept[3]],matched:[...new Set([...own.matched,...all])],kind,exactKind:all.filter(x=>x.type===kind)}
    }
   }
+  // "Fresh garlic" means not dried or powdered. Few labels say it, so go by where it is kept.
+  const raw=norm(text).match(/^fresh (.+)$/)
+  if(raw){
+   const plain=searchEveryday(raw[1],pool.filter(x=>x.aisle==='Produce'||x.aisle==='Meat & seafood')),all=plain.exactKind.length?plain.exactKind:plain.matched
+   if(all.length)return {...own,texts:[text,raw[1]],matched:all,kind:plain.kind||all[0].type,exactKind:all.filter(x=>x.type===(plain.kind||all[0].type))}
+  }
   if(!brand)return own
   // "Old Spice" is not a spice. A brand alone means everything it makes, led by its main product.
   const seen=new Set(),matched=[...own.matched.filter(x=>x.wanted),...pool.filter(x=>hasBrand(x,brand))]
@@ -1950,7 +1987,7 @@ function packFor(offers,grams){
  let best=null
  for(const o of offers){
   // Loose food still comes by the piece: a whole pepper, not a third of one.
-  const k=o.loose?1:Math.max(1,Math.ceil(grams/o.grams-.05)),got=o.loose?Math.max(grams,o.least||0):o.grams*k,cost=o.loose?Math.max(1,Math.round(o.rate*got)):o.price*k
+  const k=o.loose?1:Math.max(1,Math.ceil(grams/o.grams-.15)),got=o.loose?Math.max(grams,o.least||0):o.grams*k,cost=o.loose?Math.max(1,Math.round(o.rate*got)):o.price*k
   if(!best||cost<best.cost)best={o,k,cost,grams:got}
  }
  return best
@@ -2017,7 +2054,7 @@ function planMeals({recipes,keep=[],count,people,budget,offers,pantry,tags}){
 }
 // Meals end.
 const planKey='marketlist.meals.v1',pantryKey='marketlist.pantry.v1'
-let mealData=null,mealAsked=false,mealOffers=null,mealTimer,mealBand=0,mealMore=false
+let mealData=null,mealAsked=false,mealOffers=null,mealTimer,mealBand=0,mealMore=false,mealStores=false
 let plan={budget:15000,meals:7,daily:true,people:4,store:'',meatless:false,quick:false,picks:[]},pantryList=[]
 try{const p=JSON.parse(localStorage.getItem(planKey)||'null');if(p&&Array.isArray(p.picks))plan={...plan,...p,picks:p.picks.filter(x=>typeof x?.url==='string')};
  // Plans saved when five meals was the default move to one a day.
@@ -2036,19 +2073,25 @@ async function loadMeals(){
   const foods=new Map(d.foods.map(([key,name,search,cup,one,said,must,not,tags,used,piece])=>[key,{key,name,search,cup,one,piece,said:new RegExp(said,'i'),must:new RegExp(must.replace(/;/g,'|'),'i'),not:not&&new RegExp(not.replace(/;/g,'|'),'i'),tags,used}]))
   mealData={at:d.at,foods,tags:new Map([...foods].filter(([,f])=>f.tags).map(([k,f])=>[k,f.tags.split(' ').pop()])),recipes:d.recipes.filter(r=>/^https:\/\//.test(r.url)&&r.serves>0&&r.uses.every(([k])=>foods.has(k)))}
  }catch{mealAsked=false}
+ if(mealData){roundOldList();if(basket.some(l=>l.food)){compared=new Map();drawBasket();refreshOrder()}}
  startMeals()
 }
 // Every sensible price for a food, as grams and cents.
-function foodOffers(f){
+function foodOffers(f,line){
  const all=answersFor(f.search),home=placeProduct(f.search).aisle,count=new Map()
  // Lemons are in Produce, so a lemon cleaner or a lemon tart is not one.
  for(const x of all)if(f.must.test(x.name)&&!(f.not&&f.not.test(x.name)))count.set(x.aisle,(count.get(x.aisle)||0)+1)
- const usual=[...count].sort((a,b)=>b[1]-a[1])[0]?.[0],aisles=new Set(home==='Produce'?[usual]:[home,usual]),out=[],diets=activeDiets({},commonType(all),f.search)
+ const usual=[...count].sort((a,b)=>b[1]-a[1])[0]?.[0],aisles=new Set(home==='Produce'?[usual]:[home,usual]),out=[],diets=activeDiets(line||{},commonType(all),f.search),vague=[]
  for(const x of all){
   const name=x.name.toLowerCase()
   if(x.away||shipsOnly.has(x.store)&&!prefs.shipped||prefs.skip.includes(x.store)||!within(x.store,x.online||x.ref)||notFood.has(x.aisle)||!aisles.has(x.aisle)||!f.must.test(name)||f.not&&f.not.test(name)||!dietOk(x.name,diets))continue
   const m=unitInfoFor(x)
-  if(!m)continue
+  if(!m){
+   // One celery or one bunch of cilantro often has no size. A bare flyer price could be per lb.
+   if(x.aisle==='Produce'&&f.piece&&(x.sold==='each'||!isDeal(x)))out.push({x,store:x.store,price:x.price,grams:f.piece,rate:x.price/f.piece})
+   else if(!isDeal(x))vague.push({x,store:x.store,price:x.price,vague:true})
+   continue
+  }
   const each=m.unit==='g'?1:m.unit==='mL'?(f.cup||240)/240:f.piece
   if(!each||m.unit==='each'&&m.size===1&&/\bbags?\b/.test(name))continue
   if(!m.size)out.push({x,store:x.store,price:x.price,loose:true,rate:m.rate/each,least:f.tags?200:f.piece||100})
@@ -2057,9 +2100,40 @@ function foodOffers(f){
  // One wrong size or price would make every meal with it look cheap.
  const rates=out.map(o=>o.rate).sort((a,b)=>a-b),mid=rates[rates.length>>1]
  const fair=out.filter(o=>o.rate>=mid*.3&&o.rate<=mid*8)
- // A size only one store sells is often a sample, or a mistake in the listing.
- const common=fair.filter(o=>o.loose||fair.some(q=>q.store!==o.store&&!q.loose&&Math.abs(q.grams/o.grams-1)<.07))
- return new Set(common.map(o=>o.store)).size>2?common:fair
+ // The shopping list needs an answer at every store, whatever size it sells.
+ if(line)return {fair,vague}
+ // A size only one store sells is often a sample or a mistake in the listing, so a trip to every store leaves it out.
+ for(const o of fair)o.common=o.loose||fair.some(q=>q.store!==o.store&&!q.loose&&Math.abs(q.grams/o.grams-1)<.07)
+ return fair
+}
+// A list line that came from a meal: the pack nearest to the amount needed, at each store.
+function foodRows(line){
+ const f=mealData.foods.get(line.food),need=line.need*line.n,{fair,vague}=foodOffers(f,line),rows=[]
+ for(const store of new Set(fair.map(o=>o.store))){
+  const b=packFor(fair.filter(o=>o.store===store),need)
+  rows.push({x:b.o.x,store,cost:b.cost,k:b.k,exact:true,loose:!!b.o.loose,...(b.o.loose&&{about:amountText(f,b.grams)}),ships:shipsOnly.has(store),kind:false,skip:shipsOnly.has(store)&&!prefs.shipped})
+ }
+ const mid=rows.map(r=>r.cost).sort((a,b)=>a-b)[rows.length>>1]
+ for(const o of vague.sort((a,b)=>a.price-b.price))if(!rows.some(r=>r.store===o.store)&&(!mid||o.price>mid*.4&&o.price<mid*2.5))
+  rows.push({x:o.x,store:o.store,cost:o.price,k:1,unsure:true,ships:shipsOnly.has(o.store),kind:false,skip:shipsOnly.has(o.store)&&!prefs.shipped})
+ return rows.sort((a,b)=>a.cost-b.cost)
+}
+const lineNeed=line=>line.food&&mealData?.foods.has(line.food)?'about '+amountText(mealData.foods.get(line.food),line.need*line.n):''
+// Lists made before this kept the exact pack the plan had priced. Items typed by hand stay as they are.
+function roundOldList(){
+ if(plan.rounded||!plan.picks.length)return
+ plan.rounded=true;keepPlan()
+ const needs=new Map(),pantry=pantryMap(),typed=new Set(recent.map(norm))
+ for(const p of plan.picks){const r=mealBy(p.url);if(r&&!p.cooked)addUses(needs,r,plan.people)}
+ for(const line of basket){
+  if(!line.want||line.food||line.brand||line.flavour||typed.has(norm(line.want)))continue
+  const f=[...mealData.foods.values()].find(f=>titled(f.search)===line.want)
+  if(!f)continue
+  const s=line.size,was=s?s.one*s.packs*line.n*(s.unit==='g'?1:s.unit==='mL'?(f.cup||240)/240:f.piece||100):f.piece||454
+  const short=needs.has(f.key)?needs.get(f.key)-(pantry.get(f.key)||0):0
+  Object.assign(line,{want:f.name,food:f.key,need:short>0?short:was,size:null,n:1})
+ }
+ saveBasket()
 }
 function startMeals(){
  clearTimeout(mealTimer)
@@ -2072,22 +2146,41 @@ function startMeals(){
   const until=performance.now()+30
   while(queue.length&&performance.now()<until){const f=queue.pop();found.set(f.key,foodOffers(f))}
   if(queue.length){$('mealSaid').textContent='Pricing meals… '+Math.round(found.size/(found.size+queue.length)*100)+'%';mealTimer=setTimeout(step,12);return}
-  mealOffers=found;drawMeals()
+  mealOffers=found;storeOffers=new Map();drawMeals()
  }
  drawPantry()
  if(view==='meals'&&!holding)step();else if(holding)$('mealSaid').textContent='Getting the latest prices…'
 }
-// Prices at one store, when the week has to be one stop. What it has no price for comes from another store, and is named.
-function offersNow(){
- if(!plan.store)return mealOffers
- return new Map([...mealOffers].map(([k,list])=>(()=>{const own=list.filter(o=>o.store===plan.store);return [k,own.length?own:list]})()))
+// People do the week's shopping at one store, so meals are priced there. What that store has no price for is estimated
+// from the middle of the other stores, never the cheapest, so a store with gaps does not look like a bargain.
+let atStore='',storeOffers=new Map()
+function offersAt(store){
+ if(!storeOffers.has(store))storeOffers.set(store,new Map([...mealOffers].map(([k,list])=>{
+  if(!store){const common=list.filter(o=>o.common);return [k,new Set(common.map(o=>o.store)).size>2?common:list]}
+  const own=list.filter(o=>o.store===store)
+  if(own.length||!list.length)return [k,own]
+  const each=[...new Set(list.map(o=>o.store))].map(n=>list.filter(o=>o.store===n)).map(l=>({l,cost:packFor(l,200).cost})).sort((a,b)=>a.cost-b.cost)
+  const usual=[...each[(each.length-1)>>1].l];usual.guess=true
+  return [k,usual]
+ })))
+ return storeOffers.get(store)
+}
+const offersNow=()=>offersAt(atStore)
+// Stores with prices for most foods, the cheapest for this week's meals first. Before there is a week, for the 40 best-rated dinners.
+function weekStores(){
+ const picks=plan.picks.filter(p=>!p.cooked).map(p=>mealBy(p.url)).filter(Boolean),pantry=pantryMap(),needs=picks.reduce((n,r)=>addUses(n,r,plan.people),new Map())
+ return [...new Set([...mealOffers.values()].flat().map(o=>o.store))].filter(s=>!shipsOnly.has(s)&&[...offersAt(s).values()].filter(l=>!l.guess&&l.length).length>mealOffers.size*.7).map(store=>{
+  const offers=offersAt(store)
+  if(picks.length){const buy=toBuy(needs,offers,pantry);return {store,total:buyTotal(buy),guess:buy.filter(b=>offers.get(b.key)?.guess).length}}
+  return {store,total:mealData.recipes.slice(0,40).reduce((n,r)=>n+(mealCost(r,offers,plan.people)||0),0),guess:0}
+ }).sort((a,b)=>a.total-b.total)
 }
 const pantryMap=()=>{const m=new Map();for(const p of pantryList)if(p.key)m.set(p.key,p.grams===null?Infinity:(m.get(p.key)||0)+p.grams);return m}
 const mealBy=url=>mealData?.recipes.find(r=>r.url===url)
 const meatFree=r=>!r.uses.some(([k])=>mealData.foods.get(k).tags||k==='broth-chicken'||k==='broth-beef'||k==='gravy'||k==='oyster-sauce'||k==='fish-sauce')
 // Only meals whose every ingredient has a price, so none looks cheaper than it is.
 function mealChoices(offers){
- const pantry=pantryMap(),away=k=>plan.store&&!pantry.has(k)&&offers.get(k)[0].store!==plan.store
+ const pantry=pantryMap(),away=k=>offers.get(k).guess&&!pantry.has(k)
  return mealData.recipes.filter(r=>(!plan.meatless||meatFree(r))&&(!plan.quick||r.minutes&&r.minutes<=45)&&r.uses.every(([k])=>offers.get(k)?.length)&&r.uses.filter(([k])=>away(k)).length<3)
 }
 function planNow(keep=[],without=[],count=plan.meals){
@@ -2126,25 +2219,27 @@ function drawMeals(){
  $('makePlan').disabled=!ready
  $('planOut').hidden=$('bestMeals').hidden=!ready
  if(!ready){if(!mealData)$('mealSaid').textContent=mealAsked?'Getting recipes…':'Could not get the recipes. Check your connection and open Meals again.';return}
- const names=[...new Set([...mealOffers.values()].flat().map(o=>o.store))].filter(s=>[...mealOffers.values()].filter(l=>l.some(o=>o.store===s)).length>mealOffers.size*.6).sort()
- if(plan.store&&!names.includes(plan.store))plan.store=''
- $('planStore').replaceChildren(new Option('Any store',''),...names.map(n=>new Option(n,n)));$('planStore').value=plan.store
+ const stores=weekStores(),names=stores.map(x=>x.store).sort()
+ if(plan.store&&plan.store!=='any'&&!names.includes(plan.store))plan.store=''
+ atStore=plan.store==='any'?'':plan.store||stores[0]?.store||''
+ $('planStore').replaceChildren(new Option('Cheapest one store',''),...names.map(n=>new Option(n,n)),new Option('Any stores, several stops','any'));$('planStore').value=plan.store
  const offers=offersNow(),choices=mealChoices(offers),ranked=rankMeals(choices.map(r=>({r,cost:mealCost(r,offers,plan.people)})))
- $('mealSaid').textContent=choices.length+' well-rated dinners priced for '+(inBC(market)?'BC':'Alberta')+'.'
- drawPlan(offers,ranked);drawBest(ranked)
+ $('mealSaid').textContent=choices.length+' well-rated dinners, '+(atStore?'priced at '+atStore+(plan.store?'.':', the cheapest one store'+(plan.picks.length?' for your week.':' for most dinners here.')):'at the cheapest prices from any store.')
+ drawPlan(offers,ranked,stores);drawBest(ranked)
 }
-function drawPlan(offers,ranked){
+function drawPlan(offers,ranked,stores){
  const picks=plan.picks.map(p=>({p,r:mealBy(p.url)})).filter(x=>x.r),host=$('planOut')
  host.hidden=!picks.length
  if(!picks.length)return
  const needs=new Map()
  for(const {p,r} of picks)if(!p.cooked)addUses(needs,r,plan.people)
  const pantry=pantryMap(),buy=toBuy(needs,offers,pantry).sort((a,b)=>b.cost-a.cost),total=buyTotal(buy),left=plan.budget-total,none=buy.filter(b=>b.none),name=k=>mealData.foods.get(k).name
- const other=plan.store?buy.filter(b=>!b.none&&b.o.store!==plan.store):[],stops=new Set(buy.filter(b=>!b.none).map(b=>b.o.store)).size,saved=buyTotal(toBuy(needs,offers,new Map()))-total
+ const other=buy.filter(b=>offers.get(b.key)?.guess),stops=new Set(buy.filter(b=>!b.none).map(b=>b.o.store)).size,saved=buyTotal(toBuy(needs,offers,new Map()))-total
  const head=el('div','planTotal'+(left<0?' over':''))
  head.append(el('b','',money(total)),el('span','',left<0?money(-left)+' over your budget':money(left)+' left of '+money(plan.budget)))
  const meter=el('div','meter'),fill=el('span');fill.style.width=Math.min(100,total/plan.budget*100)+'%';meter.append(fill)
- const notes=[el('small','','Full packages for '+picks.length+(picks.length===1?' meal':' meals')+', '+plan.people+(plan.people===1?' person':' people')+(saved>0?'. Your pantry saves '+money(saved):'')+'. '+(plan.store?(other.length?'From ':'All from ')+plan.store+(other.length?', except '+other.map(b=>name(b.key)).join(', ')+', which had no price there':''):'The cheapest prices, from '+stops+(stops===1?' store':' stores. For one stop, pick a store under Shop at'))+'. Before tax.')]
+ const notes=[el('small','','Full packages for '+picks.length+(picks.length===1?' meal':' meals')+', '+plan.people+(plan.people===1?' person':' people')+(saved>0?'. Your pantry saves '+money(saved):'')+'. '+(atStore?'All from '+atStore:'The cheapest prices, from '+stops+(stops===1?' store':' stores'))+'. Before tax.')]
+ if(other.length)notes.push(el('small','unsure','Estimated, because '+atStore+' lists no price: '+other.map(b=>name(b.key)).join(', ')+'.'))
  if(left<0)notes.push(el('small','unsure','This is the cheapest set found. Try fewer meals, or add what you already have to Pantry.'))
  if(plan.short&&picks.length<plan.meals)notes.push(el('small','unsure','Only '+picks.length+' meals fit these choices.'))
  if(none.length)notes.push(el('small','unsure','No price here for '+none.map(b=>name(b.key)).join(', ')+', so it is not in the total.'))
@@ -2158,32 +2253,46 @@ function drawPlan(offers,ranked){
  const shop=el('details','planBuy');shop.open=!!plan.showBuy;shop.ontoggle=()=>{plan.showBuy=shop.open;keepPlan()}
  shop.append(el('summary','','What to buy ('+buy.length+')'),...buy.map(b=>{
   const l=el('div','line row'),t=el('div','grow')
-  t.append(el('b','',name(b.key)),el('small','',b.none?'No price here':'Need '+amountText(mealData.foods.get(b.key),b.short)+' · '+(b.o.loose?'':b.k+' × ')+b.o.x.name),...(b.none?[]:[el('small','pack',soldIn(b.o.x)),el('small','',b.o.store)]))
+  t.append(el('b','',name(b.key)),el('small','',b.none?'No price here':'Need '+amountText(mealData.foods.get(b.key),b.short)+(other.includes(b)?' · estimated from ':' · ')+(b.o.loose?'':b.k+' × ')+b.o.x.name),...(b.none?[]:[el('small','pack',soldIn(b.o.x)),...(other.includes(b)||!atStore?[el('small','',b.o.store)]:[])]))
   l.append(t,el('b','',b.none?'–':money(b.cost)))
   return l
  }))
  const home=[...needs.keys()].filter(k=>!buy.some(b=>b.key===k))
  if(home.length)shop.append(el('small','','From your pantry: '+home.map(name).join(', ')+'.'))
+ const same=[]
+ if(buy.length&&stores.length>1){
+  same.push(el('h3','','The same week at each store'))
+  for(const x of stores.slice(0,mealStores?99:5))same.push((()=>{const b=act('',()=>{plan.store=x.store;keepPlan();drawMeals()},'storeRow planShop'+(x.store===atStore?' on':'')),t=el('span','grow');t.append(el('b','',x.store),el('small','',(x===stores[0]?'Cheapest':'+'+Math.round((x.total/stores[0].total-1)*100)+'%')+(x.guess?' · '+x.guess+(x.guess===1?' price':' prices')+' estimated':'')));b.append(t,el('b','',money(x.total)));return b})())
+  if(stores.length>5&&!mealStores)same.push(act('Show all '+stores.length+' stores',()=>{mealStores=true;drawMeals()},'tiny'))
+ }
  const bar=el('div','bar')
  if(buy.length)bar.append(act('Add '+buy.length+' items to my list',()=>listMeals(buy),'primary'),act('I bought these',()=>stockUp(buy)))
- host.replaceChildren(el('h2','','Your week'),head,meter,...notes,...rows,shop,bar)
+ host.replaceChildren(el('h2','','Your week'),head,meter,...notes,...rows,shop,bar,...same)
 }
 function drawBest(ranked){
  const all=ranked.filter(b=>b.list.length)
  if(!all.length){$('bestMeals').hidden=true;return}
  const b=all[Math.min(mealBand,all.length-1)],chips=el('div','bar')
  chips.append(...all.map((x,i)=>{const c=act('Under '+money(x.top).replace('.00',''),()=>{mealBand=i;mealMore=false;drawBest(ranked)},'tiny');c.setAttribute('aria-pressed',x===b);return c}))
- $('bestMeals').replaceChildren(el('h2','','Top-rated meals by price'),el('p','sub','The cost of the ingredients used, for '+plan.people+(plan.people===1?' person':' people')+'. Each meal is listed once, at the lowest price it fits. Ratings come from each recipe’s own site.'),chips,
+ $('bestMeals').replaceChildren(el('h2','','Top-rated meals by price'),el('p','sub','The cost of the ingredients used'+(atStore?' at '+atStore:'')+', for '+plan.people+(plan.people===1?' person':' people')+'. Each meal is listed once, at the lowest price it fits. Ratings come from each recipe’s own site.'),chips,
   ...b.list.slice(0,mealMore?30:5).map((m,i)=>mealRow(m.r,m.cost,'#'+(i+1)+' under '+money(b.top).replace('.00',''),plan.picks.some(p=>p.url===m.r.url)?el('small','','✓ In your week'):act('+ Add to my week',()=>{plan.picks.push({url:m.r.url});keepPlan();drawMeals();say('Added '+m.r.title+'.')},'tiny'))),
   ...(b.list.length>5&&!mealMore?[act('Show more',()=>{mealMore=true;drawBest(ranked)},'tiny')]:[]))
 }
 function listMeals(buy){
  let n=0
  for(const b of buy){
-  const f=mealData.foods.get(b.key),size=b.none||b.o.loose?null:sizeOf(b.o.x),item={want:titled(f.search),size},k=b.none?1:b.o.loose?Math.max(1,Math.ceil(b.short/453.6-.1)):b.k
-  // Tapping twice does not double the list.
-  if((basketLine(item)?.n||0)<k){setAmount(item,k);n++}
+  const f=mealData.foods.get(b.key),item={want:f.name,size:null},line=basket.find(l=>l.food===f.key)||basketLine(item)
+  // Tapping twice does not double the list, and an item typed by hand keeps its own size.
+  if(!line)basket.push({...item,food:f.key,need:b.short,n:1})
+  else if(line.food&&line.need*line.n<b.short*.98){line.need=b.short;line.n=1;delete line.got}
+  else continue
+  n++
  }
+ plan.rounded=true;keepPlan()
+ // The Shop tab opens on the same store.
+ oneStore=atStore;prefs.plan=atStore?'one':'cheap'
+ try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}
+ saveBasket()
  say(n?'Added '+n+' items to your list.':'Those are already on your list.')
 }
 function stockUp(buy){
@@ -2314,7 +2423,7 @@ function cartPrices(item,need,found,rows){
 // Worked out a few items at a time, so the page stays quick to scroll and type in.
 function startTop(){
  clearTimeout(topTimer)
- if(holding||!topStarted||view!=='list'){topFound=null;return}
+ if(holding||!topStarted||view!=='home'){topFound=null;return}
  const found=[],step=()=>{
   const until=performance.now()+24
   while(found.length<topItems.length&&performance.now()<until)found.push(topRows(topItems[found.length]))
@@ -2703,8 +2812,12 @@ function needFor(info,list){
 const activeDiets=(line,type,want)=>dietsFor(type,want).filter(d=>line.diets?.[d]??prefs.diets.includes(d))
 // One row per banner, best price first.
 function compareLine(line){
- const info=lineInfo(line),key=JSON.stringify([lineKey(line),line.strict,line.diets,line.n])
+ const info=lineInfo(line),key=JSON.stringify([lineKey(line),line.strict,line.diets,line.n,line.food,line.need])
  if(compared.has(key))return compared.get(key)
+ if(line.food&&mealData?.foods.has(line.food)){
+  const rows=foodRows(line),type=commonType(rows.map(r=>r.x))||placeProduct(info.want).type,result={info,type,diets:activeDiets(line,type,info.want),need:null,without:0,brands:brandChoices(info.want),rows}
+  if(rows.length){compared.set(key,result);return result}
+ }
  const all=candidates(line,info),type=info.product?placeProduct(info.product).type:commonType(all)||placeProduct(info.want).type
  const diets=activeDiets(line,type,info.want||info.product),list=all.filter(x=>dietOk(x.name,diets)||type==='Pop'&&diets.every(d=>d==='sugar')&&saleFamily(x.name))
  const known=[],loose=[]
@@ -2793,7 +2906,7 @@ function itemCard(line,shown,pick){
  const {info,diets,need,rows,type,brands}=shown,key=lineKey(line),open=opened.has(key),card=el('div','item'+(line.got?' got':'')),top=el('div','row'),text=el('div','grow')
  const best=rows.find(r=>r.cost&&!r.skip)
  text.append(el('b','',line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name))
- const about=!info.size&&need?(need.lb?'Compared per lb':'Any size'):''
+ const about=lineNeed(line)?'Need '+lineNeed(line)+', nearest size at each store':!info.size&&need?(need.lb?'Compared per lb':'Any size'):''
  if(!line.got&&atHome(line.want||line.name))text.append(el('small','','You have some in your pantry'))
  text.append(el('small','',line.got?'In your cart':best?about:holding?'Checking prices…':rows.some(r=>r.ships&&r.cost)?'Only found at stores that ship to you.':'No price found that fits. Try the switches below or another size.'))
  const more=()=>{open?opened.delete(key):opened.add(key);drawBasket()},see=act(open?'Close ▴':'See all '+rows.length+(rows.length===1?' price':' prices')+' ▾',more,'linky')
@@ -2805,7 +2918,7 @@ function itemCard(line,shown,pick){
   for(const r of rows.slice(0,8)){
    const b=act('',more,'banner'+(r===best?' low':'')+(r.skip||!r.cost?' faint':''))
    b.append(el('b','',money(r.cost||r.x.price)+(r.unsure?'*':'')),el('span','',r.store),fromBadge(r.x))
-   b.append(el('span','',r.loose?'per '+(need?.lb?'lb':sizeName(need)):soldIn(r.x)))
+   b.append(el('span','',r.about?'about '+r.about:r.loose?'per '+(need?.lb?'lb':sizeName(need)):(r.k>1?r.k+' × ':'')+soldIn(r.x)))
    if(r.x.next)b.append(el('span','','Starts '+r.x.next))
    if(r.x.away)b.append(el('span','','BC price'))
    strip.append(b)
@@ -2838,7 +2951,7 @@ function itemCard(line,shown,pick){
   if(line.want&&!brandsIn(line.want).length&&brands.length){
    const l=el('label','','Brand '),s=el('select')
    s.append(new Option('Any brand',''),...brands.map(b=>new Option(b,b)));s.value=line.brand||''
-   s.onchange=()=>{opened.delete(key);if(s.value){line.brand=s.value;line.strict=true}else{delete line.brand;delete line.strict}opened.add(lineKey(line));saveBasket()}
+   s.onchange=()=>{opened.delete(key);delete line.food;delete line.need;if(s.value){line.brand=s.value;line.strict=true}else{delete line.brand;delete line.strict}opened.add(lineKey(line));saveBasket()}
    l.append(s);more.append(l)
   }
   if(rows.some(r=>r.unsure))more.append(el('small','','* The store does not say the size.'))
@@ -2854,6 +2967,7 @@ function itemCard(line,shown,pick){
 }
 // Changes the size of an item already on the list. Two lines that end up the same become one.
 function resize(line,size){
+ delete line.food;delete line.need
  opened.delete(lineKey(line))
  const twin=basketLine({...line,size})
  if(twin&&twin!==line){twin.n=Math.min(99,twin.n+line.n);basket=basket.filter(b=>b!==line);opened.add(lineKey(twin))}
@@ -2864,8 +2978,8 @@ function tripLine(line,r,vague){
  const l=act('',()=>{if(line.got)delete line.got;else line.got=true;saveBasket();$('tripBody').querySelectorAll('.pickRow')[at()]?.focus({preventScroll:true})},'pickRow'),t=el('span','grow'),at=()=>basket.indexOf(line)<0?-1:[...$('tripBody').querySelectorAll('.pickRow')].findIndex(b=>b.line===line)
  l.line=line;l.setAttribute('role','checkbox');l.setAttribute('aria-checked',!!line.got)
  l.append(el('i','',line.got?'✓':''))
- t.append(el('b','',(line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name)+(r&&r.loose&&line.n>1?' × '+line.n:'')))
- t.append(el('small','',r?(r.loose?'':r.k+' × ')+r.x.name+(!r.loose&&!/\d\s*(?:ml|l|g|kg|lbs?|pack|pk)\b/i.test(r.x.name)&&packLabel(r.x)?', '+packLabel(r.x):'')+(r.x.next?' · starts '+r.x.next:'')+(r.x.away?' · BC price':'')+(r.unsure?' · size not listed':''):vague?vague.store+' lists '+vague.x.name+(vague.other&&packLabel(vague.x)&&!/\d\s*(?:ml|l|g|kg|lbs?)\b/i.test(vague.x.name)?', '+packLabel(vague.x):'')+' at '+priceText(vague.x)+(vague.kind?', a different kind':vague.other?', a different size':', size unknown')+'. Not counted.':'No price listed'))
+ t.append(el('b','',(line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name)+(lineNeed(line)?', '+lineNeed(line):r&&r.loose&&line.n>1?' × '+line.n:'')))
+ t.append(el('small','',r?(r.loose?'':r.k+' × ')+r.x.name+(r.about?', about '+r.about:'')+(!r.loose&&!/\d\s*(?:ml|l|g|kg|lbs?|pack|pk)\b/i.test(r.x.name)&&packLabel(r.x)?', '+packLabel(r.x):'')+(r.x.next?' · starts '+r.x.next:'')+(r.x.away?' · BC price':'')+(r.unsure?' · size not listed':''):vague?vague.store+' lists '+vague.x.name+(vague.other&&packLabel(vague.x)&&!/\d\s*(?:ml|l|g|kg|lbs?)\b/i.test(vague.x.name)?', '+packLabel(vague.x):'')+' at '+priceText(vague.x)+(vague.kind?', a different kind':vague.other?', a different size':', size unknown')+'. Not counted.':'No price listed'))
  if(r)t.append(fromBadge(r.x))
  l.append(t,el('b','',r?money(r.cost):'–'))
  return l
@@ -2937,11 +3051,22 @@ function drawBasket(){
   $('saved').insertBefore(bar,items?$('saved').children[removed.at]||null:$('saved').firstChild)
   const again=bar.cloneNode(true);again.lastChild.onclick=undoRemove;$('tripUndo').replaceChildren(again)
  }else $('tripUndo').replaceChildren()
+ if(basket.length)$('saved').append(act('Send to Notes',sendToNotes,'tiny'))
  if(basket.length>1)$('saved').append(act('Remove all items',()=>removeLines(basket.slice()),'tiny'))
  drawTrip(plan)
+ if(view==='home')drawHome()
  fillPhotos();chaseSoon()
 }
-let view='list',restoring=false
+let view='home',restoring=false
+function drawHome(){
+ const card=(icon,name,text,to)=>{const b=act('',()=>{go(to);scrollTo(0,0)},'homeCard'),t=el('span','grow');t.append(el('b','',name),el('small','',text));b.append(el('span','homeIcon',icon),t);return b}
+ const left=basket.filter(l=>!l.got).length,best=basket.length&&!holding?shoppingPlan().stores[0]:null,week=plan.picks.length
+ $('homeCards').replaceChildren(
+  card('📝','My list',basket.length?left+(left===1?' item':' items')+' to buy':'Type what you need','list'),
+  card('🛒','Where to shop',best?best.store+' '+money(best.total)+', '+best.found+' of '+basket.length+' items':'The cheapest store for your list','trip'),
+  card('🍽️','Meals',week?week+(week===1?' meal':' meals')+' planned':'Plan a week on a budget','meals'),
+  card('🥫','Pantry',pantryList.length?pantryList.length+(pantryList.length===1?' item':' items')+' at home':'Add what you already have','pantry'))
+}
 function goHome(){
  swapping=null
  aisle=type='';wideQuery=null;limit=35
@@ -2971,7 +3096,7 @@ function go(name){
  for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view
  for(const b of document.querySelectorAll('[data-go]')){b.classList.toggle('on',b.dataset.go===view);b.setAttribute('aria-current',b.dataset.go===view?'page':'false')}
  document.body.classList.toggle('totalled',view==='list'&&basket.length>0)
- if(name==='list'&&!topFound)startTop()
+ if(name==='home'){drawHome();if(!topFound)startTop()}
  if(name==='meals'||name==='pantry'){loadMeals();if(name==='pantry')drawPantry();else if(mealData&&!mealOffers)startMeals();else drawMeals()}
  track()
 }
@@ -2983,7 +3108,7 @@ function reveal(id){
  if(el.matches('input'))el.focus()
 }
 for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{if(b.dataset.go==='shop'&&view==='shop')goHome();else{swapping=null;$('feedback').textContent='';go(b.dataset.go);scrollTo(0,0)}}
-$('title').onclick=()=>{swapping=null;go('list');scrollTo(0,0)}
+$('title').onclick=()=>{swapping=null;go('home');scrollTo(0,0)}
 // The same item is often listed twice, once with its size repeated: "Cola 2l" and "Cola 2l 2 L".
 const sizeWord=/^(?:\d+[a-z]*|x|ml|l|kg|g|gram|lbs?|oz|ct|count|pack|each|ea|large|medium|small|xl|jumbo|s|m|size|eggs)$/
 function sameItem(p,q){
@@ -4350,6 +4475,7 @@ async function settle(sources){
  await loadInstacart()
  $('fresh').hidden=true
 }
+if(basket.some(l=>l.food)||plan.picks.length&&!plan.rounded)loadMeals()
 settle([openRegional().then(restoreHere,restoreHere),loadShelf(),loadSuperstore(),loadTnt(),loadHistory(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
 if('serviceWorker' in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})
 checkWorker()
