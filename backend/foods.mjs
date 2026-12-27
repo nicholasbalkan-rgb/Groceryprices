@@ -8,7 +8,7 @@ broth-veg|Vegetable broth|vegetable broth|240||(?:vegetable|veggie) (?:broth|sto
 broth-chicken|Chicken broth|chicken broth|240||\\b(?:broth|stock)\\b|broth|bone|
 bouillon|Bouillon|bouillon cubes||10|bouillon|bouillon|gravy|
 soup-mushroom|Cream of mushroom soup|cream of mushroom soup|245|298|cream of (?:mushroom|celery)|mushroom|cup of|
-soup-chicken|Cream of chicken soup|cream of chicken soup|245|298|cream of chicken|cream chicken|noodle|
+soup-chicken|Cream of chicken soup|cream of chicken soup|245|298|cream of chicken|chicken|noodle|
 soup-tomato|Tomato soup|tomato soup|245|284|tomato soup|tomato soup|basil|
 onion-soup|Onion soup mix|onion soup mix||28|onion soup mix|onion soup||
 gravy|Beef gravy mix|gravy mix||25|gravy|gravy|poutine|
@@ -32,7 +32,7 @@ thyme|Dried thyme|dried thyme|52||thyme|thyme|fresh|
 rosemary-fresh|Fresh rosemary|fresh rosemary|28|21|(?:fresh (?:\\w+ )?rosemary|sprigs? (?:fresh )?(?:of )?rosemary|rosemary sprigs?)|rosemary|dried;bread;crack|
 rosemary|Dried rosemary|dried rosemary|53||rosemary|rosemary|fresh;bread;crack|
 parsley-dry|Dried parsley|dried parsley|24||(?:dried|dry) parsley|parsley||
-parsley|Fresh parsley|parsley|60|60|parsley|parsley|dried;flake;root|
+parsley|Fresh parsley|parsley|60|60|parsley|parsley|dried;flake;root;potato;garlic|
 cilantro|Cilantro|cilantro|24|60|(?:cilantro|coriander leaves)|cilantro|sauce;rice;hummus|
 dill|Fresh dill|fresh dill|24|28|dill(?! pickle)|dill|pickle;dip;weed|
 mint|Fresh mint|fresh mint|24|28|mint|mint|tea;gum;candy|
@@ -47,25 +47,37 @@ curry|Curry powder|curry powder|100||(?:curry powder|garam masala)|curry powder|
 cinnamon|Cinnamon|ground cinnamon|125||cinnamon|cinnamon|roll;bun;bread;cereal;stick|
 nutmeg|Nutmeg|ground nutmeg|110||(?:nutmeg|allspice|ground cloves|cloves? ground)|nutmeg||
 cayenne|Cayenne pepper|cayenne pepper|85||cayenne|cayenne|sauce|
-pepper|Black pepper|black pepper|110||(?:(?:black|ground|white|cracked) pepper|peppercorn|^pepper$|(?:and|&) pepper)|black pepper|sauce;chip|
+pepper|Black pepper|black pepper|110||(?:^(?:\\w+ )?pepper$|spoons? pepper|(?:black|ground|white|cracked) pepper|peppercorn|^pepper$|(?:and|&) pepper)|black pepper|sauce;chip|
 baking-powder|Baking powder|baking powder|210||baking powder|baking powder||
 baking-soda|Baking soda|baking soda|230||baking soda|baking soda|toothpaste|
 yeast|Yeast|active dry yeast|150|7|yeast|yeast|nutritional|
 cornstarch|Corn starch|corn starch|128||(?:corn ?starch|arrowroot)|corn ?starch||
 sesame-oil|Sesame oil|sesame oil|218||(?:sesame oil|toasted sesame oil)|sesame oil||
 sesame|Sesame seeds|sesame seeds|144||sesame seed|sesame seed|bun;crack;bread|
-olive-oil|Olive oil|olive oil|216||olive oil|olive oil|margarine;tuna;spray|
+olive-oil|Olive oil|olive oil|216||olive oil|olive oil|margarine;tuna;spray;taralli;cracker|
 oil|Vegetable oil|vegetable oil|218||\\b(?:vegetable|canola|cooking|neutral|avocado|peanut|grapeseed)?\\s*oil\\b(?!-packed)|oil|spray;tuna;fish|
 cooking-spray|Cooking spray|cooking spray||1|(?:cooking|nonstick|non-stick) spray|spray||
 balsamic|Balsamic vinegar|balsamic vinegar|255||balsamic|balsamic vinegar|glaze|
 rice-vinegar|Rice vinegar|rice vinegar|239||rice (?:wine )?vinegar|rice vinegar||
 vinegar|White vinegar|white vinegar|239||vinegar|vinegar|chip;clean;balsamic;rice|
 soy|Soy sauce|soy sauce|255||(?:soy sauce|tamari|coconut aminos)|soy sauce||
+miso|Miso paste|miso paste|275||miso|miso|soup;ramen|
+tahini|Tahini|tahini|240||tahini|tahini|hummus;vina;dress|
+seeds|Sunflower seeds|sunflower seeds|140||(?:hemp|sunflower|pumpkin|chia|flax ?\\w*) ?seeds?|sunflower|bread;crack|
+seeds|Sunflower seeds|sunflower seeds|140||(?:pepitas|flaxseed|ground flax)|sunflower|bread;crack|
+artichoke|Artichoke hearts|artichoke hearts|168|398|artichoke|artichoke|dip;pizza|
+sauerkraut|Sauerkraut|sauerkraut|142||sauerkraut|sauerkraut||
+wrappers|Wonton wrappers|wonton wrappers||8|(?:wonton|dumpling|gyoza|egg roll) wrapper|wrapper||
+chili-sauce|Chili sauce|chili sauce|270||chil[ei] sauce|chil|paste;oil|
+fennel|Fennel|fennel bulb|87|300|fennel(?! seed)|fennel|seed;tea|
+parsnip|Parsnips|parsnips|133|130|parsnip|parsnip|chip|
+radish|Radishes|radishes|116|20|radish|radish|horse;pickled|
+veg-juice|Vegetable juice|vegetable cocktail juice|243||vegetable juice|vegetable|berry;fruit|
 fish-sauce|Fish sauce|fish sauce|288||fish sauce|fish sauce||
 oyster-sauce|Oyster sauce|oyster sauce|288||oyster sauce|oyster||
 hoisin|Hoisin sauce|hoisin sauce|288||hoisin|hoisin||
 worcestershire|Worcestershire sauce|worcestershire sauce|275||worcestershire|worcester||
-hot-sauce|Hot sauce|hot sauce|240||(?:hot sauce|tabasco|sriracha|buffalo sauce|frank)|sauce|wing|
+hot-sauce|Hot sauce|hot sauce|240||(?:hot sauce|wing sauce|adobo sauce|tabasco|sriracha|buffalo sauce|frank)|sauce|wing;sardine;soup;hot pot;pasta;tuna;pork|
 bbq|BBQ sauce|bbq sauce|280||(?:bbq|barbecue|barbeque) sauce|sauce|chip|
 teriyaki|Teriyaki sauce|teriyaki sauce|280||teriyaki sauce|teriyaki||
 enchilada|Enchilada sauce|enchilada sauce|245|400|enchilada sauce|enchilada|kit;frozen|
@@ -76,30 +88,30 @@ tomato-paste|Tomato paste|tomato paste|262|156|tomato paste|tomato paste||
 tomato-sauce|Tomato sauce|tomato sauce|245|398|tomato (?:sauce|puree|passata)|tomato|pasta;soup;ketchup|
 tomatoes-crushed|Crushed tomatoes|crushed tomatoes|242|796|(?:crushed|pureed) tomato|crushed||
 tomatoes-can|Canned diced tomatoes|canned diced tomatoes|240|796|(?:(?:canned|petite|diced|whole|stewed|fire[- ]roasted|rotel|peeled|plum) (?:\\w+ ){0,3}tomato|cans?\\b[^,]*tomato|tomatoes? (?:with|and) (?:green )?chil|rotel)|tomato|soup;paste;sauce|
-tomatoes-sun|Sun-dried tomatoes|sun dried tomatoes|110||sun[- ]?dried tomato|sun|pesto|
+tomatoes-sun|Sun-dried tomatoes|sundried tomatoes|110||sun[- ]?dried tomato|sun|pesto|
 tomatoes-cherry|Cherry tomatoes|grape tomatoes|149|17|(?:cherry|grape) tomato|tomato|can;soup;sauce|
 tomato|Tomatoes|tomatoes|180|123|tomato|tomato|can;soup;sauce;paste;juice;ketchup;dried;diced;crushed;grape;cherry|
-ketchup|Ketchup|ketchup|240||ketchup|ketchup|chip|
-mayo|Mayonnaise|mayonnaise|220||mayo|mayo||
+ketchup|Ketchup|ketchup|240||ketchup|ketchup|chip;pickle|
+mayo|Mayonnaise|mayonnaise|220||mayo|mayo|fish;tuna|
 dijon|Dijon mustard|dijon mustard|250||(?:dijon|grainy mustard|whole grain mustard)|dijon||
 mustard-dry|Dry mustard|dry mustard powder|100||(?:dry|ground) mustard|mustard|prepared|
 mustard|Yellow mustard|yellow mustard|250||mustard|mustard|dry;powder;seed|
 horseradish|Horseradish|horseradish|240||horseradish|horseradish||
-honey|Honey|honey|340||honey(?!-)|honey|cereal;mustard;garlic;nut;ham;oats|
+honey|Honey|honey|340||honey(?!-)|honey|cereal;mustard;garlic;nut;ham;oats;bean;bar;hawthorn;yog;cracker;dress;dill;pepper;cheese;sauce;tea|
 maple|Maple syrup|maple syrup|315||maple syrup|maple syrup||
-brown-sugar|Brown sugar|brown sugar|213||brown sugar|brown sugar||
-sugar|White sugar|white sugar|200||sugar(?! snap)|sugar|brown;icing;snap;cane juice|
+brown-sugar|Brown sugar|brown sugar|213||brown sugar|brown sugar|cereal;oat|
+sugar|White sugar|white sugar|200||sugar(?! snap)|sugar|brown;icing;snap;cane juice;coconut|
 peanut-butter|Peanut butter|peanut butter|258||peanut butter|peanut butter|cup;cookie;bar|
 peanuts|Peanuts|peanuts|146||peanut|peanut|butter;bar|
 cashews|Cashews|cashews|137||cashew|cashew|milk;bar;butter|
-almonds|Almonds|almonds|110||almond|almond|milk;bar;butter;flour|
+almonds|Almonds|almonds|110||almond|almond|milk;bar;butter;flour;dessert|
 walnuts|Walnuts|walnuts|110||(?:walnut|pecan|pine nut)|walnut|bread;bar|
 panko|Bread crumbs|bread crumbs|100||(?:panko|bread ?crumbs?|stuffing cubes)|crumb||
 stuffing|Stuffing mix|stuffing mix||120|stuffing mix|stuffing||
-crackers|Crackers|saltine crackers|60|3|(?:cracker|ritz)|cracker|goldfish|
+crackers|Crackers|saltine crackers|60|3|(?:cracker|ritz)|cracker|goldfish;shrimp;rice|
 flour|All-purpose flour|all purpose flour|125||flour(?! tortilla)|flour|almond;coconut;rice;tortilla|
 cornmeal|Cornmeal|cornmeal|150||(?:cornmeal|polenta|corn ?bread mix|corn muffin mix)|corn ?meal||
-biscuits|Biscuit dough|refrigerated biscuits||340|(?:biscuit|crescent roll|crescent dough)|biscuit;pillsbury;crescent|dog;cookie|
+biscuits|Biscuit dough|crescent rolls||340|(?:biscuit|crescent roll|crescent dough)|biscuit;pillsbury;crescent|dog;cookie|
 baking-mix|Pancake and baking mix|bisquick|120||(?:bisquick|baking mix|pancake mix)|bisquick;pancake|syrup|
 pie-crust|Pie crust|frozen pie shells||225|pie (?:crust|pastry|dough|shell)|pie|filling|
 puff-pastry|Puff pastry|puff pastry||225|(?:puff pastry|phyllo|filo)|pastry||
@@ -112,6 +124,7 @@ buns|Hamburger buns|hamburger buns||57|(?:\\bbuns?\\b|hoagie|sub rolls|kaiser|di
 pita|Pita bread|pita bread||60|(?:pita|naan|flatbread)|pita|chip|
 baguette|Baguette|baguette||300|(?:baguette|french (?:bread|loaf)|ciabatta|italian bread|crusty bread|sourdough|texas toast|garlic bread)|baguette;french bread|garlic;chip|
 bread|White bread|white bread|40|30|\\b(?:bread|toast)\\b|bread|crumb;pudding;garlic|
+shells-jumbo|Jumbo pasta shells|jumbo pasta shells||8|(?:jumbo (?:pasta )?shells|cannelloni|manicotti)|shell;cannelloni;manicotti|taco;tortilla|
 lasagna|Lasagna noodles|lasagna noodles||22|lasagna (?:noodle|sheet)|lasagn|frozen;beef;meat;cheese|
 egg-noodles|Egg noodles|broad egg noodles|45|375|egg noodle|egg noodle|soup|
 rice-noodles|Rice noodles|rice noodles||250|(?:rice (?:stick )?noodle|vermicelli|rice stick)|rice|soup;cup;bowl|
@@ -120,13 +133,13 @@ tortellini|Tortellini|cheese tortellini|110|350|(?:tortellini|ravioli)|tortellin
 gnocchi|Gnocchi|potato gnocchi||500|gnocchi|gnocchi||
 orzo|Orzo|orzo pasta|200||(?:orzo|couscous|ditalini)|orzo||
 macaroni|Macaroni|macaroni|115||(?:macaroni|elbow)|macaroni|cheese;salad;dinner|
-pasta|Pasta|spaghetti|100||(?:pasta|spaghetti|penne|rigatoni|rotini|fettuc|linguin|fusilli|shells|ziti|farfalle|bow ?tie|noodles|angel hair|bucatini|cavatappi|orecchiette)|spaghetti|sauce;squash;meatball;kraft;zoodle|
+pasta|Pasta|spaghetti|100||(?:pasta|spaghetti(?! squash)|penne|rigatoni|rotini|fettuc|linguin|fusilli|shells|ziti|farfalle|bow ?tie|noodles|angel hair|bucatini|cavatappi|orecchiette)|spaghetti|sauce;squash;meatball;kraft;zoodle;marinara;cup;canned|
 rice-brown|Brown rice|brown rice|190||(?:brown rice|wild rice)|brown rice|cake;cracker;noodle;ready;flour;syrup|
 rice|Long grain rice|long grain white rice|185||\\brice\\b(?! noodle| vinegar| wine)|rice|cake;cracker;noodle;cooked;ready;brown;flour;krisp;wild|
-quinoa|Quinoa|quinoa|170||(?:quinoa|farro|bulgur)|quinoa|bar;chip|
+quinoa|Quinoa|quinoa|170||(?:quinoa|farro|bulgur)|quinoa|bar;chip;vegetable|
 barley|Barley|pot barley|184||barley|barley|soup|
 oats|Rolled oats|rolled oats|90||\\boats?\\b|oat|bar;milk;cookie|
-lentils|Lentils|dry lentils|192||lentil|lentil|soup;chip;pasta|
+lentils|Lentils|lentils|192||lentil|lentil|soup;chip;pasta|
 green-beans|Green beans|green beans|110|398|green beans?|green bean|coffee;fried;snack|
 black-beans|Black beans|canned black beans|172|255|black beans?|black bean|sauce;dry;chip;soup;noodle|
 chickpeas|Chickpeas|canned chickpeas|164|255|(?:chickpea|garbanzo)|chick ?pea|dry;flour;pasta;snack;roasted|
@@ -149,8 +162,8 @@ cream-cheese|Cream cheese|cream cheese|232|250|cream cheese|cream cheese|bagel;c
 half-half|Half and half|half and half cream|242||(?:half[- ]and[- ]half|half ?& ?half|light cream|table cream|10% cream)|half|coffee;sweet|
 cream|Whipping cream|whipping cream|240||(?:(?:heavy|whipping|double) (?:whipping )?cream|\\bcream\\b)|whipping;35%|aerosol;canned;topping;strawberr|
 milk|Milk|2% milk|245||\\bmilk\\b|milk|chocolate;condensed;evaporated;coconut;almond;powder|
-yogurt|Plain yogurt|plain yogurt|245||yogh?urt|yog|vanilla;drink;strawberr|
-butter|Butter|butter|227|113|butter(?!nut| lettuce)|butter|peanut;margarine;almond;cookie|
+yogurt|Plain yogurt|plain yogurt|245||yogh?urt|yog|vanilla;drink;strawberr;cereal|
+butter|Butter|butter|227|113|butter(?!nut| lettuce)|butter|peanut;margarine;almond;cookie;garlic;plant|
 parmesan|Parmesan|parmesan cheese|100||(?:parmesan|parmigiano|pecorino|romano cheese|asiago)|parm|chip;sauce;bread;dressing|
 mozzarella-fresh|Fresh mozzarella|bocconcini|150|28|(?:fresh mozzarella|bocconcini|burrata)|bocconcini;fresh mozz||
 mozzarella|Mozzarella|shredded mozzarella cheese|113|28|(?:mozzarella|provolone|italian (?:blend )?cheese)|mozz|stick;string;pizza|
@@ -185,7 +198,7 @@ pork-tender|Pork tenderloin|pork tenderloin||450|pork tenderloin|tenderloin|stuf
 pork-roast|Pork shoulder|pork shoulder||1600|(?:pork|carnitas)|pork|ground;chop;sausage;rind;bun|meat pork
 lamb|Ground lamb|ground lamb|||lamb|lamb|leg;rack|meat lamb
 salmon|Salmon|salmon fillet||170|salmon|salmon|canned;smoked;burger|fish
-shrimp|Shrimp|frozen shrimp||12|(?:shrimp|prawn)|shrimp|chip;ring;tempura;breaded;wonton|fish
+shrimp|Shrimp|shrimp||12|(?:shrimp|prawn)|shrimp|chip;ring;tempura;breaded;wonton;skewer;paste;sauce;dumpling;soup|fish
 tuna|Canned tuna|canned tuna||120|tuna|tuna|steak;salad;kit|fish
 fish|White fish fillets|frozen tilapia fillets||140|(?:tilapia|\\bcod\\b|haddock|halibut|white fish|basa|fish fillet|snapper)|tilapia||fish
 crab|Imitation crab|imitation crab||85|(?:crab|scallop|lobster|clam|mussel)|crab|rangoon;cake|fish
@@ -210,7 +223,8 @@ bell-pepper|Bell peppers|green bell peppers|149|160|(?:(?:bell|green|red|sweet|y
 jalapeno|Jalapeños|jalapeno peppers|90|14|(?:jalape|serrano|chil[ei] pepper|thai chil|red chil|hot pepper|habanero)|jalap|pickled;sauce;popper;chip;chee;can|
 broccoli|Broccoli|broccoli crowns|90|300|broccoli|broccoli|slaw;soup;chinese;frozen;chee;rabe|
 cauliflower|Cauliflower|cauliflower|107|600|cauliflower|cauliflower|rice;pizza;frozen;breaded|
-zucchini|Zucchini|zucchini|124|196|(?:zucchini|summer squash|yellow squash|courgette)|zucchini|noodle;bread;stick|
+zucchini|Zucchini|zucchini|124|196|(?:zucchini|summer squash|yellow squash|pattypan|courgette)|zucchini|noodle;bread;stick|
+squash-acorn|Acorn squash|acorn squash|140|650|(?:acorn|spaghetti|delicata) squash|squash|soup;frozen;cubed;noodle|
 squash|Butternut squash|butternut squash|140|1000|(?:squash|pumpkin(?! pie))|squash|soup;frozen;cubed;noodle|
 eggplant|Eggplant|eggplant|82|450|eggplant|eggplant|dip;pickled;breaded|
 cabbage|Cabbage|green cabbage|89|900|(?:cabbage|coleslaw|slaw)|cabbage|red;roll;napa;pickled;kimchi|
@@ -225,7 +239,7 @@ corn|Corn|frozen corn kernels|154|90|\\bcorn\\b(?! ?(?:starch|meal|syrup|tortill
 bok-choy|Bok choy|bok choy|70|150|(?:bok ?choy|pak choi|napa)|bok;choy;choi|kimchi|
 brussels|Brussels sprouts|brussels sprouts|88|19|brussels? sprout|brussel|frozen|
 avocado|Avocado|avocado|150|170|(?:avocado|guacamole)|avocado|oil;dip;guac;dress;mayo|
-lemon|Lemons|lemons|240|100|lemon|lemon|ade;juice;tea;pepper;tart;pie;cookie;water|
+lemon|Lemons|lemons|240|100|lemon|lemon|ade;juice;tea;pepper;tart;pie;cookie;water;dish;clean;auto|
 lime|Limes|limes|240|67|\\blimes?\\b|lime|juice;chip;tortilla;water;cordial;soda|
 orange|Oranges|navel oranges|240|180|(?:\\borange|mandarin)|orange|juice;drink;pop;soda;pepper;tea|
 apple|Apples|apples|125|180|\\bapples?\\b(?! cider)|apple|juice;sauce;pie;chip;cider;dried;snack;pine|
@@ -241,6 +255,8 @@ export const foods=table.trim().split('\n').map(line=>{
  const [key,name,search,cup,one,said,must,not,tags]=line.split('|').length===9?line.split('|'):splitRow(line)
  return {key,name,search,cup:+cup||0,one:+one||0,said:new RegExp(said,'i'),must,not,tags:tags||''}
 })
+// What one weighs in a store, where a recipe counts smaller pieces: a bunch of celery, not a stalk.
+export const soldOne={celery:500,garlic:45,'green-onion':100,asparagus:450,ginger:80,parsley:60,cilantro:60,basil:28,'thyme-fresh':20,'rosemary-fresh':20,kale:250,spinach:280,mushroom:227,radish:200,mint:28,dill:28,'bay':7}
 // The recipe words may hold "|" inside brackets, so only the ones outside brackets part the columns.
 function splitRow(line){
  const out=['']
@@ -274,8 +290,10 @@ export function readLine(raw){
  if(r&&/^(?:lemon|lime|orange)$/.test(r.key)&&/juice/i.test(raw)&&/cup|spoon|tbsp|tsp|ml/i.test(raw))r.grams*=2
  return r
 }
+// "1 and 1/2 cups", "3 ⁄4 cup" and "one 13 ounce can" in one shape.
+const tidy=s=>s.replace(/\s*⁄\s*/g,'/').replace(/^one\b/i,'1').replace(/(\d)\s+and\s+(?=\d+\/\d)/g,'$1 ')
 function readAmount(raw){
- const line=raw.replace(/⁄/g,'/').replace(/(\d)-(ounce|oz|pound|lb|gram|g|inch)/gi,'$1 $2').replace(/\s+/g,' ').trim()
+ const line=tidy(raw).replace(/(\d)-(ounce|oz|pound|lb|gram|g|inch)/gi,'$1 $2').replace(/\s+/g,' ').trim()
  // The food's own name comes before a comma or bracket. "(or chicken broth)" is only another idea.
  const name=line.replace(/\([^)]*\)?/g,' ').split(/\bor\b(?! more)/i)[0].replace(/\s+/g,' ').trim(),main=name.replace(/,.*/,''),clean=main.replace(new RegExp('^(?:about |approximately )?'+numeral+'.*?(?=[a-z])','i'),'').trim()
  const food=foodFor(name.includes('cooked')||name.includes('shredded')||name.includes('canned')?name:clean)||foodFor(name)||foodFor(line)
@@ -313,8 +331,9 @@ function grammed(n,unit,food){
 // Everything a recipe uses. Null when a needed ingredient cannot be read, so a meal never looks cheaper than it is.
 export function readItems(items){
  const uses=new Map(),missed=[]
- for(const raw of items){
-  if(/^(?:for the|[^\d]*:$)|^(?:\d[\d\s/½¼¾]*)?\s*(?:cups?|tablespoons?|tbsp|teaspoons?|ml|quarts?|l)?\s*(?:\([^)]*\)\s*)?(?:(?:hot|cold|warm|boiling|ice|pasta|reserved|starchy|tap|lukewarm)\s+)*(?:pasta )?water\b/i.test(raw))continue
+ for(const said of items){
+  const raw=tidy(said)
+  if(/^(?:for the|[^\d½¼¾⅓⅔⅛]*:$)|^[^a-z]*(?:(?:cups?|tablespoons?|tbsp|teaspoons?|ml|quarts?|l)\b)?\s*(?:\([^)]*\)\s*)?(?:(?:hot|cold|warm|boiling|ice|pasta|reserved|starchy|tap|lukewarm|filtered|fresh|room[- ]temperature)\s+)*(?:water|ice)\b/i.test(raw))continue
   const parts=/\bsalt\s*(?:and|&|\+)\s*(?:\w+ ){0,3}pepper\b/i.test(raw)&&!/seasoning/i.test(raw)?['½ teaspoon salt','¼ teaspoon black pepper']:[raw]
   for(const p of parts){
    const r=readLine(p)

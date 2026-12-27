@@ -6,7 +6,7 @@
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {setTimeout as wait} from 'node:timers/promises'
 import {pathToFileURL} from 'node:url'
-import {foods,readItems} from './foods.mjs'
+import {foods,readItems,soldOne} from './foods.mjs'
 
 const file=new URL('../recipes.json',import.meta.url)
 const sites=[
@@ -75,7 +75,7 @@ async function collect(site){
 // A 5.0 from 12 people says less than a 4.8 from 900.
 export const score=r=>(r.rating*r.votes+4.4*40)/(r.votes+40)
 const dinner=r=>/main|dinner|entr|lunch|soup|stew|pasta|casserole|chicken|beef|pork|seafood|sandwich/i.test(r.kind)&&!/dessert|appeti|snack|side|breakfast|dip|bread|drink|sauce|condiment/i.test(r.kind)
- &&!/\b(?:stock|broth|seasoning|marinade|rub|sauce|dressing|gravy|how to|turkey|prime rib|dough|crust|homemade pasta|pickled|dip|bites|bread)\b/i.test(r.title)
+ &&!/\b(?:stock|broth|seasoning|marinade|rub|sauce|dressing|gravy|how to|turkey|prime rib|dough|crust|homemade pasta|pickled|dip|bites|bread|dinner rolls?|potato rolls|sweet potato rolls|biscuits|buns|pull-apart)\b/i.test(r.title)
 
 // Amounts in grams, for the page. A recipe with a needed ingredient that cannot be read is left out.
 export function publish(recipes){
@@ -88,7 +88,7 @@ export function publish(recipes){
   for(const [k] of uses)used.add(k)
   list.push({title:r.title.replace(/^(?:my favou?rite|the best|best ever|best|easy|homemade)\s+/i,'').replace(/\s+recipe\b.*$/i,'').replace(/\s*\(.*\)$/,'').replace(/^./,c=>c.toUpperCase()),url:r.url,site:r.site,rating:r.rating,votes:r.votes,serves:r.serves,minutes:r.minutes,uses})
  }
- return {foods:foods.filter((f,i)=>foods.findIndex(g=>g.key===f.key)===i).map(f=>[f.key,f.name,f.search,f.cup,f.one,f.said.source,f.must,f.not,f.tags,used.has(f.key)?1:0]),recipes:list.sort((a,b)=>score(b)-score(a))}
+ return {foods:foods.filter((f,i)=>foods.findIndex(g=>g.key===f.key)===i).map(f=>[f.key,f.name,f.search,f.cup,f.one,f.said.source,f.must,f.not,f.tags,used.has(f.key)?1:0,soldOne[f.key]||f.one]),recipes:list.sort((a,b)=>score(b)-score(a))}
 }
 
 async function main(){

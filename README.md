@@ -298,3 +298,8 @@ The home screen compares 30 everyday items across every store in the chosen area
 
 The section also shows what Instacart adds. The first figure buys each item at its cheapest Instacart store and compares that with the cheapest price anywhere. The others compare the same brand and size at one store, on Instacart and at the store's own price. Where the app uses a store's own prices, `import_instacart.py` keeps Instacart's prices for just these items under `also`, chosen by `backend/compared-items.mjs`.
 
+## Meal planner and pantry
+
+`recipes.json` holds well-rated dinners from three recipe sites: title, link, rating, servings, time and each ingredient as a food and a weight in grams. The cooking steps and photos stay on the recipe's own site. `node backend/refresh-recipes.mjs` collects it, about one page a second. Budget Bytes, RecipeTin Eats and Cookie and Kate ask AI tools not to read their pages, so they are left out. `backend/foods.mjs` reads the ingredient lines. A recipe with a needed ingredient it cannot read is left out, so a meal never looks cheaper than it is.
+
+A meal's price is the cost of the amounts used, which decides whether it is under $10, $15, $25 or $40. The week's total is for full packages, less what is in the pantry. The plan and the pantry stay on the device. `test/meals.mjs` covers the sums.
