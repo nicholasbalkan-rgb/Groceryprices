@@ -42,7 +42,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #back{font-size:15px;padding:9px 14px;border-radius:18px;color:#115742;border-color:#115742}
 #addForm{display:flex;gap:8px;margin-bottom:10px}#addItem{flex:1;min-width:0;font-size:17px;padding:12px 16px;border-radius:24px;border-color:#85b1a3}#addForm button{border-radius:24px;padding:10px 20px}
 #found{margin:0 0 14px}#found[hidden]{display:none}#found>b{display:block;margin:4px 0 6px}#found .option{width:100%;margin-bottom:6px}.pack{display:block!important;width:fit-content;font-size:13px;font-weight:700;color:#174d3f;background:#eaf1e6;border-radius:6px;padding:1px 7px;margin:2px 0}.card .pack{align-self:flex-start}
-.planShop{width:100%;margin-top:8px}#homeCards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.homeCard{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;min-width:0}.homeCard small{display:block;font-weight:400;margin-top:2px}.homeIcon{font-size:24px}#saved>button.tiny{margin-right:8px}@media(max-width:360px){.homeCard .homeIcon{display:none}#title{font-size:18px;flex:none}header{gap:6px}header #area{flex:1 1 0;min-width:0;width:0}}#planDaily{font-weight:400}#pantryForm{display:flex;gap:8px;flex-wrap:wrap}#pantryItem{flex:1 1 100%;min-width:0;font-size:16px}.planForm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.planForm label,.planForm .count{display:grid;gap:5px;min-width:0;font-weight:600}.planForm select,.dollar input{width:100%;min-width:0}.dollar{display:flex;align-items:center;gap:5px}.count>span:last-child{display:flex;align-items:center;justify-content:space-between}.count button{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}.count b{font-size:20px}.planTotal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px}.planTotal b{font-size:28px}.planTotal.over span{color:#9b2c1f;font-weight:700}.over+.meter span{background:#9b2c1f}#planOut>small{display:block;margin-top:6px}.meal{display:flex;gap:12px;align-items:flex-start}.meal small{display:block}.meal .tag{display:inline-block;margin-bottom:3px}.mealName{display:block;font-weight:700;color:#174d3f}.meal .bar{margin-top:6px;justify-content:flex-start}.meal.done{opacity:.6}.planBuy{margin:12px 0}#bestMeals button[aria-pressed=true]{background:#115742;color:#fff}.stock input{width:76px}.stock select{width:auto;max-width:96px}nav button{min-width:0}
+.planShop{width:100%;margin-top:8px}#homeCards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.homeCard{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;min-width:0}.homeCard small{display:block;font-weight:400;margin-top:2px}.homeIcon{font-size:24px}#saved>button.tiny{margin-right:8px}@media(max-width:360px){.homeCard .homeIcon{display:none}#title{font-size:18px;flex:none}header{gap:6px}header #area{flex:1 1 0;min-width:0;width:0}}.shareNote{color:#115742;font-weight:600}#planDaily{font-weight:400}#pantryForm{display:flex;gap:8px;flex-wrap:wrap}#pantryItem{flex:1 1 100%;min-width:0;font-size:16px}.planForm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.planForm label,.planForm .count{display:grid;gap:5px;min-width:0;font-weight:600}.planForm select,.dollar input{width:100%;min-width:0}.dollar{display:flex;align-items:center;gap:5px}.count>span:last-child{display:flex;align-items:center;justify-content:space-between}.count button{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}.count b{font-size:20px}.planTotal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px}.planTotal b{font-size:28px}.planTotal.over span{color:#9b2c1f;font-weight:700}.over+.meter span{background:#9b2c1f}#planOut>small{display:block;margin-top:6px}.meal{display:flex;gap:12px;align-items:flex-start}.meal small{display:block}.meal .tag{display:inline-block;margin-bottom:3px}.mealName{display:block;font-weight:700;color:#174d3f}.meal .bar{margin-top:6px;justify-content:flex-start}.meal.done{opacity:.6}.planBuy{margin:12px 0}#bestMeals button[aria-pressed=true]{background:#115742;color:#fff}.stock input{width:76px}.stock select{width:auto;max-width:96px}nav button{min-width:0}
 #ask{background:#f1f6ed;border-radius:14px;padding:12px;margin:6px 0 12px}#askSizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#askSizes button{border-radius:20px;padding:10px 15px}
 #mine h2{margin:6px 0}#saved .tiny{margin-top:6px}
 .unsure{color:#8a5a12!important}
@@ -2028,25 +2028,36 @@ const mealMain=(recipe,tags)=>{for(const [k] of recipe.uses){const t=tags.get(k)
 function planMeals({recipes,keep=[],count,people,budget,offers,pantry,tags}){
  const most=Math.max(2,Math.ceil(count/3))
  let best=null
- for(const thrift of [0,.03,.08,.2,.5,1.2,3,10,1000]){
-  const picks=[...keep],needs=new Map(),mains=new Map(),count2=r=>{const m=mealMain(r,tags);mains.set(m,(mains.get(m)||0)+1)}
-  for(const r of picks){addUses(needs,r,people);count2(r)}
-  while(picks.length<count){
+ // Even with money to spare, a meal that uses up packages already being bought beats an equal one that needs new ones.
+ for(const thrift of [.08,.2,.5,1.2,3,10,1000]){
+  const picks=[...keep]
+  // The best meal to go with these others, counting only what it adds to the bill.
+  const next=others=>{
+   const needs=new Map(),mains=new Map()
+   for(const r of others){addUses(needs,r,people);const m=mealMain(r,tags);mains.set(m,(mains.get(m)||0)+1)}
    let top=null
    for(const r of recipes){
-    if(picks.includes(r))continue
+    if(others.includes(r))continue
     let more=0
     for(const [k,g] of r.uses){
      const own=pantry.get(k)||0,had=needs.get(k)||0,add=g*people/r.serves,cost=n=>n-own<=n*.02?0:packFor(offers.get(k),n-own).cost
      more+=cost(had+add)-(had?cost(had):0)
     }
-    const main=mealMain(r,tags),same=mains.get(main)||0,value=mealScore(r)-thrift*more/100/people-(same>=most?.6*(same-most+1):0)
+    const same=mains.get(mealMain(r,tags))||0,value=mealScore(r)-thrift*more/100/people-(same>=most?.6*(same-most+1):0)
     if(!top||value>top.value)top={r,value}
    }
-   if(!top)break
-   picks.push(top.r);addUses(needs,top.r,people);count2(top.r)
+   return top?.r
   }
-  const total=buyTotal(toBuy(needs,offers,pantry)),plan={picks,total,fits:total<=budget}
+  while(picks.length<count){const r=next(picks);if(!r)break;picks.push(r)}
+  // The first meals were picked before the rest were known, so look at each one again.
+  for(let pass=0,moved=true;moved&&pass<3;pass++){
+   moved=false
+   for(let i=keep.length;i<picks.length;i++){
+    const r=next(picks.filter((_,n)=>n!==i))
+    if(r&&r!==picks[i]){picks[i]=r;moved=true}
+   }
+  }
+  const total=buyTotal(toBuy(picks.reduce((n,r)=>addUses(n,r,people),new Map()),offers,pantry)),plan={picks,total,fits:total<=budget}
   if(plan.fits)return plan
   if(!best||total<best.total)best=plan
  }
@@ -2235,11 +2246,13 @@ function drawPlan(offers,ranked,stores){
  for(const {p,r} of picks)if(!p.cooked)addUses(needs,r,plan.people)
  const pantry=pantryMap(),buy=toBuy(needs,offers,pantry).sort((a,b)=>b.cost-a.cost),total=buyTotal(buy),left=plan.budget-total,none=buy.filter(b=>b.none),name=k=>mealData.foods.get(k).name
  const other=buy.filter(b=>offers.get(b.key)?.guess),stops=new Set(buy.filter(b=>!b.none).map(b=>b.o.store)).size,saved=buyTotal(toBuy(needs,offers,new Map()))-total
+ const due=picks.filter(x=>!x.p.cooked).map(x=>x.r),shared=due.reduce((n,r)=>n+buyTotal(toBuy(addUses(new Map(),r,plan.people),offers,pantry)),0)-total,usedIn=k=>due.filter(r=>r.uses.some(u=>u[0]===k)).length
  const head=el('div','planTotal'+(left<0?' over':''))
  head.append(el('b','',money(total)),el('span','',left<0?money(-left)+' over your budget':money(left)+' left of '+money(plan.budget)))
  const meter=el('div','meter'),fill=el('span');fill.style.width=Math.min(100,total/plan.budget*100)+'%';meter.append(fill)
  const notes=[el('small','','Full packages for '+picks.length+(picks.length===1?' meal':' meals')+', '+plan.people+(plan.people===1?' person':' people')+(saved>0?'. Your pantry saves '+money(saved):'')+'. '+(atStore?'All from '+atStore:'The cheapest prices, from '+stops+(stops===1?' store':' stores'))+'. Before tax.')]
  if(other.length)notes.push(el('small','unsure','Estimated, because '+atStore+' lists no price: '+other.map(b=>name(b.key)).join(', ')+'.'))
+ if(shared>=100)notes.push(el('small','shareNote','Sharing ingredients between meals saves '+money(shared)+', compared with buying packages for each meal on its own.'))
  if(left<0)notes.push(el('small','unsure','This is the cheapest set found. Try fewer meals, or add what you already have to Pantry.'))
  if(plan.short&&picks.length<plan.meals)notes.push(el('small','unsure','Only '+picks.length+' meals fit these choices.'))
  if(none.length)notes.push(el('small','unsure','No price here for '+none.map(b=>name(b.key)).join(', ')+', so it is not in the total.'))
@@ -2253,7 +2266,7 @@ function drawPlan(offers,ranked,stores){
  const shop=el('details','planBuy');shop.open=!!plan.showBuy;shop.ontoggle=()=>{plan.showBuy=shop.open;keepPlan()}
  shop.append(el('summary','','What to buy ('+buy.length+')'),...buy.map(b=>{
   const l=el('div','line row'),t=el('div','grow')
-  t.append(el('b','',name(b.key)),el('small','',b.none?'No price here':'Need '+amountText(mealData.foods.get(b.key),b.short)+(other.includes(b)?' · estimated from ':' · ')+(b.o.loose?'':b.k+' × ')+b.o.x.name),...(b.none?[]:[el('small','pack',soldIn(b.o.x)),...(other.includes(b)||!atStore?[el('small','',b.o.store)]:[])]))
+  t.append(el('b','',name(b.key)),el('small','',b.none?'No price here':'Need '+amountText(mealData.foods.get(b.key),b.short)+(other.includes(b)?' · estimated from ':' · ')+(b.o.loose?'':b.k+' × ')+b.o.x.name+(usedIn(b.key)>1?' · used in '+usedIn(b.key)+' meals':'')),...(b.none?[]:[el('small','pack',soldIn(b.o.x)),...(other.includes(b)||!atStore?[el('small','',b.o.store)]:[])]))
   l.append(t,el('b','',b.none?'–':money(b.cost)))
   return l
  }))

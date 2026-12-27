@@ -53,11 +53,20 @@ test('each price has its own best-rated meal',()=>{
 test('a week fits the budget, or says it does not',()=>{
  const recipes=[meal('lobster',[['lobster',500]],5),meal('beans',[['beans',400],['rice',200]],4.4),meal('beef',[['beef',400],['rice',200]],4.6)]
  const go=(budget,pantry=new Map(),keep=[])=>page.planMeals({recipes,keep,count:2,people:4,budget,offers,pantry,tags:new Map([['beef','beef'],['lobster','fish']])})
- assert.ok(go(100000).picks.some(r=>r.url==='lobster'))
+ // Money to spare is not a reason to buy the dear meal, but ratings decide between meals that cost the same.
+ assert.deepEqual([...go(100000).picks].map(r=>r.url).sort(),['beans','beef'])
+ const same=[meal('fair',[['beef',400]],4.4),meal('good',[['beef',400]],4.9)]
+ assert.equal(page.planMeals({recipes:same,count:1,people:4,budget:100000,offers,pantry:new Map(),tags:new Map()}).picks[0].url,'good')
  const tight=go(1200)
  assert.deepEqual([tight.fits,[...tight.picks].map(r=>r.url).sort()],[true,['beans','beef']])
  const poor=go(500)
  assert.deepEqual([poor.fits,poor.total],[false,1100])
  assert.equal(go(700,new Map([['rice',Infinity]])).total,700)
  assert.equal(go(1200,new Map(),[recipes[0]]).picks[0].url,'lobster')
+})
+test('meals that share a package are preferred even with money to spare',()=>{
+ const packs=new Map([...offers,['saffron',[{x:{name:'Saffron'},store:'A',price:900,grams:100,rate:9}]],['leek',[{x:{name:'Leek'},store:'A',price:900,grams:1000,rate:.9}]]])
+ const recipes=[meal('alone',[['saffron',90]],4.9),meal('one',[['leek',400]],4.8),meal('two',[['leek',400]],4.8)]
+ const out=page.planMeals({recipes,count:2,people:4,budget:100000,offers:packs,pantry:new Map(),tags:new Map()})
+ assert.deepEqual([[...out.picks].map(r=>r.url).sort(),out.total],[['one','two'],900])
 })
