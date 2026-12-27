@@ -189,8 +189,6 @@
 "367053":[["2026-12-27",2877]]}},
 "Real Canadian Superstore|Calgary, AB":{"days":["2026-12-26"],"changed":{
 }},
-"T&T Supermarket (Instacart)|Calgary, AB":{"days":["2026-12-27"],"changed":{
-}},
 "Costco (Instacart)|Calgary, AB":{"days":["2026-12-27"],"changed":{
 }},
 "Your Independent Grocer (Instacart)|Calgary, AB":{"days":["2026-12-27"],"changed":{
@@ -216,8 +214,6 @@
 "Loblaws (Instacart)|Vancouver, BC":{"days":["2026-12-27"],"changed":{
 }},
 "Real Canadian Superstore (Instacart)|Vancouver, BC":{"days":["2026-12-27"],"changed":{
-}},
-"T&T Supermarket (Instacart)|Vancouver, BC":{"days":["2026-12-27"],"changed":{
 }},
 "PriceSmart Foods (Instacart)|Vancouver, BC":{"days":["2026-12-27"],"changed":{
 }},
@@ -248,5 +244,7 @@
 "Safeway (Instacart)|Vancouver, BC":{"days":["2026-12-27"],"changed":{
 }},
 "Save-On-Foods (Instacart)|Vancouver, BC":{"days":["2026-12-27"],"changed":{
+}},
+"T&T Supermarket|Canada":{"days":["2026-12-27"],"changed":{
 }}
 }}

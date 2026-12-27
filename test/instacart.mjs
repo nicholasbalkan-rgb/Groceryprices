@@ -25,6 +25,7 @@ test('the published Instacart lists are complete and readable',()=>{
  }
  // Superstore's own Calgary prices are used instead of Instacart's higher ones.
  assert.ok(!files[0].stores.includes('Real Canadian Superstore'))
+ assert.ok(!files.some(f=>f.stores.includes('T&T Supermarket')))
 })
 test('one product keeps the price of every store that sells it',()=>{
  const data={stores:['A','B'],kinds:['Dairy & eggs|Milk','Produce|Fruit'],city:'Calgary',province:'AB',at:'2026-12-27T12:00:00Z',rows:[['Milk, 4 L','1',0,0,0,599,1,[550,600]],['Banana','2',1,2,1,41]]}

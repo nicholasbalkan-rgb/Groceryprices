@@ -119,10 +119,10 @@ def read_city(sheet, city, at):
     return {"city": city, "province": CITIES[city], "at": at, "kinds": kinds, "rows": rows}
 
 
-def record_history(old, new, name="Real Canadian Superstore"):
+def record_history(old, new, name="Real Canadian Superstore", area=""):
     """Note prices that moved since the last file. Same rules as backend/history.mjs."""
     history = json.loads(HISTORY.read_text())
-    source = history["sources"].setdefault(f"{name}|{new['city']}, {new['province']}", {"days": [], "changed": {}})
+    source = history["sources"].setdefault(f"{name}|{area or new['city'] + ', ' + new['province']}", {"days": [], "changed": {}})
     day, before = new["at"][:10], {r[1]: r[2] for r in old["rows"]} if old else {}
     if source["days"] and day < source["days"][-1]:
         raise SystemExit(f"{new['city']} already has newer prices from {source['days'][-1]}")

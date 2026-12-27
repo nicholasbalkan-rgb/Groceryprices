@@ -417,7 +417,7 @@ function rank(){
  $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small>'+priceLine(x.cents,x.regular)+'</div>').join('')||'No eligible offers.'
 }
 const priceKey='marketList.captures.v1'
-let automatic=[],reports={},fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],shelfPrices=[],superstorePrices=[],searched=[],refLimit=30
+let automatic=[],reports={},fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],shelfPrices=[],superstorePrices=[],tntPrices=[],searched=[],refLimit=30
 try{captures=JSON.parse(localStorage.getItem(priceKey)||'[]')}catch{}
 function reviewReference(x){
  reviewing=-1
@@ -435,12 +435,12 @@ function reviewReference(x){
  reveal('editor')
 }
 function referencePrices(){
- return [...searched,...superstorePrices.filter(x=>inBC(market)===/, BC$/.test(x.area)),...shelfPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published).filter(x=>!(inBC(market)&&/, AB$/.test(x.area))).map(x=>/, BC$/.test(x.area)?{...x,bc:true}:x),...bcPrices]
+ return [...searched,...superstorePrices.filter(x=>inBC(market)===/, BC$/.test(x.area)),...shelfPrices,...tntPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published).filter(x=>!(inBC(market)&&/, AB$/.test(x.area))).map(x=>/, BC$/.test(x.area)?{...x,bc:true}:x),...bcPrices]
 }
 function showPrices(message=''){
  const all=referencePrices()
  // Rebuild the shared catalogue only when a source delivers new prices.
- const sources=[searched,inBC(market),superstorePrices,shelfPrices,automatic,nearbyPrices,captures,fromCollector,published,bcPrices]
+ const sources=[searched,inBC(market),superstorePrices,shelfPrices,tntPrices,automatic,nearbyPrices,captures,fromCollector,published,bcPrices]
  if(sources.some((x,i)=>x!==refSources[i])){refSources=sources;if(!quiet){rebuild();lookupSoon();if($('cheapest').open)rank()}}
  $('forgetPrices').hidden=!captures.length
  $('importSaid').textContent=captures.length?captures.length.toLocaleString()+' imported prices on this device.':''
@@ -774,6 +774,29 @@ async function loadSuperstore(){
   superstorePrices=rows
   showPrices()
  }catch{$('sharedStatus').textContent='Superstore prices unavailable. Other sources still work.'}
+}
+// T&T's own online prices, the same across Canada. The shopper collected them, and backend/import_tnt.py converts them.
+const tntPhotos='https://www.tntsupermarket.com/media/catalog/product/cache/f8158826193ba5faa8b862a9bd1eb9e9/'
+function tntRows(data){
+ const places=data.kinds.map(k=>{const [aisle,type]=k.split('|');return {aisle,type}})
+ return data.rows.filter(r=>typeof r[0]==='string'&&typeof r[1]==='string'&&Number.isSafeInteger(r[2])&&r[2]>0&&places[r[5]]).map(([name,sku,current,was,sold,kind,photo])=>({
+  store:'T&T Supermarket',name,sku,current,regular:was||null,at:data.at,area:'Canada',place:places[kind],...(sold&&{sold:sold===1?'lb':'each'}),...(photo&&{photo:tntPhotos+photo})}))
+}
+async function loadTnt(){
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/tnt-prices.json',{credentials:'omit',signal:AbortSignal.timeout(25000)})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(data.tnt!==1||!Number.isFinite(Date.parse(data.at))||!Array.isArray(data.kinds)||!Array.isArray(data.rows))throw Error()
+  const rows=tntRows(data)
+  for(const x of rows)if(x.photo){
+   const name=norm(x.name)
+   photos.set(norm(x.store)+'|'+name,x.photo)
+   if(!photos.has(name))photos.set(name,x.photo)
+  }
+  tntPrices=rows
+  showPrices()
+ }catch{$('sharedStatus').textContent='T&T prices unavailable. Other sources still work.'}
 }
 // Instacart's prices for about 30 stores. The shopper collected them, and backend/import_instacart.py converts them.
 // There are over 200,000, so products join the catalogue only when a search or a list needs them.
@@ -1215,7 +1238,7 @@ function trendOf(x){
  if(!ref?.sku||ref.flyer||ref.nearby)return []
  if(bySkuFrom!==refSources){
   bySku=new Map();bySkuFrom=refSources
-  for(const y of [...searched,...shelfPrices,...superstorePrices,...published,...captures,...fromCollector]){
+  for(const y of [...searched,...shelfPrices,...superstorePrices,...tntPrices,...published,...captures,...fromCollector]){
    if(!y.sku||y.flyer)continue
    const k=skuKey(y);if(bySku.has(k))bySku.get(k).push(y);else bySku.set(k,[y])
   }
@@ -1292,7 +1315,7 @@ function rebuild(){
   uniqs.add(key)
   x.first=normOnce(x.name)
   x.text=[x.first,...[x.store+' '+x.store.replaceAll(' ',''),x.item||'',x.tags||'',x.note].map(normOnce)].filter(Boolean).join(' ')
-  Object.assign(x,x.ref?.kind?shelfPlace(x.ref.kind,x.name):placeProduct(x.name,x.item||x.ref?.group))
+  Object.assign(x,x.ref?.place?x.ref.place:x.ref?.kind?shelfPlace(x.ref.kind,x.name):placeProduct(x.name,x.item||x.ref?.group))
   // Drugstore flyers also carry toys and electronics.
   if(x.drug&&x.type==='Unsorted')return
   indexProduct(x);catalog.push(x)
@@ -3712,7 +3735,7 @@ async function settle(sources){
  await loadInstacart()
  $('fresh').hidden=true
 }
-settle([openRegional().then(restoreHere,restoreHere),loadShelf(),loadSuperstore(),loadHistory(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
+settle([openRegional().then(restoreHere,restoreHere),loadShelf(),loadSuperstore(),loadTnt(),loadHistory(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
 if('serviceWorker' in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})
 checkWorker()
 drawPrefs();drawBasket()

@@ -171,6 +171,7 @@ def main(paths):
             packs[key] = 1
     # Walmart's own site already gives these, without Instacart's markup.
     walmart = {plain(r[1]) for r in json.loads((ROOT / "shelf-prices.json").read_text())["rows"] if r[0] == "Walmart"}
+    tnt = (ROOT / "tnt-prices.json").exists()
     superstore = {s["city"] for s in json.loads((ROOT / "superstore-prices.json").read_text())["stores"]}
     for short, rows in cities.items():
         city, province = CITIES[short]
@@ -178,6 +179,9 @@ def main(paths):
         for x in rows:
             if x["store"] == "Real Canadian Superstore" and city in superstore:
                 dropped["Superstore has its own shelf prices here"] += 1
+                continue
+            if x["store"] == "T&T Supermarket" and tnt:
+                dropped["T&T has its own prices"] += 1
                 continue
             size, pound = sold_as(x, packs[x["id"]])
             name = full_name((x["Brand"] or "").strip(), re.sub(r"\s+", " ", x["Name"]).strip())
