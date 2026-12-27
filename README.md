@@ -191,8 +191,17 @@ how many items it has a price for, then by total.
 
 ## Superstore
 
-Superstore's website refuses automated requests, so the app does not read it. Its prices come
-from its weekly flyer, from shopper reports, and from the BC price book (about 485 products).
+Superstore's website refuses automated requests, so this project does not read it. Its shelf
+prices come from a workbook that the shopper collects and supplies. Convert it with:
+
+    python3 backend/import_superstore.py prices.xlsx
+
+That writes `superstore-prices.json`, one list per city, and leaves other cities alone. A sheet
+named Calgary, Edmonton or Vancouver is read. The app shows the Alberta list in Alberta and the
+BC list in BC. Until there is a BC list, BC uses the flyer, shopper reports and the price book.
+Weighed food is priced per lb. Multi-buy deals and limits are applied to the quantity on the list.
+The store's own category decides the aisle, and the product name picks the type within it.
+Prices are a snapshot of one branch on the day shown and do not refresh by themselves.
 
 ## Brand-wide sales
 

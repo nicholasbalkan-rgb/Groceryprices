@@ -50,3 +50,9 @@ test('any size counts what each store has, without letting a tiny pack win',()=>
  assert.ok(anySizeCost({unit:'g',size:450,rate:1},250,{unit:'g',one:900,packs:1}).rank>327)
  assert.equal(anySizeCost(null,250,need).cost,250)
 })
+test('multi-buy deals and limits set the price of several packages',()=>{
+ const from=html.indexOf('function dealCost('),dealCost=runInNewContext(html.slice(from,html.indexOf('\n}',from)+2)+';dealCost')
+ assert.equal(dealCost('2 for $6.00',349,2),600);assert.equal(dealCost('2 for $6.00',349,3),949);assert.equal(dealCost('2 for $6.00',349,1),349)
+ assert.equal(dealCost('limit 2, then $3.29',169,3),667);assert.equal(dealCost('limit 2, then $3.29',169,2),338)
+ assert.equal(dealCost('$4.00 each if you buy 2',499,2),800);assert.equal(dealCost('about $2.78 for one',150,2),300);assert.equal(dealCost(undefined,150,2),300)
+})

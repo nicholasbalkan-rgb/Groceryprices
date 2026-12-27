@@ -415,7 +415,7 @@ function rank(){
  $('ranking').innerHTML=a.map((x,i)=>'<div class=line><div class=row><div class=grow>'+(i===0?'<span class=tag>Best value</span> ':'')+'<b>'+esc(x.store)+'</b><small>'+esc(x.name)+'</small></div><div class=price><b>'+(x.cents/x.size).toFixed(4)+'¢/'+esc(x.unit)+'</b><small>'+(x.unit==='each'?money(x.cents*12/x.size)+'/dozen':money(x.cents*1000/x.size)+(x.unit==='g'?'/kg':'/L'))+'</small></div></div><small>'+money(x.cents)+' for '+esc(packText(x))+' · '+esc(x.note)+badge(x)+'</small>'+priceLine(x.cents,x.regular)+'</div>').join('')||'No eligible offers.'
 }
 const priceKey='marketList.captures.v1'
-let automatic=[],reports={},fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],shelfPrices=[],searched=[],refLimit=30
+let automatic=[],reports={},fromCollector=[],published=[],nearbyPrices=[],captures=[],bcPrices=[],shelfPrices=[],superstorePrices=[],searched=[],refLimit=30
 try{captures=JSON.parse(localStorage.getItem(priceKey)||'[]')}catch{}
 function reviewReference(x){
  reviewing=-1
@@ -433,12 +433,12 @@ function reviewReference(x){
  reveal('editor')
 }
 function referencePrices(){
- return [...searched,...shelfPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published).filter(x=>!(inBC(market)&&/, AB$/.test(x.area))).map(x=>/, BC$/.test(x.area)?{...x,bc:true}:x),...bcPrices]
+ return [...searched,...superstorePrices.filter(x=>inBC(market)===/, BC$/.test(x.area)),...shelfPrices,...automatic,...nearbyPrices,...validatedPrices({marketList:1,rows:[...captures,...fromCollector]},published).filter(x=>!(inBC(market)&&/, AB$/.test(x.area))).map(x=>/, BC$/.test(x.area)?{...x,bc:true}:x),...bcPrices]
 }
 function showPrices(message=''){
  const all=referencePrices()
  // Rebuild the shared catalogue only when a source delivers new prices.
- const sources=[searched,shelfPrices,automatic,nearbyPrices,captures,fromCollector,published,bcPrices]
+ const sources=[searched,inBC(market),superstorePrices,shelfPrices,automatic,nearbyPrices,captures,fromCollector,published,bcPrices]
  if(sources.some((x,i)=>x!==refSources[i])){refSources=sources;if(!quiet){rebuild();lookupSoon();if($('cheapest').open)rank()}}
  $('forgetPrices').hidden=!captures.length
  $('importSaid').textContent=captures.length?captures.length.toLocaleString()+' imported prices on this device.':''
@@ -699,6 +699,29 @@ async function loadShelf(){
    .map(x=>shelfRow(data.at,x))
   showPrices()
  }catch{$('sharedStatus').textContent='Online shelf prices unavailable. Other sources still work.'}
+}
+// Superstore's full price list. The shopper collected it, and backend/import_superstore.py converts it.
+const superstorePhotos='https://digital.loblaws.ca/PCX/'
+function superstoreRows(store){
+ return store.rows.filter(r=>typeof r[0]==='string'&&typeof r[1]==='string'&&Number.isSafeInteger(r[2])&&r[2]>0).map(([name,sku,current,was,size,kind,photo,deal,out])=>({
+  store:'Real Canadian Superstore',name:size?name+', '+size:name,sku,current,regular:was||null,at:store.at,area:store.city+', '+store.province,
+  kind:store.kinds[kind]||'',...(!size&&{sold:'lb'}),...(photo&&{photo:superstorePhotos+photo.replace('*',sku)}),...(deal&&{deal}),...(out&&{out:true})}))
+}
+async function loadSuperstore(){
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/superstore-prices.json',{credentials:'omit',signal:AbortSignal.timeout(25000)})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(data.superstore!==1||!Array.isArray(data.stores)||!data.stores.every(s=>Number.isFinite(Date.parse(s.at))&&Array.isArray(s.rows)&&Array.isArray(s.kinds)))throw Error()
+  const rows=data.stores.flatMap(superstoreRows)
+  for(const x of rows)if(x.photo){
+   const name=norm(x.name)
+   photos.set(norm(x.store)+'|'+name,x.photo)
+   if(!photos.has(name))photos.set(name,x.photo)
+  }
+  superstorePrices=rows
+  showPrices()
+ }catch{$('sharedStatus').textContent='Superstore prices unavailable. Other sources still work.'}
 }
 // Flyers from every saved Alberta and BC city, gathered by backend/refresh-flyers.mjs.
 let regional=null,regionalLoad=null
@@ -1021,7 +1044,7 @@ function rebuild(){
   uniqs.add(key)
   x.first=normOnce(x.name)
   x.text=[x.first,...[x.store+' '+x.store.replaceAll(' ',''),x.item||'',x.tags||'',x.note].map(normOnce)].filter(Boolean).join(' ')
-  Object.assign(x,placeProduct(x.name,x.item||x.ref?.group))
+  Object.assign(x,x.ref?.kind?shelfPlace(x.ref.kind,x.name):placeProduct(x.name,x.item||x.ref?.group))
   // Drugstore flyers also carry toys and electronics.
   if(x.drug&&x.type==='Unsorted')return
   indexProduct(x);catalog.push(x)
@@ -1051,7 +1074,7 @@ function rebuild(){
   // BC shelf prices stay visible outside BC but rank after local offers.
   const away=!!x.bc&&!inBC(market)
   add({ref:x,away,...(x.sold&&{sold:x.sold}),store:x.store,name:x.name,size:x.size,price:x.current,regular:x.regular>x.current?x.regular:null,
-   note:x.flyer?x.area:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online')+(x.area==='Canada'?'':' · '+x.area)+' · '+x.at.slice(0,10)})
+   note:x.flyer?x.area:(x.bc?(away?'BC reference only':'BC shelf price'):x.nearby?'Shopper report':'Online')+(x.area==='Canada'?'':' · '+x.area)+' · '+x.at.slice(0,10)+(x.deal?' · '+x.deal:'')+(x.out?' · out of stock when checked':'')})
  }
  applyBundles(catalog)
  catalog=dropRepeats(catalog)
@@ -1733,6 +1756,7 @@ const oddFor={
  Milk:/lactose|goat|choc|strawberry|vanilla|banana|powder|sheep|buffalo|milkshake|milk ?2 ?go|\ba2\b|ultrafiltered/,
  Chicken:/ground|jerky|snack|muscle|cajun|breaded|battered|nugget|grills|stuffed|deli|canned|skewer|kabob|roast\b|country style|flavou?r|protein/,
  Beef:/jerky|snack|stick|plant|cooked|burger|patt(?:y|ies)|meatball/,
+ 'Fish & seafood':/\bheads?\b|\bbones\b|collars?\b/,
  Pork:/jerky|snack|rind|cooked|breaded|dumpling/,
  Fruit:/plantain|frozen|steamed|dried|canned|chips?\b|puree|ultra|metagenic|squash(?:y|ies)|candy|juice|sauce|snack/,
  Vegetables:/frozen|dried|canned|chips?\b|puree|pickled|sauce|snack|salad kit|juice/,
@@ -1818,12 +1842,17 @@ function compareLine(line){
   // The right product in another size is shown, so a store never looks as if it has none.
   else others.push({x,store:x.store,cost:null,k:line.n,other:true,odd:odd.get(x)})
  }
+ for(const r of known)if(r.x.ref?.deal&&!r.loose&&r.cost){
+  const saved=r.cost-dealCost(r.x.ref.deal,r.x.price,r.k)
+  r.cost-=saved
+  if(r.rank)r.rank-=saved
+ }
  const sure=known.filter(r=>!r.odd&&!r.unsure&&!r.tier).map(r=>r.rank||r.cost).sort((a,b)=>a-b),mid=sure[sure.length>>1]||0,rows=new Map()
  // A bare flyer price far below the rest is usually for a smaller thing.
  // Priced per lb elsewhere, a lone price could be one apple or a tray, so it stays out of the totals.
  const maybe=loose.map(r=>need?.lb||mid&&(r.cost<mid*.55||r.cost>mid*2.2)?{...r,cost:null}:r).filter(r=>r.cost||info.size||need?.lb)
  const style=x=>type!=='Pop'?0:(norm(x.name).match(/\b(?:diet|zero|caffeine free)\b/g)||[]).reduce((n,w)=>n+(norm(words).includes(w)?-1:1),0)
- const rank=(a,b)=>a.odd-b.odd||Number(a.tier===2)-Number(b.tier===2)||Number(!!a.x.away)-Number(!!b.x.away)||Number(!!a.unsure)-Number(!!b.unsure)||(a.rank||a.cost||a.x.price)-(b.rank||b.cost||b.x.price)||style(a.x)-style(b.x)
+ const rank=(a,b)=>a.odd-b.odd||Number(a.tier===2)-Number(b.tier===2)||Number(!!a.x.ref?.out)-Number(!!b.x.ref?.out)||Number(!!a.x.away)-Number(!!b.x.away)||Number(!!a.unsure)-Number(!!b.unsure)||(a.rank||a.cost||a.x.price)-(b.rank||b.cost||b.x.price)||style(a.x)-style(b.x)
  if(any)for(const r of known)if(r.unsure&&(need?.lb||mid&&(r.cost<mid*.55||r.cost>mid*2.2)))r.tier=2
  for(const r of [...[...known,...maybe].sort(rank),...others.sort(rank)])
   if(!rows.has(r.store))rows.set(r.store,{...r,ships:shipsOnly.has(r.store),kind:!!r.odd,skip:!!r.odd||shipsOnly.has(r.store)&&!prefs.shipped})
@@ -1864,7 +1893,7 @@ $('untick').onclick=()=>{for(const l of basket)delete l.got;saveBasket()}
 $('goShop').onclick=()=>{$('feedback').textContent='';go('trip');scrollTo(0,0)}
 const priceDay=x=>new Date(x.ref.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})
 const packLabel=x=>{const s=sizeOf(x),span=!s&&sizeSpans(x.name)[0];return s?sizeName(s):span?(span[1]>span[0]?sizeName({unit:span[2],one:span[0],packs:1})+' to ':'')+sizeName({unit:span[2],one:span[1],packs:1}):''}
-const rowNote=r=>[r.other?'A different size, not counted':'',r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
+const rowNote=r=>[r.x.ref?.deal?r.x.ref.deal[0].toUpperCase()+r.x.ref.deal.slice(1):'',r.x.ref?.out?'Out of stock when checked '+priceDay(r.x):'',r.other?'A different size, not counted':'',r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
 function itemCard(line,shown,pick){
  const {info,diets,need,rows,type,brands}=shown,key=lineKey(line),open=opened.has(key),card=el('div','item'+(line.got?' got':'')),top=el('div','row'),text=el('div','grow')
  const best=rows.find(r=>r.cost&&!r.skip)
@@ -2607,7 +2636,8 @@ let vocabulary=new Set(),flyerIndex=[]
 // Words are singular because names pass through tokens() first.
 const aisleOrder=['Produce','Meat & seafood','Dairy & eggs','Bakery','Deli & prepared','Frozen','Pantry','Baking & spices','Breakfast','Snacks & sweets','Drinks','Household','Health & beauty','Baby','Pets','Not groceries','Other']
 const aisleRules=[
- ['Snacks & sweets','Cookies & biscuits','oreo (?:\\S+ ){0,6}cookies?(?! kit| crumb)'],
+ ['Pantry','Sauces & condiments','mayonnaise'],
+ ['Snacks & sweets','Cookies & biscuits','chips? ahoy|oreo (?:\\S+ ){0,6}cookies?(?! kit| crumb)'],
  ['Drinks','Energy & sports drinks','gatorade|powerade|sports? drink'],
  ['Snacks & sweets','Bars & snack packs','meat stick'],
  ['Snacks & sweets','Candy & gum','winegum|wine gum|ginger chew|gummy bear|gummie'],
@@ -2643,7 +2673,7 @@ const aisleRules=[
  ['Dairy & eggs','Sour cream','sour cream (?:\\d+\\S*|light|fat|regular)|(?:light|regular|fat free) sour cream'],
  ['Pantry','Honey & syrup','(?:lemon|lime|fruit|orange) curd'],
  ['Drinks','Malt drinks','vitamalt|malta|barbican|(?:apple|classic|barley|peach|pomegranate) malt|malt (?:drink|beverage)'],
- ['Snacks & sweets','Dried fruit & nuts','dried (?:cranberry|cranberries|apple|mango|fruit|apricot|blueberry|cherry)'],
+ ['Snacks & sweets','Nuts & dried fruit','dried (?:cranberry|cranberries|apple|mango|fruit|apricot|blueberry|cherry)'],
  ['Snacks & sweets','Bars & snack packs','fruit split|fruit crunchable|fruit smash|(?:apple|fruit) (?:chip|crisp|sauce snack)'],
  ['Baby','Formula & baby food','parent s choice (?:\\S+ )*(?:pear|apple|banana|peach|mango|puree)|little belly|lil puff|(?:\\S+ )?nibble'],
  ['Household','Air care','scented|wax cube|wax melt|candle'],
@@ -2863,6 +2893,81 @@ function placeProduct(name,hint=''){
  placed.set(key,place)
  return place
 }
+// Superstore says which shelf each product is on, so its name only decides between the types found there.
+// Each line is a store category, the usual type, then other types that fit. "A>B" files A as B.
+const canned='Canned fish & meat|Soup, broth & gravy|Canned fruit & coconut milk|Sauces & condiments|Pasta, rice & noodles|Dips & spreads|Meals & entrees>Soup, broth & gravy|Fruit>Canned fruit & coconut milk|Juice>Canned fruit & coconut milk'
+const meatTypes='Beef|Chicken|Pork|Turkey & other poultry|Lamb, goat & other|Fish & seafood|Bacon, ham & sausage|Deli meats|Plant-based & tofu'
+const drinkTypes='Juice|Pop|Water & sparkling|Energy & sports drinks|Tea & hot chocolate|Coffee|Malt drinks|Plant-based milk|Milk'
+const storeShelves=[
+ ['bakery/bread','Bread','Buns, rolls & bagels|Tortillas & flatbread|Cakes, pies & pastries'],
+ ['bakery/(?:bagels|buns)','Buns, rolls & bagels','Bread|Cakes, pies & pastries|Tortillas & flatbread'],
+ ['bakery/cakes','Cakes, pies & pastries',''],['bakery/cookies','Cakes, pies & pastries','Cookies & biscuits|Chocolate|Candy & gum'],
+ ['bakery/wraps','Tortillas & flatbread','Bread|Buns, rolls & bagels'],
+ ['dairy-eggs/butter','Butter & margarine','Plant-based milk'],['dairy-eggs/cheese|deli/deli-cheese','Cheese','Sour cream'],
+ ['dairy-eggs/desserts','Waffles & dough','Baking supplies|Cakes, pies & pastries|Yogurt|Cookies & biscuits>Waffles & dough|Buns, rolls & bagels>Waffles & dough'],
+ ['dairy-eggs/egg','Eggs','Egg whites & liquid eggs'],['dairy-eggs/lactose','Milk','Yogurt|Sour cream|Cheese|Butter & margarine|Cream & coffee creamer|Ice cream & desserts'],
+ ['dairy-eggs/milk','Milk','Cream & coffee creamer|Plant-based milk|Yogurt|Coffee>Cream & coffee creamer|Candy & gum>Cream & coffee creamer'],
+ ['dairy-eggs/non-dairy|drinks/soy','Plant-based milk','Cream & coffee creamer|Yogurt'],
+ ['dairy-eggs/sour','Sour cream','Dips & spreads'],['dairy-eggs/yogurt','Yogurt','Sour cream'],
+ ['deli/antipasto','Dips & spreads','Canned vegetables & beans|Sauces & condiments|Cheese'],
+ ['deli/crackers','Crackers','Chips, popcorn & pretzels|Cookies & biscuits|Tortillas & flatbread|Sauces & condiments|Honey & syrup|Nuts & dried fruit|Canned vegetables & beans|Oils & vinegar'],
+ ['deli/deli-meat|meat/deli','Deli meats','Bacon, ham & sausage|Party trays & ready meals|Plant-based & tofu'],
+ ['deli/(?:lunch|party)|prepared-meals/(?:entrees|rot|sand|sushi|quiche|fries|snacks|pizza)','Party trays & ready meals','Pizza'],
+ ['deli/vegan|meat/plant|frozen/meatless','Plant-based & tofu','Cheese|Dips & spreads'],
+ ['prepared-meals/fresh-pasta','Pasta, rice & noodles','Sauces & condiments|Soup, broth & gravy'],['prepared-meals/salads','Party trays & ready meals','Soup, broth & gravy|Dips & spreads'],
+ ['drinks/coffee','Coffee','Cream & coffee creamer|Tea & hot chocolate'],['drinks/drink-mixes','Other drinks','Juice|Tea & hot chocolate|Energy & sports drinks|Honey & syrup|Water & sparkling|Pop|Coffee'],
+ ['drinks/(?:juice|fresh)|vegetables/fresh-juice','Juice','Coffee|Tea & hot chocolate|Other drinks|Water & sparkling|Plant-based milk|Energy & sports drinks'],
+ ['drinks/non-alc','Other drinks','Malt drinks'],['drinks/soft','Pop','Water & sparkling|Malt drinks|Energy & sports drinks|Tea & hot chocolate'],
+ ['drinks/sports','Energy & sports drinks','Juice|Tea & hot chocolate|Water & sparkling'],['drinks/tea','Tea & hot chocolate','Coffee|Honey & syrup'],['drinks/water','Water & sparkling','Energy & sports drinks|Pop'],
+ ['fish-seafood/','Fish & seafood','Canned fish & meat>Fish & seafood'],
+ ['frozen/appet','Appetizers & dumplings','Pizza|Meals & entrees|Fries & potatoes|Chicken|Fish & seafood|Plant-based & tofu'],
+ ['frozen/bakery','Waffles & dough','Cakes, pies & pastries|Fries & potatoes|Meals & entrees'],['frozen/bev','Juice','Bags, wrap & disposables>Other drinks'],
+ ['frozen/frozen-meat','Meals & entrees',meatTypes+'|Appetizers & dumplings|Feminine & incontinence>Fish & seafood'],['frozen/frozen-pizza','Pizza','Appetizers & dumplings'],
+ ['frozen/fruit','Frozen/Fruit & vegetables','Fries & potatoes|Potatoes, onions & roots>Frozen/Fruit & vegetables'],
+ ['frozen/ice','Ice cream & desserts','Cakes, pies & pastries'],['frozen/meals','Meals & entrees','Fries & potatoes|Appetizers & dumplings|Pizza|Plant-based & tofu|Waffles & dough'],
+ ['vegetables/dried','Nuts & dried fruit',''],['vegetables/fresh-(?:cut|veg)','Vegetables','Fruit|Potatoes, onions & roots|Salads & herbs|Plant-based & tofu|Baking supplies>Potatoes, onions & roots|Home & kitchen>Potatoes, onions & roots'],
+ ['vegetables/fresh-fruits','Fruit',''],['vegetables/herbs','Salads & herbs','Spices & seasoning'],['vegetables/packaged','Salads & herbs','Sauces & condiments|Dips & spreads'],
+ ['meat/bacon|meat/hot|meat/saus','Bacon, ham & sausage','Plant-based & tofu'],['meat/beef','Beef','Lamb, goat & other'],['meat/chicken','Chicken','Turkey & other poultry'],
+ ['meat/lamb|meat/off','Lamb, goat & other','Turkey & other poultry|Beef|Pork|Chicken'],['meat/pork','Pork','Bacon, ham & sausage|Deli meats'],['meat/','Chicken',meatTypes],
+ ['pantry/baking','Baking supplies','Flour & sugar|Nuts & dried fruit|Chocolate|Spices & seasoning|Candy & gum|Oils & vinegar|Honey & syrup|Oats & granola|Canned fruit & coconut milk|Milk>Baking supplies'],
+ ['pantry/bulk','Nuts & dried fruit','Candy & gum|Chocolate|Chips, popcorn & pretzels|Bars & snack packs|Spices & seasoning|Oats & granola|Pasta, rice & noodles|Baking supplies|Flour & sugar|Canned vegetables & beans|Crackers'],
+ ['pantry/canned','Canned vegetables & beans',canned],['pantry/cereal','Cereal','Oats & granola|Bars & snack packs|Baking supplies'],
+ ['pantry/cond','Sauces & condiments','Soup, broth & gravy|Spices & seasoning|Honey & syrup|Oils & vinegar|Canned vegetables & beans|Nut butters & spreads'],
+ ['pantry/dried','Canned vegetables & beans','Pasta, rice & noodles|Soup, broth & gravy'],['pantry/easy','Pasta, rice & noodles','Soup, broth & gravy|Meals & entrees>Pasta, rice & noodles|Potatoes, onions & roots>Pasta, rice & noodles|Tortillas & flatbread|Sauces & condiments'],
+ ['pantry/honey','Nut butters & spreads','Honey & syrup'],['pantry/oils','Oils & vinegar',''],['pantry/pasta','Pasta, rice & noodles','Sauces & condiments|Plant-based milk>Sauces & condiments|Canned vegetables & beans'],
+ ['pantry/rice','Pasta, rice & noodles',''],['pantry/spices','Spices & seasoning','Sauces & condiments|Soup, broth & gravy|Baking supplies'],
+ ['snacks-chips-candy/candy','Candy & gum','Chocolate|Cookies & biscuits|Bars & snack packs'],
+ ['snacks-chips-candy/chips','Other snacks','Chips, popcorn & pretzels|Bars & snack packs|Nuts & dried fruit|Crackers|Cookies & biscuits|Chocolate|Candy & gum|Baking supplies>Other snacks|Cereal>Bars & snack packs|Bacon, ham & sausage>Bars & snack packs|Beef>Bars & snack packs|Fruit>Canned fruit & coconut milk'],
+ ['snacks-chips-candy/crackers','Cookies & biscuits','Crackers|Chips, popcorn & pretzels>Crackers|Bars & snack packs|Tortillas & flatbread'],['snacks-chips-candy/snack','Cakes, pies & pastries',''],
+ ['organic/bakery','Bread','Buns, rolls & bagels|Tortillas & flatbread|Cakes, pies & pastries|Cookies & biscuits'],
+ ['organic/baking','Baking supplies','Flour & sugar|Spices & seasoning|Nuts & dried fruit|Chocolate|Canned fruit & coconut milk|Honey & syrup'],
+ ['organic/bars','Bars & snack packs','Vitamins & nutrition'],['organic/canned','Canned vegetables & beans',canned],
+ ['organic/cereals','Cereal','Oats & granola|Nut butters & spreads|Honey & syrup'],['organic/cond','Sauces & condiments','Oils & vinegar|Soup, broth & gravy|Spices & seasoning|Honey & syrup'],
+ ['organic/dairy','Milk','Eggs|Egg whites & liquid eggs|Yogurt|Cheese|Butter & margarine|Plant-based milk|Cream & coffee creamer|Sour cream'],
+ ['organic/drinks','Other drinks',drinkTypes],['organic/frozen','Meals & entrees','Frozen/Fruit & vegetables|Fruit>Frozen/Fruit & vegetables|Vegetables>Frozen/Fruit & vegetables|Salads & herbs>Frozen/Fruit & vegetables|Fries & potatoes|Pizza|Ice cream & desserts|Waffles & dough|Appetizers & dumplings|Plant-based & tofu|Chicken|Fish & seafood'],
+ ['organic/pasta','Pasta, rice & noodles','Sauces & condiments|Canned vegetables & beans|Soup, broth & gravy'],
+ ['organic/snacks','Other snacks','Chips, popcorn & pretzels|Bars & snack packs|Nuts & dried fruit|Crackers|Cookies & biscuits|Chocolate|Candy & gum'],
+ ['foods/snacks-drinks|middle-eastern-foods/snacks','Other snacks','Chips, popcorn & pretzels|Cookies & biscuits|Crackers|Candy & gum|Chocolate|Nuts & dried fruit|Cakes, pies & pastries|Bars & snack packs|Other drinks|'+drinkTypes],
+ ['foods/(?:meat|frozen-entrees|fresh-frozen|frozen)','Meals & entrees',meatTypes+'|Appetizers & dumplings|Tortillas & flatbread|Ice cream & desserts|Waffles & dough|Pizza|Vegetables>Frozen/Fruit & vegetables|Fruit>Frozen/Fruit & vegetables'],
+ ['foods/(?:rice|pantry)|pantry/international','Sauces & condiments','Pasta, rice & noodles|Spices & seasoning|Oils & vinegar|Flour & sugar|Baking supplies|Nut butters & spreads|Honey & syrup|Canned vegetables & beans|Tortillas & flatbread|Plant-based & tofu|Nuts & dried fruit|Tea & hot chocolate|Vegetables>Canned vegetables & beans|Air care>Pasta, rice & noodles|'+canned],
+ ['foods/fruits','Vegetables','Fruit|Potatoes, onions & roots|Salads & herbs']
+].map(([where,usual,also])=>{
+ const types=new Map(also.split('|').filter(Boolean).map(t=>t.split('>')).map(([a,b=a])=>[a,b]))
+ return {where:new RegExp('(?:^|/|-)(?:'+where+')'),usual,types}
+})
+const aisleOf=new Map()
+for(const r of aisleRules)if(!aisleOf.has(r.type))aisleOf.set(r.type,r.aisle)
+const notFood=new Set(['Household','Not groceries','Pets','Health & beauty','Other'])
+const shelfFor=new Map()
+function shelfPlace(kind,name){
+ if(!shelfFor.has(kind))shelfFor.set(kind,storeShelves.find(s=>s.where.test(kind))||null)
+ const shelf=shelfFor.get(kind),guess=placeProduct(name)
+ if(!shelf)return notFood.has(guess.aisle)?{aisle:'Pantry',type:'Other pantry'}:guess
+ let to=shelf.types.get(guess.type)||(guess.type===shelf.usual?guess.type:shelf.usual)
+ if(to.includes('/'))return {aisle:'Frozen',type:'Fruit & vegetables'}
+ if(guess.type===to)return guess
+ return {aisle:aisleOf.get(to),type:to}
+}
 // Aisles end.
 // Families start. A flyer that names only a brand usually covers its whole line in that size:
 // "Pepsi 2 L" includes 7UP and Crush, and "Lay's chips" includes every flavour.
@@ -3043,6 +3148,13 @@ const dietsFor=(type,want='')=>Object.keys(dietRules).filter(id=>dietRules[id].t
 const dietOk=(name,ids)=>{const text=norm(name);return ids.every(id=>dietRules[id].has.test(text))}
 
 // What it costs to bring home the amount needed. m is a unit price record, need is {unit,one,packs}.
+// "2 for $6.00" and "limit 4, then $7.49" change what k packages cost.
+function dealCost(deal,price,k){
+ const cents=s=>Math.round(+s*100),many=/^(\d+) for \$([\d.]+)/.exec(deal||''),limit=/^limit (\d+), then \$([\d.]+)/.exec(deal||''),each=/^\$([\d.]+) each if you buy (\d+)/.exec(deal||'')
+ if(many)return Math.min(price*k,Math.floor(k/many[1])*cents(many[2])+k%many[1]*price)
+ if(limit)return Math.min(k,+limit[1])*price+Math.max(0,k-limit[1])*Math.max(price,cents(limit[2]))
+ return each&&k>=+each[2]?Math.min(price,cents(each[1]))*k:price*k
+}
 function offerCost(m,price,need,n=1){
  if(!m||m.unit!==need.unit||!(price>0))return null
  const total=need.one*need.packs*n
@@ -3060,7 +3172,7 @@ const priced=rows=>rows.filter(r=>r.cost>0&&!r.skip)
 // Tier 0 is near the usual amount, 2 is far from it or sold another way.
 function anySizeCost(m,price,need,n=1){
  if(!(price>0))return null
- if(!m||!need||m.unit!==need.unit)return {cost:price*n,k:n,tier:m?2:0,rank:price*n}
+ if(!m||!need||m.unit!==need.unit)return {cost:price*n,k:n,tier:m?2:0,rank:price*n*(m?1:1.2)}
  const usual=need.one*need.packs
  if(!m.size)return {cost:Math.round(m.rate*usual)*n,k:n,tier:0,rank:m.rate*usual*n,loose:true}
  const share=m.size/usual
@@ -3318,7 +3430,7 @@ async function settle(sources){
  drawBasket();refreshOrder()
  $('fresh').hidden=true
 }
-settle([openRegional().then(restoreHere,restoreHere),loadShelf(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
+settle([openRegional().then(restoreHere,restoreHere),loadShelf(),loadSuperstore(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
 if('serviceWorker' in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})
 checkWorker()
 drawPrefs();drawBasket()
