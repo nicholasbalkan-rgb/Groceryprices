@@ -66,7 +66,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 @media(min-width:900px){#saved{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}#saved>:not(.item){grid-column:1/-1;justify-self:start}#saved>.undo{justify-self:stretch}#locform input{flex:1}}
 .trendLink{align-self:flex-start}#trend{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:#183e35}#trend::backdrop{background:#0006}#trend h2{font-size:18px;margin:0;overflow-wrap:anywhere}#trend .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#trendShut{flex:none}#trendPlot{position:relative;margin:12px 0 4px;touch-action:pan-y;outline-offset:4px}#trendPlot svg{display:block;width:100%;height:auto}#trendPlot text{font-size:12px;fill:#5b6b64}#trendTip{position:absolute;top:0;pointer-events:none;background:#fff;border:1px solid #cdd7cd;border-radius:10px;padding:7px 10px;font-size:12px;box-shadow:0 3px 12px #0002;max-width:210px}#trendTip div,#trendKey span{display:flex;align-items:center;gap:6px}#trendKey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}#trend i{flex:0 0 14px;height:3px;border-radius:2px}#trend table{width:100%;border-collapse:collapse;font-size:13px}#trend td,#trend th{text-align:left;padding:5px 4px;border-top:1px solid #e1e8df}#trend td:last-child{text-align:right}
 #top h2{margin:6px 0}#topPick{display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0 12px}#topPick[hidden]{display:none}#topPick label{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0}#topPick select{flex:1 1 0;width:0;min-width:0}#topList>.tiny{margin:6px 0 12px}#topStores .tiny{margin-top:6px}#topSaid{margin-bottom:12px}#topList>small,#topStores>small{display:block}#topSaid b,#topSaid small{display:block}#topSaid b{font-size:17px}
-#topStores{margin:8px 0 14px}.topStore{display:grid;grid-template-columns:1fr auto;gap:3px 10px;width:100%;text-align:left;border:0;border-radius:10px;background:none;padding:8px;font-weight:400;color:#183e35}.topStore.on{background:#e4f3cc}.topStore i{grid-column:1/-1;height:8px;border-radius:4px;background:#e6ece2}.topStore u{display:block;height:100%;border-radius:4px;background:#115742}.topStore small{grid-column:1/-1}
+#topCart{background:#f1f6ed;border-radius:12px;padding:12px;margin:0 0 16px}#topCart[hidden]{display:none}#topCart small{display:block}#topCart svg,.topVia svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}.topVia svg{width:13px;height:13px;vertical-align:-2px}.topVia{grid-column:1/-1}.topSame{display:grid;grid-template-columns:1fr auto;gap:0 10px;border-top:1px solid #d5e2d0;margin-top:8px;padding-top:8px}.topSame small{grid-column:1/-1}#topStores{margin:8px 0 14px}.topStore{display:grid;grid-template-columns:1fr auto;gap:3px 10px;width:100%;text-align:left;border:0;border-radius:10px;background:none;padding:8px;font-weight:400;color:#183e35}.topStore.on{background:#e4f3cc}.topStore i{grid-column:1/-1;height:8px;border-radius:4px;background:#e6ece2}.topStore u{display:block;height:100%;border-radius:4px;background:#115742}.topStore small{grid-column:1/-1}
 .topAxis{display:flex;justify-content:space-between;font-size:12px;color:#526860;padding:0 0 4px}.topItem{border-top:1px solid #e1e8df}.topHead{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;border:0;border-radius:0;background:none;padding:12px 0;text-align:left;font-weight:400;color:#183e35;white-space:normal}.topHead .gap{white-space:nowrap}
 .topTrack{grid-column:1/-1;position:relative;height:18px;margin:4px 9px;min-width:0}.topTrack::before{content:"";position:absolute;inset:8px -7px;border-radius:1px;background:#d5e2d0}.topTrack i{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#8fa39a;box-shadow:0 0 0 2px #fff}.topTrack .low,.topTrack .a{background:#115742}.topTrack .b{background:#c2571a}.topTrack .a,.topTrack .b,.topTrack .low{top:2px;width:14px;height:14px;margin-left:-7px}
 .topEnds{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:13px}.topEnds>span:last-child{text-align:right}.topEnds i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#115742}.topEnds .b i{background:#c2571a}.topCost{text-align:right;white-space:nowrap}.topCost small{display:block}#top .photo{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:22px;overflow:hidden}#top .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
@@ -105,7 +105,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <section id=top><h2>30 groceries, store by store</h2>
 <p class=sub>The same everyday items at every store, and how much more you pay than at the cheapest one.</p>
 <div id=topPick><label>Compare <select id=topA aria-label="First store"></select></label><label>with <select id=topB aria-label="Second store"></select></label></div>
-<div id=topSaid role=status></div><div id=topStores></div><div id=topList></div></section>
+<div id=topSaid role=status></div><div id=topStores></div><div id=topCart hidden></div><div id=topList></div></section>
 <section id=recipes><details id=panel><summary>Import a recipe</summary>
 <p class=sub id=recipehelp></p>
 <textarea rows=4 id=recipe placeholder="Paste a recipe link or ingredients, one per line"></textarea>
@@ -1864,10 +1864,10 @@ const topItems=[
 'Lemons|Lemon|1 ct|lemon|organic|juice|meyer|grass|pepper|tea|water|bag|oil|squeez|drink|curd|thyme|balm|cake|candy|seed|friend|sugar free','English cucumber|English cucumber|1 ct|cucumber|organic|mini|pickl|salad|water|face|mask','Celery|Celery|1 ct|celery|organic|heart|stick|salt|root|seed|juice|soup|cut|chinese|powder',
 'Cauliflower|Cauliflower|1 ct|cauliflower|organic|rice|floret|frozen|crust|pizza|purple|gnocchi|mash|crumble','Bacon|Bacon|375 g|bacon|turkey|beef|back|bits|ready|cooked|vegan|plant|lower|less|reduced|peameal|chicken|dip|ranch|rib|wrapped|pepper','All-purpose flour|All purpose flour|2.5 kg|all[- ]?purpose|organic|whole wheat|gluten|bread|unbleached|cake|almond|coconut',
 'White sugar|White sugar|2 kg|sugar|organic|cane|cube|brown|icing','Brown sugar|Brown sugar|1 kg|brown|organic|cube|coconut|dark brown sugar syrup|rock','Table salt|Table salt|1 kg|salt|kosher|sea|himal|water|season|coarse|pickl',
-'Basmati rice|Basmati rice|4.54 kg|basmati|brown|organic','Canned diced tomatoes|Diced tomatoes|796 mL|diced|organic|chil|italian|garlic|herb|basil|spic|fire','Chicken broth|Chicken broth|900 mL|broth|organic|bone|powder|low|reduc|less|no salt|cube|bouillon|sodium',
+'Basmati rice|Basmati rice|4.54 kg|basmati|brown|organic','Canned diced tomatoes|Diced tomatoes|796 mL|diced|organic|chil|italian|garlic|herb|basil|spic|fire','Chicken broth|Chicken broth|900 mL|broth|organic|bone|beef|vegetable|turkey|spicy|powder|low|reduc|less|no salt|cube|bouillon|sodium',
 'Ketchup|Ketchup|1 L|ketchup|organic|no sugar|no added|spic|chip|hot|less|reduced|banana|zero','Peanut butter|Smooth peanut butter|1 kg|peanut butter|organic|natural|powder|crunch|light|chocolate|cup|only peanut|just peanut','Hazelnut spread|Nutella|725 g|nutella|b-ready|go|biscuit',
 'Canola oil|Canola oil|946 mL|canola|spray|organic|olive|margarine|blend|butter|cold','Olive oil, extra virgin|Extra virgin olive oil|1 L|extra virgin|spray|organic|flavour|infused|blend|garlic|lemon|canola','White vinegar|White vinegar|4 L|vinegar|wine|clean|rice|malt|balsamic|pickl',
-'Orange juice|Orange juice|1.54 L|orange|concentrate|frozen|punch|drink|mango|beverage|pineapple|cocktail|organic|50|trop50|tangerine|banana|cooler|crystals|peach|sunny|simply','Coca-Cola|Coca-Cola|2 L|coca','Potato chips|Lays potato chips|235 g|lay|baked|kettle|stax|poppables|multi|variety|wavy|oven|reduced']
+'Orange juice|Orange juice|1.54 L|orange|concentrate|frozen|punch|drink|mango|beverage|pineapple|cocktail|organic|50|trop50|tangerine|banana|cooler|crystals|peach|sunny|simply|passion','Coca-Cola|Coca-Cola|2 L|coca','Potato chips|Lays potato chips|235 g|lay|baked|kettle|stax|poppables|multi|variety|wavy|oven|reduced']
  .map(row=>{const [name,want,amount,must,...not]=row.split('|');return {name,want,amount,must:new RegExp(must.replace('/','|'),'i'),not:not.length?new RegExp(not.join('|'),'i'):null}})
 // Each store's best price for one item, cheapest first, with how far above the cheapest it is.
 function headToHead(found){
@@ -1890,6 +1890,21 @@ function basketTotals(lists,least=20){
   return {n:common.length,stores:stores.map(s=>({...s,over:s.total/stores[0].total-1})),left:[...has].filter(([s,n])=>n>=10&&!names.includes(s)).map(([s])=>s)}
  }
  return {n:0,stores:[],left:[]}
+}
+// Instacart against the cheapest price anywhere, and against each store's own price for the same items.
+function cartTotals(lists){
+ let n=0,cart=0,cheap=0
+ const same=new Map()
+ for(const rows of lists){
+  const via=rows.cart||[]
+  if(!rows.length||!via.length)continue
+  n++;cart+=via[0].cost;cheap+=Math.min(rows[0].cost,via[0].cost)
+  for(const r of rows){
+   const v=r.twin
+   if(v){const s=same.get(r.store)||{store:r.store,n:0,own:0,cart:0};s.n++;s.own+=r.cost;s.cart+=v.cost;same.set(r.store,s)}
+  }
+ }
+ return {n,cart,cheap,over:cheap?cart/cheap-1:0,same:[...same.values()].filter(s=>s.n>=8).map(s=>({...s,over:s.cart/s.own-1})).sort((a,b)=>b.n-a.n)}
 }
 // Two stores side by side, on the items both have.
 function storePair(lists,a,b){
@@ -1916,7 +1931,28 @@ function topRows(item){
   const cost=evenPrice(unitInfoFor(x),x.price,need)
   if(cost)found.push({x,store:x.store,cost})
  }
- return headToHead(found)
+ const rows=headToHead(found)
+ rows.cart=cartPrices(item,need,found,rows)
+ return rows
+}
+// Instacart's lowest price for an item at each store, including stores whose own price is used above.
+function cartPrices(item,need,found,rows){
+ if(!instacart||!prefs.instacart||!rows.length)return []
+ const kind=commonType(found.map(r=>r.x)),list=found.filter(r=>r.x.ref?.instacart)
+ for(const [store,name,cents,sold,at] of instacart.also||[]){
+  const [aisle,type]=at.split('|')
+  if(type!==kind||prefs.skip.includes(store)||!within(store,true)||!item.must.test(name)||item.not?.test(name))continue
+  const x={store,name,price:cents,aisle,type,...(sold&&{sold:sold===1?'lb':'each'}),ref:{instacart:true,at:instacart.at,area:instacart.city+', '+instacart.province}}
+  const cost=evenPrice(unitInfoFor(x),x.price,need)
+  if(cost)list.push({x,store,cost})
+ }
+ const best=headToHead(list).filter(r=>r.cost>=rows[0].cost*.7).map(r=>({...r,over:r.cost/rows[0].cost-1}))
+ // The very same product at a store's own price and on Instacart. A sale would not be a fair match.
+ for(const r of rows)if(!r.x.ref?.instacart&&!isDeal(r.x)){
+  const brands=brandsIn(r.x.name),twin=list.filter(v=>v.store===r.store&&brandsIn(v.x.name).some(b=>brands.includes(b))&&sameProduct(r.x.name,v.x.name)&&agrees(sizeOf(r.x)||{},sizeOf(v.x)||{})).sort((a,b)=>a.cost-b.cost)[0]
+  if(twin)r.twin=twin
+ }
+ return best
 }
 
 // Worked out a few items at a time, so the page stays quick to scroll and type in.
@@ -1960,6 +1996,13 @@ function drawTop(){
   b.append(el('span','',s.store),el('b','',percent(s.over)),bar,el('small','',money(s.total)+(viaInstacart(s.store)?' · mostly Instacart prices':'')))
   return b
  }),...(ranked.length>6&&shown.length<ranked.length?[act('Show all '+ranked.length+' stores',()=>{topAll=true;drawTop()},'tiny')]:[]),...(left.length?[el('small','','Not ranked, too few of these items: '+left.join(', ')+'.')]:[]))
+ const cart=cartTotals(lists),more=n=>Math.abs(n)<.005?'the same':Math.round(Math.abs(n)*100)+'% '+(n>0?'more':'less')
+ $('topCart').hidden=cart.n<10||!!topA
+ if(!$('topCart').hidden){
+  const title=el('b','','Instacart costs '+more(cart.over)+(cart.over<.005?' as':' than')+' the cheapest price');title.insertAdjacentHTML('afterbegin',instacartMark)
+  $('topCart').replaceChildren(title,el('small','',cart.n+' items at their cheapest Instacart store come to '+money(cart.cart)+', against '+money(cart.cheap)+' at the cheapest price found anywhere. Delivery, service fees and tips are extra.'),
+   ...cart.same.map(s=>{const l=el('div','topSame');l.append(el('span','',s.store+' on Instacart'),el('b','',(s.over<0?'−':'+')+Math.abs(Math.round(s.over*100))+'%'),el('small','',money(s.cart)+' against '+money(s.own)+' at the store’s own prices, '+s.n+' matching items'));return l}))
+ }
  let rows=lists.map((r,i)=>({t:topItems[i],r})).filter(({r})=>r.length>1)
  if(pair)rows=rows.filter(({r})=>[topA,topB].every(n=>r.some(x=>x.store===n)))
  const axis=el('div','topAxis');axis.setAttribute('aria-hidden','true');axis.append(...['Cheapest','+50%','+100% or more'].map(t=>el('span','',t)))
@@ -1979,13 +2022,18 @@ function topLine(t,rows){
  line.append(...rows.filter(r=>r!==a&&r!==b).reverse().map(r=>dot(r,!topA&&r===low?'low':'')),...(a?[dot(a,'a')]:[]),...(b?[dot(b,'b')]:[]))
  const ends=el('span','topEnds'),said=(r,cls)=>{const s=el('span',cls);if(cls)s.append(el('i'));s.append(r.store+' ',el('b','',money(r.cost)));return s}
  ends.append(...(a&&b?[said(a,'a'),said(b,'b')]:a&&a!==low?[said(low,''),said(a,'a')]:[said(low,a?'a':'low'),said(high,'')]))
- head.append(line,ends);box.append(head)
+ head.append(line,ends)
+ const cart=rows.cart?.[0]
+ if(cart&&!topA){const s=el('small','topVia','Instacart from '+money(cart.cost)+' at '+cart.store+(cart.over<.005?', the cheapest':', '+percent(cart.over)));s.insertAdjacentHTML('afterbegin',instacartMark);head.append(s)}
+ box.append(head)
  if(open){
   const list=el('div','shops')
   for(const r of rows){
    const l=el('div','line row'),text=el('div','grow'),cost=el('div','topCost')
    text.append(el('b','',r.store),fromBadge(r.x),el('span','name',r.x.name))
    if(Math.abs(r.cost-r.x.price)>1&&!(r.x.sold==='lb'))text.append(el('small','',money(r.x.price)+(packLabel(r.x)?' for '+packLabel(r.x):'')))
+   const via=r.twin
+   if(via)text.append(el('small','','Same item on Instacart '+money(via.cost)+(Math.abs(via.cost-r.cost)<1?', the same':', '+(via.cost>r.cost?'+':'−')+Math.abs(Math.round((via.cost/r.cost-1)*100))+'%')))
    cost.append(el('b','',money(r.cost)),el('small','',percent(r.over)));l.append(photoBox(r.x),text,cost);list.append(l)
   }
   const size=t.amount==='/lb'||t.amount==='1 ct'?null:sizeOf({name:t.amount,price:1}),pct=/ (\d%)|, (\d%)/.exec(t.name),item={want:t.want,size,...(pct&&{flavour:pct[1]||pct[2]})},on=basketLine(item)

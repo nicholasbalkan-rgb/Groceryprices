@@ -296,3 +296,5 @@ python3 backend/import_instacart.py part1.xlsx part2.xlsx
 
 The home screen compares 30 everyday items across every store in the chosen area. `topItems` in `index.html` lists each item with its search, amount, and the words it must and must not contain. Each store's lowest matching price counts, packs of nearly the same size are evened out to one amount, and prices far from the usual are left out as a different product. Stores are ranked by the total for the items all of them have, and a store missing too many is named but not ranked. `test/top.mjs` covers the sums.
 
+The section also shows what Instacart adds. The first figure buys each item at its cheapest Instacart store and compares that with the cheapest price anywhere. The others compare the same brand and size at one store, on Instacart and at the store's own price. Where the app uses a store's own prices, `import_instacart.py` keeps Instacart's prices for just these items under `also`, chosen by `backend/compared-items.mjs`.
+

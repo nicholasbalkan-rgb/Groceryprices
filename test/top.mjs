@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
-const page=runInNewContext(html.slice(html.indexOf('// Top 30 start.'),html.indexOf('// Top 30 end.'))+';({items:topItems,headToHead,basketTotals,storePair,evenPrice})')
+const page=runInNewContext(html.slice(html.indexOf('// Top 30 start.'),html.indexOf('// Top 30 end.'))+';({items:topItems,headToHead,basketTotals,cartTotals,storePair,evenPrice})')
 const row=(store,cost)=>({store,cost})
 
 test('the home screen compares thirty different items',()=>{
@@ -28,6 +28,12 @@ test('stores are ranked on one basket that all of them have',()=>{
  assert.equal(page.basketTotals([]).stores.length,0)
  const pair=page.storePair(lists,'A','B')
  assert.deepEqual([pair.n,pair.one,pair.two],[3,700,810])
+})
+test('Instacart is compared with the cheapest price and with the same store',()=>{
+ const lists=Array.from({length:8},()=>Object.assign(page.headToHead([{...row('A',400),twin:row('A',440)},row('B',500)]),{cart:[row('A',440),row('C',600)]}))
+ const out=page.cartTotals([...lists,page.headToHead([row('A',100)])])
+ assert.deepEqual([out.n,out.cart,out.cheap,Math.round(out.over*100)],[8,3520,3200,10])
+ assert.deepEqual([...out.same].map(s=>[s.store,s.n,Math.round(s.over*100)]),[['A',8,10]])
 })
 test('near sizes are evened out and far ones are left out',()=>{
  const need={unit:'g',one:675,packs:1}

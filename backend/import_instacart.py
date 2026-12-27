@@ -175,14 +175,13 @@ def main(paths):
     superstore = {s["city"] for s in json.loads((ROOT / "superstore-prices.json").read_text())["stores"]}
     for short, rows in cities.items():
         city, province = CITIES[short]
-        stores, products, photos, dropped = [], {}, {}, collections.Counter()
+        stores, products, photos, dropped, skipped = [], {}, {}, collections.Counter(), []
         for x in rows:
+            own = None
             if x["store"] == "Real Canadian Superstore" and city in superstore:
-                dropped["Superstore has its own shelf prices here"] += 1
-                continue
+                own = "Superstore has its own shelf prices here"
             if x["store"] == "T&T Supermarket" and tnt:
-                dropped["T&T has its own prices"] += 1
-                continue
+                own = "T&T has its own prices"
             size, pound = sold_as(x, packs[x["id"]])
             name = full_name((x["Brand"] or "").strip(), re.sub(r"\s+", " ", x["Name"]).strip())
             name = (name[0].upper() + name[1:])[:200]
@@ -190,12 +189,15 @@ def main(paths):
             if size and not said.endswith(re.sub(r"\s", "", size.lower())):
                 name += f", {size}"
             if x["store"] == "Walmart" and plain(name) in walmart:
-                dropped["Walmart's own price is listed"] += 1
+                own = "Walmart's own price is listed"
+            price, was = cents(pound or x["Price (CAD)"]), None if pound else cents(x["Full price"]) if x["Full price"] else None
+            sold = 1 if pound else 2 if "about" in (x["Unit price"] or "").lower() else 0
+            if own:
+                dropped[own] += 1
+                skipped.append([x["store"], name, x["Collection"], price, sold])
                 continue
             if x["store"] not in stores:
                 stores.append(x["store"])
-            price, was = cents(pound or x["Price (CAD)"]), None if pound else cents(x["Full price"]) if x["Full price"] else None
-            sold = 1 if pound else 2 if "about" in (x["Unit price"] or "").lower() else 0
             p = products.setdefault((x["id"], name, sold), {"name": name, "id": x["id"], "sold": sold, "dept": x["Collection"], "prices": []})
             p["prices"] += [stores.index(x["store"]), [price, was] if was and was > price else price]
             if (x["Photo URL"] or "").startswith(PHOTOS):
@@ -225,7 +227,9 @@ def main(paths):
         for store, prices in now.items():
             record_history({"rows": before[store]} if before[store] else None, {"city": city, "province": province, "at": at, "rows": prices}, f"{store} (Instacart)")
         pack = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
-        head = {"instacart": 1, "city": city, "province": province, "at": at, "stores": stores, "kinds": kinds}
+        # What Instacart asks where the store's own price is used, for the comparison on the home screen.
+        also = json.loads(subprocess.run(["node", str(HERE / "compared-items.mjs")], input=json.dumps(skipped), capture_output=True, text=True, check=True).stdout)
+        head = {"instacart": 1, "city": city, "province": province, "at": at, "stores": stores, "kinds": kinds, "also": also}
         path.write_text(pack(head)[:-1] + ',"rows":[\n' + ",\n".join(map(pack, out)) + "\n]}\n")
         kept = {r[1] for r in out}
         (ROOT / f"instacart-{city.lower()}-photos.json").write_text("{\n" + ",\n".join(f"{pack(k)}:{pack(v)}" for k, v in sorted(photos.items()) if k in kept) + "\n}\n")
