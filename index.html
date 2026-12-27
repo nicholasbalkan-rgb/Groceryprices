@@ -41,6 +41,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 #ranking .row{flex-wrap:nowrap;margin:0}#ranking .stepper{padding:0}
 #back{font-size:15px;padding:9px 14px;border-radius:18px;color:#115742;border-color:#115742}
 #addForm{display:flex;gap:8px;margin-bottom:10px}#addItem{flex:1;min-width:0;font-size:17px;padding:12px 16px;border-radius:24px;border-color:#85b1a3}#addForm button{border-radius:24px;padding:10px 20px}
+#found{margin:0 0 14px}#found[hidden]{display:none}#found>b{display:block;margin:4px 0 6px}#found .option{width:100%;margin-bottom:6px}.pack{display:block!important;width:fit-content;font-size:13px;font-weight:700;color:#174d3f;background:#eaf1e6;border-radius:6px;padding:1px 7px;margin:2px 0}.card .pack{align-self:flex-start}
 #ask{background:#f1f6ed;border-radius:14px;padding:12px;margin:6px 0 12px}#askSizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#askSizes button{border-radius:20px;padding:10px 15px}
 #mine h2{margin:6px 0}#saved .tiny{margin-top:6px}
 .unsure{color:#8a5a12!important}
@@ -99,6 +100,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <form id=addForm><input type=text id=addItem maxlength=600 placeholder="What do you need?" autocomplete=off enterkeyhint=done aria-label="Add an item, or several with commas between"><button class=primary>Add</button></form>
 <div class=strip id=addQuick></div>
 <div id=ask hidden><b id=askTitle></b><div id=askSizes></div><div id=askBrand></div></div>
+<div id=found hidden></div>
 <div class=row><h2>My list</h2><button class=tiny onclick="reveal('prefs')">Preferences</button></div>
 <small id=prefSaid></small><small id=fresh role=status>Getting the latest prices…</small><div id=saved></div></section>
 <button id=goShop class=primary type=button hidden><span><b>Where to shop</b><small id=goShopSaid></small></span><b id=savedTotal></b></button>
@@ -1749,7 +1751,7 @@ function lookup(){
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
   const badge=fromBadge(x),el=document.createElement('article')
   el.className='card'
-  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+(price==='Review'?price:priceText(x))+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)&&!(byWeight(x)&&x.sold==='lb')?unitLabel(unitInfoFor(x),x)+' · ':'')+esc(shortDates((x.sold?x.note.replace('check quantity · ',''):x.note).replace('Instacart · ','')))+'</small>'
+  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+(price==='Review'?price:priceText(x))+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=pack>'+esc(soldIn(x))+'</small><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)&&!(byWeight(x)&&x.sold==='lb')?unitLabel(unitInfoFor(x),x)+' · ':'')+esc(shortDates((x.sold?x.note.replace('check quantity · ',''):x.note).replace('Instacart · ','')))+'</small>'
   el.querySelector('.shop').after(badge)
   const amount=amountNote(x)
   if(amount){const tip=document.createElement('small');tip.className='unsure';tip.textContent=amount;el.append(tip)}
@@ -2030,7 +2032,7 @@ function topLine(t,rows){
   const list=el('div','shops')
   for(const r of rows){
    const l=el('div','line row'),text=el('div','grow'),cost=el('div','topCost')
-   text.append(el('b','',r.store),fromBadge(r.x),el('span','name',r.x.name))
+   text.append(el('b','',r.store),fromBadge(r.x),el('span','name',r.x.name),el('small','pack',soldIn(r.x)))
    if(Math.abs(r.cost-r.x.price)>1&&!(r.x.sold==='lb'))text.append(el('small','',money(r.x.price)+(packLabel(r.x)?' for '+packLabel(r.x):'')))
    const via=r.twin
    if(via)text.append(el('small','','Same item on Instacart '+money(via.cost)+(Math.abs(via.cost-r.cost)<1?', the same':', '+(via.cost>r.cost?'+':'−')+Math.abs(Math.round((via.cost/r.cost-1)*100))+'%')))
@@ -2054,7 +2056,38 @@ function pricesChanged(){
  clearTimeout(needTimer)
  if(needs.some(x=>!x.have&&!x.picked))needTimer=setTimeout(renderNeeds,250)
 }
-function closeAsk(){$('ask').hidden=true;$('askSizes').replaceChildren();$('askBrand').replaceChildren()}
+// Products that match what is typed, to choose from. Nothing is chosen until one is tapped.
+let foundTimer,foundMore=false
+function productChoices(want,flavour='',size=null){
+ const groups=new Map()
+ for(const x of flavourAnswers(want,flavour)){
+  // "Coke or Pepsi, 2 L" is a sale, not one product.
+  if(x.away||x.wanted||isDeal(x)&&(saleFamily(x.name)||/ or |\//i.test(x.name))||prefs.skip.includes(x.store)||!within(x.store,x.online||x.ref))continue
+  if(size){const s=sizeOf(x);if(!s||!agrees(s,size))continue}
+  const key=[brandsIn(x.name)[0]||'',...[...new Set(nameWords(x.name))].sort(),soldIn(x)].join('|'),g=groups.get(key)
+  if(!g)groups.set(key,{x,stores:new Set([x.store])});else{g.stores.add(x.store);if(x.price<g.x.price)g.x=x}
+ }
+ return [...groups.values()].sort((a,b)=>b.stores.size-a.stores.size||a.x.price-b.x.price)
+}
+function hideFound(){clearTimeout(foundTimer);$('found').hidden=true;$('found').replaceChildren()}
+function showFound(want,flavour,size){
+ const list=norm(want).length>2?productChoices(want,flavour,size):[]
+ if(!list.length)return hideFound()
+ $('found').replaceChildren(el('b','',$('ask').hidden?'Choose a product':'Or choose an exact product'),...list.slice(0,foundMore?24:6).map(({x,stores})=>{
+  const b=act('',()=>{
+   const item={...x,from:want,strict:true}
+   opened=new Set([lineKey({store:x.store,name:x.name})])
+   setAmount(item,(basketLine(item)?.n||0)+1)
+   closeAsk();$('addItem').value='';keepRecent(want);listChips();say('Added '+x.name+'.')
+  },'option'),text=el('span','grow')
+  text.append(el('span','name',x.name),el('small','pack',soldIn(x)),el('small','','from '+priceText(x)+' at '+x.store+(stores.size>1?' · '+stores.size+' stores':'')))
+  b.append(photoBox(x),text)
+  return b
+ }),...(list.length>6&&!foundMore?[act('More products',()=>{foundMore=true;showFound(want,flavour,size)},'tiny')]:[]))
+ $('found').hidden=false
+ wantPhotos(want);fillPhotos()
+}
+function closeAsk(){hideFound();foundMore=false;$('ask').hidden=true;$('askSizes').replaceChildren();$('askBrand').replaceChildren()}
 function readItem(text){const given=packageMeasure(text);return {given,want:titled(given?text.replace(/\b(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:ml|litres?|liters?|l|kg|g|grams?|lbs?|pack|pk|ct|count)\b/ig,' ').replace(/\s+/g,' ').trim():text)}}
 // Type an item, pick a flavour if it comes in several, then pick a size.
 function askSize(raw){
@@ -2075,7 +2108,7 @@ function askSize(raw){
   wantPhotos(want+(flavour?' '+flavour:''))
   say('Added '+itemName(item)+(size?', '+sizeName(size):'')+'.')
  }
- const chip=(label,go,main)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=go;if(main)b.className='primary';return b}
+ const chip=(label,go)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=go;return b}
  const ask=(title,...chips)=>{$('askTitle').textContent=title;$('askSizes').replaceChildren(...chips);$('ask').hidden=false;brandRow()}
  const brandRow=()=>{
   const only=()=>tick('Only '+(named||brand)+', no other brands',strict,on=>{strict=on})
@@ -2091,8 +2124,9 @@ function askSize(raw){
  const sizeStep=(flavour,back)=>{
   if(given)return add(sizeOf({name:text,price:1}),flavour)
   const sizes=sizesFor(want,flavour)
-  if(!sizes.length)return add(null,flavour)
-  ask('What size of '+itemName({want:want.toLowerCase(),flavour})+'?',chip('Any size',()=>add(null,flavour),true),...sizes.map(s=>chip(sizeName(s),()=>add(s,flavour))),...(back?[chip(kinds?'← Kind':'← Flavour',back)]:[]),chip('Cancel',closeAsk))
+  if(!sizes.length){ask('Add '+itemName({want:want.toLowerCase(),flavour})+'?',chip('Any product',()=>add(null,flavour)),chip('Cancel',closeAsk));return showFound(want,flavour)}
+  ask('What size of '+itemName({want:want.toLowerCase(),flavour})+'?',chip('Any size',()=>add(null,flavour)),...sizes.map(s=>chip(sizeName(s),()=>add(s,flavour))),...(back?[chip(kinds?'← Kind':'← Flavour',back)]:[]),chip('Cancel',closeAsk))
+  showFound(want,flavour)
  }
  // "lays ketchup" already says the flavour.
  const split=splitFlavour(want,flavourGroup(want,brandOf(want)?.type))
@@ -2101,8 +2135,9 @@ function askSize(raw){
  if(!flavours.length)return sizeStep()
  const flavourStep=shown=>{
   const few=flavours.slice(0,shown)
-  ask((kinds?'What kind of ':'What flavour of ')+want.toLowerCase()+'?',chip(kinds?'Any kind':'Any flavour',()=>sizeStep('',()=>flavourStep(shown)),true),...few.map(f=>chip(f,()=>sizeStep(f,()=>flavourStep(shown)))),
+  ask((kinds?'What kind of ':'What flavour of ')+want.toLowerCase()+'?',chip(kinds?'Any kind':'Any flavour',()=>sizeStep('',()=>flavourStep(shown))),...few.map(f=>chip(f,()=>sizeStep(f,()=>flavourStep(shown)))),
    ...(flavours.length>shown?[chip(kinds?'More kinds':'More flavours',()=>flavourStep(99))]:[]),chip('Cancel',closeAsk))
+  showFound(want,'',given&&sizeOf({name:text,price:1}))
  }
  flavourStep(10)
 }
@@ -2125,7 +2160,11 @@ $('addItem').onpaste=e=>{
  if(parts.length>1){e.preventDefault();addMany(parts)}
 }
 $('addForm').onsubmit=e=>{e.preventDefault();const parts=splitItems($('addItem').value);if(parts.length>1)addMany(parts);else if(parts.length)askSize(parts[0].slice(0,60));else $('addItem').focus()}
-$('addItem').oninput=()=>{closeAsk();listChips()}
+$('addItem').oninput=()=>{
+ closeAsk();listChips()
+ const parts=splitItems($('addItem').value)
+ if(parts.length===1)foundTimer=setTimeout(()=>{const text=parts[0].slice(0,60),{want,given}=readItem(text);showFound(want,'',given&&sizeOf({name:text,price:1}))},300)
+}
 // "See options" lets one product take the place of a general item.
 let swapping=null
 function seeOptions(item){swapping=item;which=-1;queryFor(item.want);say('Tap + Add on the '+itemName({...item,want:item.want.toLowerCase()})+' you want.')}
@@ -2217,6 +2256,8 @@ const loud=/^(?:the|and|with|of|in|or|original|classic|regular|fresh|natural|val
 const nameWords=name=>tokens(withoutBrand(String(name).split(/\s-\s(?=[A-Z][\w-]+(?:,| and |$))/)[0].replace(sizeWords,' '))).filter(w=>!loud.test(w))
 // The same product at another store, under a slightly different name.
 function sameProduct(a,b){
+ const bone=n=>/\bboneless\b/i.test(n)?1:/\bbone[ -]?in\b/i.test(n)?2:0
+ if(bone(a)&&bone(b)&&bone(a)!==bone(b))return false
  const x=nameWords(a),y=new Set(nameWords(b)),brands=brandsIn(a)
  if(brands.length&&!brandsIn(b).some(z=>brands.includes(z)))return false
  return x.length?x.filter(w=>y.has(w)).length>=Math.max(1,Math.ceil(Math.min(x.length,Math.max(y.size,2))*.7)):true
@@ -2383,6 +2424,8 @@ $('untick').onclick=()=>{for(const l of basket)delete l.got;saveBasket()}
 $('goShop').onclick=()=>{$('feedback').textContent='';go('trip');scrollTo(0,0)}
 const priceDay=x=>new Date(x.ref.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})
 const packLabel=x=>{const s=sizeOf(x),span=!s&&sizeSpans(x.name)[0];return s?sizeName(s):span?(span[1]>span[0]?sizeName({unit:span[2],one:span[0],packs:1})+' to ':'')+sizeName({unit:span[2],one:span[1],packs:1}):''}
+// What one price buys, in words, for every product shown.
+const soldIn=x=>byWeight(x)&&x.sold!=='each'&&!sizeOf(x)?'Sold by weight':packLabel(x)||(x.sold==='each'?'Each':'Size not listed')
 // Whose price it is: Instacart's for that store, the store's own, or a flyer deal.
 const instacartMark='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0b8a34" d="M15.629 9.619c1.421 1.429 2.58 3.766 1.917 5.152-1.778 3.715-15.04 10.226-16.169 9.1C.252 22.746 6.768 9.476 10.481 7.697c1.388-.66 3.724.51 5.152 1.92l-.005.014v-.012zm7.028-1.566c-.231-.855-.821-1.717-1.7-1.82-1.61-.186-4.151 2.663-3.971 3.339.181.69 3.766 1.875 5.1.915.691-.494.781-1.56.556-2.414l.015-.02zM17.666.158c1.198.324 2.407 1.148 2.551 2.382.261 2.259-3.732 5.819-4.68 5.564-.948-.251-2.618-5.284-1.269-7.162.695-.972 2.201-1.106 3.399-.788v.004h-.001z"/></svg>'
 const priceFrom=x=>x.ref?.instacart?'Instacart':x.ref?.nearby?'Shopper report':isDeal(x)?'Flyer':'Store price'
@@ -2407,7 +2450,7 @@ function itemCard(line,shown,pick){
   for(const r of rows.slice(0,8)){
    const b=act('',more,'banner'+(r===best?' low':'')+(r.skip||!r.cost?' faint':''))
    b.append(el('b','',money(r.cost||r.x.price)+(r.unsure?'*':'')),el('span','',r.store),fromBadge(r.x))
-   if((!info.size||r.other)&&(r.loose||packLabel(r.x)))b.append(el('span','',r.loose?'per '+(need?.lb?'lb':sizeName(need)):packLabel(r.x)))
+   b.append(el('span','',r.loose?'per '+(need?.lb?'lb':sizeName(need)):soldIn(r.x)))
    if(r.x.next)b.append(el('span','','Starts '+r.x.next))
    if(r.x.away)b.append(el('span','','BC price'))
    strip.append(b)
@@ -2423,7 +2466,7 @@ function itemCard(line,shown,pick){
   const more=el('div','shops')
   for(const r of rows){
    const l=el('div','line row'),t=el('div','grow')
-   t.append(el('b','',r.store),fromBadge(r.x),el('span','name',r.x.name),el('small',r.unsure?'unsure':'',rowNote(r)))
+   t.append(el('b','',r.store),fromBadge(r.x),el('span','name',r.x.name),el('small','pack',soldIn(r.x)),el('small',r.unsure?'unsure':'',rowNote(r)))
    const graph=trendLink(r.x);if(graph)t.append(graph)
    l.append(photoBox(r.x),t,el('b','',money(r.cost||r.x.price)))
    more.append(l)
