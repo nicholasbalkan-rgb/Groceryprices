@@ -267,3 +267,17 @@ The map uses Leaflet (`vendor/`) with OpenStreetMap tiles, loaded when the map i
 - At startup the page waits for every price source, up to 7 seconds, then builds the catalogue once (`settle`). Later sources rebuild it as they arrive.
 - `sw.js` keeps the last copy of the page and prices for poor signal. The network always comes first.
 - **More > Import prices** accepts a Market List export, or JSON Lines from a Superstore scraper that the shopper runs themselves. The files stay on their device. This project does not run that scraper, because the store's site refuses automated requests.
+
+## Instacart
+
+`instacart-calgary.json` and `instacart-vancouver.json` hold Instacart's prices for about 30 stores, from workbooks a shopper collected. The app loads the file for the province in use. To replace them:
+
+```
+python3 backend/import_instacart.py part1.xlsx part2.xlsx
+```
+
+- Instacart sets these prices per store. Some match the shelf (No Frills, FreshCo) and some are higher (about 11% at Safeway and Superstore, 5% at Walmart), so every one carries an Instacart badge. Preferences can turn them all off.
+- Where the store's own price is known it is used instead: all of Calgary Superstore, and matching Walmart products.
+- Instacart lists a 24-pack as "355 ml". The importer works out the pack from the unit prices at every store. When it cannot tell, the size is left out rather than guessed.
+- The workbooks give no collection date, so the date is the day the workbook was made.
+- The Instacart mark comes from Simple Icons (CC0). It belongs to Instacart, which does not sponsor or endorse this app.

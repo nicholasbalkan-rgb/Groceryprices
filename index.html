@@ -49,7 +49,7 @@ nav{position:fixed;inset:auto 0 0;z-index:9;display:flex;background:#fff;border-
 .need{border:1px solid #e1e8df;border-radius:14px;padding:12px;margin:10px 0;background:#fff}.need.done{background:#f1f6ed}.needFor{display:flex;justify-content:space-between;align-items:center;gap:8px}.needRow{display:flex;gap:12px;align-items:center;margin:10px 0}.needRow .cost{display:block;font-size:19px}.needRow .name{display:block;font-size:14px;overflow-wrap:anywhere}.need small{display:block}.need .bar{margin:0}.need .bar{gap:6px}.need .bar button{flex:1 1 auto;padding:10px 8px;font-size:14px;border-radius:20px}
 .needMore{display:grid;gap:8px;margin-top:10px}.option{display:flex;gap:10px;align-items:center;text-align:left;font-weight:400;border-radius:12px;padding:8px;white-space:normal;min-width:0}.option .grow{min-width:0;overflow-wrap:anywhere}#addAll{width:100%;border-radius:22px}
 .item{border:1px solid #e1e8df;border-radius:14px;padding:12px;margin:10px 0;background:#fff;min-width:0}#saved .item .stepper{align-self:flex-start}.item small,.shops small{display:block}
-.prices{margin-top:10px!important}.prices .banner{display:grid;gap:1px;text-align:left;border-radius:12px;padding:8px 12px;border-color:#dbe1d7;color:#183e35;font-weight:400}.prices .banner b{font-size:16px}.prices .banner span{font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis}.prices .low{background:#e4f3cc;border-color:#7ea64a}.prices .faint{opacity:.62;border-style:dashed}
+.prices{margin-top:10px!important}.prices .banner{display:grid;gap:1px;text-align:left;border-radius:12px;padding:8px 12px;border-color:#dbe1d7;color:#183e35;font-weight:400}.prices .banner b{font-size:16px}.prices .banner span{font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis}.prices .banner .from,.from{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#50655d;max-width:none}.from.via{color:#0b5d2a}.from svg{width:13px;height:13px;flex:none}.prices .low{background:#e4f3cc;border-color:#7ea64a}.prices .faint{opacity:.62;border-style:dashed}
 .switches{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px}.switches .tiny{margin:0!important}.switches .tiny:nth-last-child(2){margin-left:auto!important}.remove{color:#9b2c1f;border-color:#e3c3bd}.undo{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1f6ed;border-radius:14px;padding:8px 12px;margin:10px 0;overflow-wrap:anywhere}.undo .tiny{margin:0!important;flex:none}.switch{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px}.switch input{flex:none;width:19px;height:19px;margin:0;accent-color:#115742}
 .shops{border-top:1px solid #e1e8df;margin-top:8px}.shops .row,#tripBody .row{flex-wrap:nowrap}.shops .grow,#tripBody .grow{min-width:0}.shops .name{display:block;font-size:14px;overflow-wrap:anywhere}.shops>label{display:block;margin:10px 0}.prefLine{display:flex;justify-content:space-between;align-items:center;gap:10px}.prefLine button{flex:none}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.choice button{border-radius:14px;padding:12px 8px}.choice small{display:block;font-weight:400;color:inherit}.choice .on,.storeRow.on{background:#e4f3cc;border-color:#115742;color:#103e33}.tripHead{background:#f1f6ed;border-radius:14px;padding:12px;margin-bottom:8px}.tripHead .cost{font-size:22px;margin-right:10px}.tripHead small{display:block}
@@ -122,7 +122,7 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <section id=prefs tabindex=-1><h2>Shopping preferences</h2><p class=sub>These apply to your list, recipes and Browse. You can switch any of them off for a single item.</p>
 <h3>Food</h3><div id=prefDiets class=ticks></div><small>We go by the words in each product name. If a label is not mentioned, the item is left out. For an allergy, always check the package.</small>
 <h3>Brands</h3><label class=switch><input type=checkbox id=prefLoyal> When I pick a product in Browse, only accept that brand</label><small>Typing a brand, such as Lay’s, always starts with that brand only.</small>
-<h3>Stores</h3><div><label class=switch><input id=loyal type=checkbox> Scene+ member</label><label class=switch><input id=online type=checkbox checked> Include Walmart Canada online</label><label class=switch><input type=checkbox id=prefShipped> Include stores that only ship (Healthy Planet, Well.ca)</label><label class=switch><input type=checkbox id=prefBc> In Alberta, estimate with BC prices for Superstore, Save-On and others when there is no local price</label></div><details><summary>Stores to compare</summary><div id=prefStores class=ticks></div></details></section>
+<h3>Stores</h3><div><label class=switch><input id=loyal type=checkbox> Scene+ member</label><label class=switch><input id=online type=checkbox checked> Include Walmart Canada online</label><label class=switch><input type=checkbox id=prefShipped> Include stores that only ship (Healthy Planet, Well.ca)</label><label class=switch><input type=checkbox id=prefInstacart> Include Instacart prices (some stores charge more there than in the store)</label><label class=switch><input type=checkbox id=prefBc> In Alberta, estimate with BC prices for Superstore, Save-On and others when there is no local price</label></div><details><summary>Stores to compare</summary><div id=prefStores class=ticks></div></details></section>
 <section id=nearSection><h2>Stores near you</h2>
 <form class=bar id=locform><input class=grow id=postcode maxlength=7 autocomplete=postal-code autocapitalize=characters placeholder="Postal code, e.g. T2G" aria-label="Postal code, first three characters are enough"><button id=getarea class=primary>Find stores</button><button type=button id=gps>Use my location</button></form>
 <small id=distance>The first three characters are enough. For Alberta and BC they stay on this device.</small>
@@ -669,7 +669,7 @@ function keepPhotos(list){
   if(!photos.has(name))photos.set(name,x.photo)
  }
 }
-const photoOf=x=>photos.get(norm(x.store)+'|'+norm(x.name))||photos.get(norm(x.name))
+const photoOf=x=>x.ref?.instacart&&instacartPics[x.ref.sku]?instacartPhotos+instacartPics[x.ref.sku]:photos.get(norm(x.store)+'|'+norm(x.name))||photos.get(norm(x.name))
 // The product a photo box stands for: a search result, or a line on the list.
 const pictured=box=>box.item||results[+box.dataset.i]
 function fillPhotos(found=[]){
@@ -774,6 +774,101 @@ async function loadSuperstore(){
   superstorePrices=rows
   showPrices()
  }catch{$('sharedStatus').textContent='Superstore prices unavailable. Other sources still work.'}
+}
+// Instacart's prices for about 30 stores. The shopper collected them, and backend/import_instacart.py converts them.
+// There are over 200,000, so products join the catalogue only when a search or a list needs them.
+const instacartPhotos='https://d2lnr5mha7bycj.cloudfront.net/product-image/file/large_'
+let instacart=null,instacartFor='',instacartPics={}
+async function loadInstacart(){
+ const city=inBC(market)?'vancouver':'calgary'
+ if(!prefs.instacart||instacartFor===city)return
+ instacartFor=city;instacart=null
+ const get=async file=>{
+  const r=await fetch('https://raw.githubusercontent.com/nicholasbalkan-rgb/Groceryprices/main/'+file,{credentials:'omit',signal:AbortSignal.timeout(40000)})
+  if(!r.ok)throw Error()
+  return r.json()
+ }
+ try{
+  const data=await get('instacart-'+city+'.json')
+  if(data.instacart!==1||!Number.isFinite(Date.parse(data.at))||![data.stores,data.kinds,data.rows].every(Array.isArray))throw Error()
+  const words=[],count=new Map(),sizes=new Map(data.stores.map(s=>[s,0]))
+  // Short turns keep the page responding.
+  for(let i=0,turn=performance.now();i<data.rows.length;i++){
+   const r=data.rows[i],own=new Set(tokens(r[0]))
+   words.push(' '+[...own].join(' ')+' ')
+   for(const w of own)count.set(w,(count.get(w)||0)+1)
+   for(let j=4;j<r.length;j+=2)sizes.set(data.stores[r[j]],sizes.get(data.stores[r[j]])+1)
+   if(performance.now()-turn>20){await new Promise(r=>setTimeout(r));turn=performance.now()}
+  }
+  if(instacartFor!==city)return
+  instacart={...data,words,count,sizes,joined:new Set(),asked:new Set()}
+  joinInstacart();pricesChanged();drawPrefs();lookupSoon()
+  get('instacart-'+city+'-photos.json').then(pics=>{if(instacartFor===city){instacartPics=pics;fillPhotos()}}).catch(()=>{})
+ }catch{if(instacartFor===city)instacartFor='';$('sharedStatus').textContent='Instacart prices unavailable. Other sources still work.'}
+}
+// Every rebuild starts a fresh catalogue, so nothing from Instacart is in it yet.
+function joinInstacart(){
+ if(!instacart)return
+ instacart.joined.clear();instacart.asked.clear()
+ for(const [w,n] of instacart.count){
+  // A word on one or two labels is often a typo, and would stop "che" from finding cheese.
+  if(n>2)vocabulary.add(w)
+  wordCount.set(w,(wordCount.get(w)||0)+n)
+ }
+ for(const [s,n] of instacart.sizes)hasShelf.set(s,(hasShelf.get(s)||0)+n)
+ const chain=$('chain').value
+ $('chain').innerHTML=options(uniq(['All stores',...[...$('chain').options].slice(1).map(o=>o.value).concat(instacart.stores).sort()]),chain)
+}
+function instacartRows(data,row){
+ const [name,sku,kind,sold]=row,out=[]
+ for(let i=4;i<row.length;i+=2){
+  const [current,was]=[row[i+1]].flat()
+  out.push({store:data.stores[row[i]],name,sku,current,regular:was||null,at:data.at,area:data.city+', '+data.province,kind:data.kinds[kind],instacart:true,...(sold&&{sold:sold===1?'lb':'each'})})
+ }
+ return out
+}
+// Which products could answer these words. It may bring in too many, never too few: the search itself decides.
+function instacartHits(data,{texts=[],types=[],store='',aisle=''}){
+ const hits=new Set(),kinds=new Set(data.kinds.map((k,i)=>types.includes(k.split('|')[1])||aisle&&k.startsWith(aisle+'|')?i:-1)),at=data.stores.indexOf(store)
+ const asks=texts.map(t=>[...new Set(tokens(t))].map(w=>w.length<4?' '+w+' ':' '+w)).filter(a=>a.length)
+ for(let i=0;i<data.rows.length;i++){
+  const r=data.rows[i],w=data.words[i]
+  let fit=kinds.has(r[2])||asks.some(a=>a.every(t=>w.includes(t)))
+  if(!fit&&at>=0)for(let j=4;j<r.length&&!fit;j+=2)fit=r[j]===at
+  if(fit)hits.add(i)
+ }
+ return hits
+}
+function bringIn(spoken,more={}){
+ if(!instacart||!prefs.instacart||holding)return
+ const key=spoken+JSON.stringify(more)
+ if(instacart.asked.has(key))return
+ instacart.asked.add(key)
+ const texts=[],types=[...(more.types||[])]
+ const want=text=>{
+  const q=norm(text).replace(/^(?:frozen|canned) | (?:frozen|canned)$/g,'')
+  if(!q)return
+  if(wholeType.has(q)){types.push(wholeType.get(q));return}
+  texts.push(q,...(otherWords(text,true)?.to||[]).map(norm))
+  types.push(...(stapleFor(text)?.types||[]))
+ }
+ const text=readQuery(spoken).text
+ want(text);const fixed=fixSpelling(text);if(fixed)want(fixed)
+ let hits=instacartHits(instacart,{...more,texts,types})
+ // A long search that matches nothing drops its first words, then its last.
+ const words=norm(text).split(' ')
+ for(let n=words.length-1;!hits.size&&n>0;n--)hits=instacartHits(instacart,{texts:[words.slice(-n).join(' '),words.slice(0,n).join(' ')]})
+ for(const i of hits){
+  if(instacart.joined.has(i))continue
+  instacart.joined.add(i)
+  const row=instacart.rows[i],[aisle,type]=instacart.kinds[row[2]].split('|')
+  const listed=instacartRows(instacart,row)
+  for(const ref of listed){
+   const first=normOnce(ref.name),note='Instacart · '+ref.area+' · '+ref.at.slice(0,10)
+   const x={ref,store:ref.store,name:ref.name,price:ref.current,regular:ref.regular,note,first,text:first+' '+normOnce(ref.store)+' '+normOnce(note),aisle,type,...(ref.sold&&{sold:ref.sold})}
+   indexProduct(x);catalog.push(x)
+  }
+ }
 }
 // Flyers from every saved Alberta and BC city, gathered by backend/refresh-flyers.mjs.
 let regional=null,regionalLoad=null
@@ -1030,6 +1125,7 @@ $('cheapest').ontoggle=()=>{if($('cheapest').open)rank()}
 for(const id of ['private','loyal','online'])$(id).onchange=update
 $('planCheap').onclick=()=>setPrefs({plan:'cheap'});$('planOne').onclick=()=>setPrefs({plan:'one'})
 $('prefLoyal').onchange=e=>setPrefs({loyal:e.target.checked});$('prefShipped').onchange=e=>setPrefs({shipped:e.target.checked});$('prefBc').onchange=e=>setPrefs({bc:e.target.checked})
+$('prefInstacart').onchange=e=>{prefs.instacart=e.target.checked;instacart=null;instacartFor='';refSources=[];showPrices();setPrefs({});loadInstacart()}
 $('search').oninput=browse;$('filter').onchange=browse
 $('load').onchange=async e=>{
  try{const m=JSON.parse(await e.target.files[0].text())
@@ -1125,9 +1221,9 @@ function trendOf(x){
   }
  }
  const lines=new Map()
- for(const y of bySku.get(skuKey(ref))||[]){
+ for(const y of ref.instacart?[ref]:bySku.get(skuKey(ref))||[]){
   if((y.sold||'')!==(ref.sold||''))continue
-  lines.set(y.area,pastPrices(lines.get(y.area)||[],checkedPoints(priceHistory.sources[y.store+'|'+y.area],y.sku,y.at,y.current),y.past||[],[[y.at,y.current]]))
+  lines.set(y.area,pastPrices(lines.get(y.area)||[],checkedPoints(priceHistory.sources[y.store+(y.instacart?' (Instacart)':'')+'|'+y.area],y.sku,y.at,y.current),y.past||[],[[y.at,y.current]]))
  }
  // The branch on screen comes first and keeps the first colour.
  return [...lines].map(([area,points])=>({area,points})).sort((a,b)=>Number(b.area===ref.area)-Number(a.area===ref.area)||b.points.length-a.points.length).slice(0,3)
@@ -1189,6 +1285,8 @@ function rebuild(){
  const uniqs=new Set()
  catalog=[]
  function add(x){
+  // The flyers and the shelf prices spell this one differently.
+  if(x.store==='PriceSmart foods')x.store='PriceSmart Foods'
   const key=JSON.stringify([x.store,x.name,x.price,x.note])
   if(uniqs.has(key))return
   uniqs.add(key)
@@ -1242,6 +1340,7 @@ function rebuild(){
  vocabulary=new Set(catalog.flatMap(x=>[...x.keys]))
  wordCount=new Map()
  for(const x of catalog)for(const w of x.words)wordCount.set(w,(wordCount.get(w)||0)+1)
+ joinInstacart()
  pricesChanged()
  listChips()
  $('quick').innerHTML=popular.map(x=>'<button class=tiny onclick="queryFor(this.textContent)">'+x+'</button>').join('')
@@ -1554,6 +1653,8 @@ let dietsOff=null
 function lookup(){
  const q=norm($('find').value),terms=tokens(q)
  const chain=$('chain').value
+ if(q.length>2)bringIn($('find').value.trim())
+ else if(aisle||chain&&chain!=='All stores')bringIn('',type?{types:[type]}:aisle?{aisle}:{store:chain})
  const available=catalog.filter(x=>!excluded.has(x.store)&&within(x.store,x.online||x.ref)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked)&&(!x.ready||x.kind!=='store'||!$('private').checked)&&(!chain||chain==='All stores'||chain===x.store)&&(!$('priceKind').value||($('priceKind').value==='regular')===!!(x.ref||x.online)))
  const {matched,exactKind,also,texts,instead,relaxed}=searchCatalog($('find').value.trim(),available,true)
  shopChips()
@@ -1606,9 +1707,10 @@ function lookup(){
   const d=near.get(storeKey(x.store))
   const where=d&&!x.online&&(!x.ref||x.ref.flyer)?' · '+kmText(d.km):''
   const price=Number.isFinite(x.price)&&x.price>0?money(x.price):'Review'
-  const el=document.createElement('article')
+  const badge=fromBadge(x),el=document.createElement('article')
   el.className='card'
-  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+(price==='Review'?price:priceText(x))+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)&&!(byWeight(x)&&x.sold==='lb')?unitLabel(unitInfoFor(x),x)+' · ':'')+esc(shortDates(x.sold?x.note.replace('check quantity · ',''):x.note))+'</small>'
+  el.innerHTML='<span class=photo data-i='+i+' aria-hidden=true>'+(typeIcon[x.type]||aisleIcon[x.aisle]||'🛒')+'</span><b class=cost>'+(price==='Review'?price:priceText(x))+'</b>'+priceLine(x.price,x.regular)+'<span class=name>'+esc(x.name)+'</span><small class=shop>'+esc(x.store+where)+'</small><small>'+(unitInfoFor(x)&&!(byWeight(x)&&x.sold==='lb')?unitLabel(unitInfoFor(x),x)+' · ':'')+esc(shortDates((x.sold?x.note.replace('check quantity · ',''):x.note).replace('Instacart · ','')))+'</small>'
+  el.querySelector('.shop').after(badge)
   const amount=amountNote(x)
   if(amount){const tip=document.createElement('small');tip.className='unsure';tip.textContent=amount;el.append(tip)}
   const extra=saleNote(x)
@@ -1652,6 +1754,7 @@ const agrees=(a,b)=>a.unit===b.unit&&a.packs===b.packs&&Math.abs(a.one-b.one)<=b
 let answers=new Map(),answerTimer,needTimer
 function answersFor(want){
  if(!answers.has(want)){
+  bringIn(want)
   const pool=catalog.filter(x=>!x.preview&&(!x.away||prefs.bc)&&x.price>0&&!excluded.has(x.store)&&(!x.online||$('online').checked)&&(!x.note.includes('Scene+')||$('loyal').checked))
   const {matched,kind,exactKind,texts}=searchCatalog(want,pool)
   answers.set(want,closest(kind?exactKind:matched,texts))
@@ -1860,10 +1963,10 @@ function stepper(x){
 }
 // Preferences stay on this device.
 const prefsKey='marketlist.prefs.v1'
-let prefs={diets:[],loyal:false,skip:[],shipped:false,bc:true,plan:'cheap'}
+let prefs={diets:[],loyal:false,skip:[],shipped:false,bc:true,instacart:true,plan:'cheap'}
 try{
  const saved=JSON.parse(localStorage.getItem(prefsKey)||'{}')
- prefs={diets:(saved.diets||[]).filter(d=>dietRules[d]),loyal:saved.loyal===true,skip:(saved.skip||[]).filter(s=>typeof s==='string'),shipped:saved.shipped===true,bc:saved.bc!==false,plan:saved.plan==='one'?'one':'cheap'}
+ prefs={diets:(saved.diets||[]).filter(d=>dietRules[d]),loyal:saved.loyal===true,skip:(saved.skip||[]).filter(s=>typeof s==='string'),shipped:saved.shipped===true,bc:saved.bc!==false,instacart:saved.instacart!==false,plan:saved.plan==='one'?'one':'cheap'}
 }catch{}
 function setPrefs(patch){
  Object.assign(prefs,patch)
@@ -1935,6 +2038,7 @@ function candidates(line,info){
  if(plainPop&&plainPop!==info.want&&commonType(answersFor(plainPop))==='Pop')return [...new Set([...candidates(line,{...info,want:plainPop}),...answersFor(info.want)])].filter(x=>x.type==='Pop')
  if(info.product){
   const type=placeProduct(info.product).type
+  bringIn(info.product)
   const own=catalog.filter(x=>x.type===type&&!x.preview&&(!x.away||prefs.bc)&&x.price>0&&sameProduct(info.product,x.name))
   const kind=info.strict?[]:kindOf(info,type),group=flavourGroup(info.want,type),taste=group?flavoursIn(info.product,group):[]
   list=[...new Set([...own,...kind])]
@@ -2046,7 +2150,15 @@ $('untick').onclick=()=>{for(const l of basket)delete l.got;saveBasket()}
 $('goShop').onclick=()=>{$('feedback').textContent='';go('trip');scrollTo(0,0)}
 const priceDay=x=>new Date(x.ref.at).toLocaleDateString('en-CA',{month:'short',day:'numeric'})
 const packLabel=x=>{const s=sizeOf(x),span=!s&&sizeSpans(x.name)[0];return s?sizeName(s):span?(span[1]>span[0]?sizeName({unit:span[2],one:span[0],packs:1})+' to ':'')+sizeName({unit:span[2],one:span[1],packs:1}):''}
-const rowNote=r=>[r.x.ref?.deal?r.x.ref.deal[0].toUpperCase()+r.x.ref.deal.slice(1):'',r.x.ref?.out?'Out of stock when checked '+priceDay(r.x):'',r.other?'A different size, not counted':'',r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
+// Whose price it is: Instacart's for that store, the store's own, or a flyer deal.
+const instacartMark='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0b8a34" d="M15.629 9.619c1.421 1.429 2.58 3.766 1.917 5.152-1.778 3.715-15.04 10.226-16.169 9.1C.252 22.746 6.768 9.476 10.481 7.697c1.388-.66 3.724.51 5.152 1.92l-.005.014v-.012zm7.028-1.566c-.231-.855-.821-1.717-1.7-1.82-1.61-.186-4.151 2.663-3.971 3.339.181.69 3.766 1.875 5.1.915.691-.494.781-1.56.556-2.414l.015-.02zM17.666.158c1.198.324 2.407 1.148 2.551 2.382.261 2.259-3.732 5.819-4.68 5.564-.948-.251-2.618-5.284-1.269-7.162.695-.972 2.201-1.106 3.399-.788v.004h-.001z"/></svg>'
+const priceFrom=x=>x.ref?.instacart?'Instacart':x.ref?.nearby?'Shopper report':isDeal(x)?'Flyer':'Store price'
+function fromBadge(x){
+ const from=priceFrom(x),b=el('span','from'+(from==='Instacart'?' via':''),from)
+ if(from==='Instacart')b.insertAdjacentHTML('afterbegin',instacartMark)
+ return b
+}
+const rowNote=r=>[r.x.ref?.instacart?trendArea(r.x.ref.area)+' '+priceDay(r.x):'',r.x.ref?.deal?r.x.ref.deal[0].toUpperCase()+r.x.ref.deal.slice(1):'',r.x.ref?.out?'Out of stock when checked '+priceDay(r.x):'',r.other?'A different size, not counted':'',r.x.away?'BC price from '+priceDay(r.x)+', yours may differ':'',r.x.next?'Starts '+r.x.next:'',r.kind?'A different kind, not counted':'',r.k>1&&!r.loose?r.k+' needed':'',r.unsure?(byWeight(r.x)?'per lb or per pack not listed':'size not listed')+(r.cost?'':', not counted'):'',r.loose?priceText(r.x):unitInfoFor(r.x)?unitLabel(unitInfoFor(r.x),r.x):'',r.ships?'ships to you, no store here':''].filter(Boolean).join(' · ')
 function itemCard(line,shown,pick){
  const {info,diets,need,rows,type,brands}=shown,key=lineKey(line),open=opened.has(key),card=el('div','item'+(line.got?' got':'')),top=el('div','row'),text=el('div','grow')
  const best=rows.find(r=>r.cost&&!r.skip)
@@ -2061,7 +2173,7 @@ function itemCard(line,shown,pick){
   const strip=el('div','strip prices')
   for(const r of rows.slice(0,8)){
    const b=act('',more,'banner'+(r===best?' low':'')+(r.skip||!r.cost?' faint':''))
-   b.append(el('b','',money(r.cost||r.x.price)+(r.unsure?'*':'')),el('span','',r.store))
+   b.append(el('b','',money(r.cost||r.x.price)+(r.unsure?'*':'')),el('span','',r.store),fromBadge(r.x))
    if((!info.size||r.other)&&(r.loose||packLabel(r.x)))b.append(el('span','',r.loose?'per '+(need?.lb?'lb':sizeName(need)):packLabel(r.x)))
    if(r.x.next)b.append(el('span','','Starts '+r.x.next))
    if(r.x.away)b.append(el('span','','BC price'))
@@ -2078,7 +2190,7 @@ function itemCard(line,shown,pick){
   const more=el('div','shops')
   for(const r of rows){
    const l=el('div','line row'),t=el('div','grow')
-   t.append(el('b','',r.store),el('span','name',r.x.name),el('small',r.unsure?'unsure':'',rowNote(r)))
+   t.append(el('b','',r.store),fromBadge(r.x),el('span','name',r.x.name),el('small',r.unsure?'unsure':'',rowNote(r)))
    const graph=trendLink(r.x);if(graph)t.append(graph)
    l.append(photoBox(r.x),t,el('b','',money(r.cost||r.x.price)))
    more.append(l)
@@ -2123,6 +2235,7 @@ function tripLine(line,r,vague){
  l.append(el('i','',line.got?'✓':''))
  t.append(el('b','',(line.want?itemName(line)+(line.size?', '+sizeName(line.size):''):line.name)+(r&&r.loose&&line.n>1?' × '+line.n:'')))
  t.append(el('small','',r?(r.loose?'':r.k+' × ')+r.x.name+(!r.loose&&!/\d\s*(?:ml|l|g|kg|lbs?|pack|pk)\b/i.test(r.x.name)&&packLabel(r.x)?', '+packLabel(r.x):'')+(r.x.next?' · starts '+r.x.next:'')+(r.x.away?' · BC price':'')+(r.unsure?' · size not listed':''):vague?vague.store+' lists '+vague.x.name+(vague.other&&packLabel(vague.x)&&!/\d\s*(?:ml|l|g|kg|lbs?)\b/i.test(vague.x.name)?', '+packLabel(vague.x):'')+' at '+priceText(vague.x)+(vague.kind?', a different kind':vague.other?', a different size':', size unknown')+'. Not counted.':'No price listed'))
+ if(r)t.append(fromBadge(r.x))
  l.append(t,el('b','',r?money(r.cost):'–'))
  return l
 }
@@ -2141,7 +2254,7 @@ function drawTrip(plan){
   const h=el('div','typeHead');h.append(el('h3','',store),el('b','',money(lines.reduce((n,[,r])=>n+r.cost,0))))
   return [h,...lines.map(([l,r])=>tripLine(l,r))]
  }
- const guess=picks=>{const n=picks.filter(r=>r?.x.away).length;return n?[el('small','',n+(n===1?' price here is':' prices here are')+' from BC stores this month. Alberta prices may differ.')]:[]}
+ const guess=picks=>{const n=picks.filter(r=>r?.x.away).length,m=picks.filter(r=>r?.x.ref?.instacart).length;return [...(m?[el('small','',m+(m===1?' price here is':' prices here are')+' from Instacart. The same item can cost less in the store.')]:[]),...(n?[el('small','',n+(n===1?' price here is':' prices here are')+' from BC stores this month. Alberta prices may differ.')]:[])]}
  const left=(picks,store)=>{const m=basket.map((l,i)=>[l,i]).filter(([,i])=>!picks[i]);if(!m.length)return [];const h=el('div','typeHead');h.append(el('h3','','Still to find'));return [h,...m.map(([l,i])=>tripLine(l,null,plan.lines[i].rows.find(r=>!store||r.store===store)))]}
  if(prefs.plan!=='one'){
   const save=full[0]&&cheap.found===all?full[0].total-cheap.total:0
@@ -2167,8 +2280,8 @@ function drawTrip(plan){
 }
 function drawPrefs(){
  $('prefDiets').replaceChildren(...Object.entries(dietRules).map(([id,d])=>tick(d.name,prefs.diets.includes(id),on=>setPrefs({diets:on?[...prefs.diets,id]:prefs.diets.filter(x=>x!==id)}))))
- $('prefLoyal').checked=prefs.loyal;$('prefShipped').checked=prefs.shipped;$('prefBc').checked=prefs.bc
- const names=[...new Set(catalog.filter(x=>x.price>0&&!x.preview).map(x=>x.store))].filter(s=>!shipsOnly.has(s)).sort()
+ $('prefLoyal').checked=prefs.loyal;$('prefShipped').checked=prefs.shipped;$('prefBc').checked=prefs.bc;$('prefInstacart').checked=prefs.instacart
+ const names=[...new Set([...catalog.filter(x=>x.price>0&&!x.preview).map(x=>x.store),...(instacart?.stores||[])])].filter(s=>!shipsOnly.has(s)).sort()
  $('prefStores').replaceChildren(...names.map(s=>tick(s,!prefs.skip.includes(s),on=>setPrefs({skip:on?prefs.skip.filter(x=>x!==s):[...prefs.skip,s]}))))
  const said=[...prefs.diets.map(d=>dietRules[d].name),prefs.loyal?'My brands only':'',prefs.skip.length?prefs.skip.length+(prefs.skip.length===1?' store':' stores')+' left out':''].filter(Boolean)
  $('prefSaid').textContent=said.join(' · ')
@@ -2337,6 +2450,7 @@ function setArea(m){
  aisle=type=''
  searched=[]
  market=m
+ if(!holding)loadInstacart()
  quiet=true;useReports();quiet=false
  rows=m.postal==='T2G0G1'&&m.at===originalTime?initial.slice():m.live?[]:stocked.slice()
  excluded.clear();cart=[];unpriced=[];reviewing=-1;which=-1;needs.forEach(x=>x.picked=false);renderNeeds()
@@ -2737,7 +2851,7 @@ const otherUses={
  egg:'kinder surprise chocolate choc mini candy cadbury creme easter christmas hatching toy nog roll noodle bite salad sandwich muffin wrap pudding tart cookie custard pickled pickling mayonnaise powder quail duck',
  milk:'thistle bone chocolatebar cocoa formula toner skin tea soap shake powder powdered evaporated condensed coconut almond oat soy cashew plant creamer dog spread boba maker',
  bread:'cube crumb stuffing maker machine pizza granola pudding knife box pan',
- rice:'cracker cake ball krispie krispy krispies vinegar paper roll noodle cooker seasoning flour cereal crispy triangle tea stuffing fried chicken pudding soup snack cup',
+ rice:'stick fermented cracker cake ball krispie krispy krispies vinegar paper roll noodle cooker seasoning flour cereal crispy triangle tea stuffing fried chicken pudding soup snack cup',
  chicken:'broth soup stock bouillon noodle pasta dip pie pizza flavour flavored flavoured seasoning sauce mac candy rice sandwich salad pet dog cat butter plant sausage burger nugget meatball popcorn bacon bologna shawarma platter dumpling pad teriyaki stir fajita shish frozen pizza skewer wrap',
  apple:'pie juice sauce cider vinegar strudel crumble stick pork turnover crisp filling sparkling drink candy',
  orange:'juice soda chicken chocolate flavour drink pop pekoe marmalade',
@@ -2748,7 +2862,7 @@ const otherUses={
  beef:'broth stock soup noodle jerky seasoning flavour flavored gravy pie dog cat',
  flour:'tortilla wrap mix',
  coffee:'maker machine filter cup mug table grinder cake creamer chocolate',
- banana:'bread muffin cookie cake chip smoothie pudding',
+ banana:'pepper bread muffin cookie cake chip smoothie pudding',
  onion:'ring powder soup chip dip seasoning',
  water:'melon heater bottlebrush filter kettle pitcher',
  carrot:'cake muffin juice soup',
@@ -2863,7 +2977,7 @@ const aisleRules=[
  ['Bakery','Tortillas & flatbread','egg white wrap'],
  ['Breakfast','Cereal','puff cereal|protein cereal|(?:puff|reese s puff) .*cereal'],
  ['Breakfast','Oats & granola','granola(?! bar| butter)|instant oatmeal|rolled oat|muesli'],
- ['Dairy & eggs','Cream & coffee creamer','coffee creamer'],
+ ['Dairy & eggs','Cream & coffee creamer','coffee cream(?:er)?\\b(?! cookie| wafer| biscuit| candy| cake| chocolate| liqueur)'],
  ['Baking & spices','Baking supplies','(?:cake|cupcake|muffin|brownie|baking|scone|cookie) (?:\\w+ ){0,2}mix'],
  ['Baking & spices','Flour & sugar','(?:almond|oat|coconut|bread|purpose|wheat|chickpea|cassava|pea) (?:\\w+ )?flour(?! tortilla| bar| cracker| cookie)'],
  ['Snacks & sweets','Bars & snack packs','protein .*(?:bar|donut|pastry)|bar cinnamon'],
@@ -2962,7 +3076,7 @@ const aisleRules=[
  ['Drinks','Pop','pepsi|pepsico|coca cola|coke|cola|soft drink|soda(?! biscuit| cracker| water)|sprite|7 ?up|ginger (?:ale|beer)|canada dry|dr pepper|root beer|cream soda|a w|mountain dew|(?:orange|grape|cream soda) crush|crush (?:orange|grape|soft|soda)|fanta|barq|pop|tonic water|tonic|poppi|olipop|jarrito|thumbs up|limca|ramune|schweppe|zevia|sodastream'],
  ['Drinks','Other drinks','drink'],
  ['Dairy & eggs','Cream & coffee creamer','cream(?!ed| cheese| cracker| of|y| pie| puff| horn| cleaner| style)(?<!sour cream)|creamer|coffee (?:enhancer|whitener|mate)|international delight|half (?:and )?half|eggnog|egg nog|nog'],
- ['Dairy & eggs','Yogurt','yogh?ourt|yogh?urt|yoplait|activia|oiko|danone|liberte|siggi|skyr|kefir|yop|iogo|olympic|lassi|minigo|tubes|astro|dahi|chobani'],
+ ['Dairy & eggs','Yogurt','yogh?ourt|yogh?urt|yoplait|activia|oiko|danone|liberte|siggi|skyr|kefir|yop|iogo|olympic(?! (?:organic )?milk)|lassi|minigo|tubes|astro|dahi|chobani'],
  ['Dairy & eggs','Cheese','labneh|edam|cheese(?! ball mix| flavou?red| stick snack| cloth| grater| pearl)|cheddar|mozzarella|parmesan|brie|gouda|feta|havarti|boursin|babybel|cheestring|black diamond|cracker barrel|philadelphia|ricotta|mascarpone|castello|camembert|paneer|halloumi|swiss(?! chalet)|provolone|asiago|bocconcini|laughing cow|balderson|armstrong|curd|queso|emmental|gruyere|raclette|pecorino|kiri|oka|burrata|p tit|cottage|manchego|cow cheese|romano|tre stelle|saputo|fondue'],
  ['Dairy & eggs','Sour cream','sour cream'],
  ['Dairy & eggs','Eggs','egg(?! noodle| plant|plant| white wrap| roll| salad| beater mix)|egg white|burnbrae'],
@@ -3595,6 +3709,7 @@ async function settle(sources){
  holding=false;refSources=[];showPrices()
  clearTimeout(answerTimer);await new Promise(r=>setTimeout(r))
  drawBasket();refreshOrder()
+ await loadInstacart()
  $('fresh').hidden=true
 }
 settle([openRegional().then(restoreHere,restoreHere),loadShelf(),loadSuperstore(),loadHistory(),$('bcBook').onclick(),loadSharedPrices(),loadCatalogue(),loadCollected()])
