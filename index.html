@@ -65,6 +65,11 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 .shops .sizeRow{display:flex;gap:10px;flex-wrap:wrap}#fresh{padding:4px 0}#locform input{flex:1 1 100%}
 @media(min-width:900px){#saved{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}#saved>:not(.item){grid-column:1/-1;justify-self:start}#saved>.undo{justify-self:stretch}#locform input{flex:1}}
 .trendLink{align-self:flex-start}#trend{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:#183e35}#trend::backdrop{background:#0006}#trend h2{font-size:18px;margin:0;overflow-wrap:anywhere}#trend .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#trendShut{flex:none}#trendPlot{position:relative;margin:12px 0 4px;touch-action:pan-y;outline-offset:4px}#trendPlot svg{display:block;width:100%;height:auto}#trendPlot text{font-size:12px;fill:#5b6b64}#trendTip{position:absolute;top:0;pointer-events:none;background:#fff;border:1px solid #cdd7cd;border-radius:10px;padding:7px 10px;font-size:12px;box-shadow:0 3px 12px #0002;max-width:210px}#trendTip div,#trendKey span{display:flex;align-items:center;gap:6px}#trendKey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}#trend i{flex:0 0 14px;height:3px;border-radius:2px}#trend table{width:100%;border-collapse:collapse;font-size:13px}#trend td,#trend th{text-align:left;padding:5px 4px;border-top:1px solid #e1e8df}#trend td:last-child{text-align:right}
+#top h2{margin:6px 0}#topPick{display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0 12px}#topPick[hidden]{display:none}#topPick label{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0}#topPick select{flex:1 1 0;width:0;min-width:0}#topList>.tiny{margin:6px 0 12px}#topStores .tiny{margin-top:6px}#topSaid{margin-bottom:12px}#topList>small,#topStores>small{display:block}#topSaid b,#topSaid small{display:block}#topSaid b{font-size:17px}
+#topStores{margin:8px 0 14px}.topStore{display:grid;grid-template-columns:1fr auto;gap:3px 10px;width:100%;text-align:left;border:0;border-radius:10px;background:none;padding:8px;font-weight:400;color:#183e35}.topStore.on{background:#e4f3cc}.topStore i{grid-column:1/-1;height:8px;border-radius:4px;background:#e6ece2}.topStore u{display:block;height:100%;border-radius:4px;background:#115742}.topStore small{grid-column:1/-1}
+.topAxis{display:flex;justify-content:space-between;font-size:12px;color:#526860;padding:0 0 4px}.topItem{border-top:1px solid #e1e8df}.topHead{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;border:0;border-radius:0;background:none;padding:12px 0;text-align:left;font-weight:400;color:#183e35;white-space:normal}.topHead .gap{white-space:nowrap}
+.topTrack{grid-column:1/-1;position:relative;height:18px;margin:4px 9px;min-width:0}.topTrack::before{content:"";position:absolute;inset:8px -7px;border-radius:1px;background:#d5e2d0}.topTrack i{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#8fa39a;box-shadow:0 0 0 2px #fff}.topTrack .low,.topTrack .a{background:#115742}.topTrack .b{background:#c2571a}.topTrack .a,.topTrack .b,.topTrack .low{top:2px;width:14px;height:14px;margin-left:-7px}
+.topEnds{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:13px}.topEnds>span:last-child{text-align:right}.topEnds i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#115742}.topEnds .b i{background:#c2571a}.topCost{text-align:right;white-space:nowrap}.topCost small{display:block}#top .photo{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:10px;background:#f0f4ee;font-size:22px;overflow:hidden}#top .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 </style>
 <main>
 <header><button id=title aria-label="Market List, back to your list">Market List</button><select id=area aria-label="Flyer area"><optgroup label=Alberta><option value=AB>All of Alberta</option><option value=T2G0G1 selected>Calgary</option><option value=T5J0N3>Edmonton</option><option value=T4N1X5>Red Deer</option><option value=T1J0P6>Lethbridge</option><option value=T1A0E1>Medicine Hat</option><option value=T8V0Y1>Grande Prairie</option><option value=T9H2K4>Fort McMurray</option><option value=T1L1A1>Banff</option><option value=T1W1P2>Canmore</option><option value=T4V1X4>Camrose</option><option value=T9V0N6>Lloydminster</option><option value=T4B0R3>Airdrie</option></optgroup><optgroup label="British Columbia"><option value=BC>All of BC</option><option value=V6B1A1>Vancouver</option><option value=V3T1V8>Surrey</option><option value=V5H1Z1>Burnaby</option><option value=V6X1Z1>Richmond</option><option value=V3A4E6>Langley</option><option value=V2S2E8>Abbotsford</option><option value=V2P1K1>Chilliwack</option><option value=V8E0A1>Whistler</option><option value=V8W1J5>Victoria</option><option value=V9R5B6>Nanaimo</option><option value=V9N2K3>Courtenay</option><option value=V1Y1A1>Kelowna</option><option value=V1T5B8>Vernon</option><option value=V2A5B1>Penticton</option><option value=V2C2A1>Kamloops</option><option value=V1C2A1>Cranbrook</option><option value=V2L3H9>Prince George</option><option value=V1J1Y1>Fort St. John</option><option value=V8G1K1>Terrace</option></optgroup></select><button id=nearMe aria-label="Stores near you">📍</button></header>
@@ -97,6 +102,10 @@ body.totalled{padding-bottom:150px}body.totalled #feedback{bottom:146px}
 <div class=row><h2>My list</h2><button class=tiny onclick="reveal('prefs')">Preferences</button></div>
 <small id=prefSaid></small><small id=fresh role=status>Getting the latest prices…</small><div id=saved></div></section>
 <button id=goShop class=primary type=button hidden><span><b>Where to shop</b><small id=goShopSaid></small></span><b id=savedTotal></b></button>
+<section id=top><h2>30 groceries, store by store</h2>
+<p class=sub>The same everyday items at every store, and how much more you pay than at the cheapest one.</p>
+<div id=topPick><label>Compare <select id=topA aria-label="First store"></select></label><label>with <select id=topB aria-label="Second store"></select></label></div>
+<div id=topSaid role=status></div><div id=topStores></div><div id=topList></div></section>
 <section id=recipes><details id=panel><summary>Import a recipe</summary>
 <p class=sub id=recipehelp></p>
 <textarea rows=4 id=recipe placeholder="Paste a recipe link or ingredients, one per line"></textarea>
@@ -675,13 +684,13 @@ const pictured=box=>box.item||results[+box.dataset.i]
 function fillPhotos(found=[]){
  if(found.length&&applyBundles(catalog)){pricesChanged();const y=scrollY;lookup();scrollTo(0,y)}
  // A listing may repeat the size in its name, so accept those as the same item.
- for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has)')){
+ for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has),#top .photo:not(.has)')){
   const x=pictured(box)
   if(!x||!found.length||photoOf(x))continue
   const same=found.find(y=>y.photo&&norm(y.store)===norm(x.store)&&sameItem(norm(y.name),norm(x.name)))
   if(same)keepPhotos([{...same,name:x.name}])
  }
- for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has)')){
+ for(const box of document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has),#top .photo:not(.has)')){
   const link=pictured(box)&&photoOf(pictured(box))
   if(!link)continue
   const img=new Image()
@@ -701,7 +710,7 @@ async function chasePhotos(){
  chasing=true
  try{
   for(let turn=0;turn<12;turn++){
-   const box=[...document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has)')].find(el=>{
+   const box=[...document.querySelectorAll('#results .photo:not(.has),#saved .photo:not(.has),#pantry .photo:not(.has),#top .photo:not(.has)')].find(el=>{
     const x=pictured(el),r=el.getBoundingClientRect()
     return x&&r.height&&r.bottom>-100&&r.top<innerHeight+500&&!chased.has(x.store+'|'+x.name)
    })
@@ -1845,7 +1854,152 @@ function sizesFor(want,flavour){
  }
  return found.sort((a,b)=>b.n-a.n).slice(0,8).map(f=>f.s).sort((a,b)=>a.one*a.packs-b.one*b.packs)
 }
+// Top 30 start. The same everyday item at every store, and how much more each one charges.
+// What to call it | what to search | amount | words it must have | words that make it something else.
+// A slash means either will do. "/lb" is priced by weight. Any other amount takes packs close to it and evens out the price.
+const topItems=[
+'Milk, 2%|Milk|2 L|2 ?%|organic|lactose|choc|goat|a2|grass|protein|calci|meadow|jersey|harmony|avalon','Large eggs|Eggs|12 ct|large|organic|free r|omega|brown|nest|jumbo|solar|pasture','Salted butter|Butter|454 g|butter|unsalted|cultured|spread|organic|lactose|goat|cream|plant|alternat|becel|margarine|half|light',
+'Cream cheese|Cream cheese|250 g|cream cheese|light|vegan|herb|garlic|pineapple|dip|whip|salmon|jalape|chive|organic|style|alternative|strawberr','Sour cream|Sour cream|500 mL|sour cream|dip|chip|vegan|onion','Plain yogurt|Plain yogurt|750 g|plain|organic|greek|kefir|coconut|soy|oat|almond|vanilla|goat|skyr|lactose',
+'White bread|White bread|675 g|white|bun|bagel|roll|gluten|pita|crumb|tortilla|sourdough|stick','Whole wheat bread|Whole wheat bread|675 g|whole wheat|bun|bagel|roll|gluten|pita|crumb|tortilla|stick|organic|keto','Avocado|Avocado|1 ct|avocado|organic|oil|bag|mini|dip|mash|small|spread|baby|tool|slic',
+'Lemons|Lemon|1 ct|lemon|organic|juice|meyer|grass|pepper|tea|water|bag|oil|squeez|drink|curd|thyme|balm|cake|candy|seed|friend|sugar free','English cucumber|English cucumber|1 ct|cucumber|organic|mini|pickl|salad|water|face|mask','Celery|Celery|1 ct|celery|organic|heart|stick|salt|root|seed|juice|soup|cut|chinese|powder',
+'Cauliflower|Cauliflower|1 ct|cauliflower|organic|rice|floret|frozen|crust|pizza|purple|gnocchi|mash|crumble','Bacon|Bacon|375 g|bacon|turkey|beef|back|bits|ready|cooked|vegan|plant|lower|less|reduced|peameal|chicken|dip|ranch|rib|wrapped|pepper','All-purpose flour|All purpose flour|2.5 kg|all[- ]?purpose|organic|whole wheat|gluten|bread|unbleached|cake|almond|coconut',
+'White sugar|White sugar|2 kg|sugar|organic|cane|cube|brown|icing','Brown sugar|Brown sugar|1 kg|brown|organic|cube|coconut|dark brown sugar syrup|rock','Table salt|Table salt|1 kg|salt|kosher|sea|himal|water|season|coarse|pickl',
+'Basmati rice|Basmati rice|4.54 kg|basmati|brown|organic','Canned diced tomatoes|Diced tomatoes|796 mL|diced|organic|chil|italian|garlic|herb|basil|spic|fire','Chicken broth|Chicken broth|900 mL|broth|organic|bone|powder|low|reduc|less|no salt|cube|bouillon|sodium',
+'Ketchup|Ketchup|1 L|ketchup|organic|no sugar|no added|spic|chip|hot|less|reduced|banana|zero','Peanut butter|Smooth peanut butter|1 kg|peanut butter|organic|natural|powder|crunch|light|chocolate|cup|only peanut|just peanut','Hazelnut spread|Nutella|725 g|nutella|b-ready|go|biscuit',
+'Canola oil|Canola oil|946 mL|canola|spray|organic|olive|margarine|blend|butter|cold','Olive oil, extra virgin|Extra virgin olive oil|1 L|extra virgin|spray|organic|flavour|infused|blend|garlic|lemon|canola','White vinegar|White vinegar|4 L|vinegar|wine|clean|rice|malt|balsamic|pickl',
+'Orange juice|Orange juice|1.54 L|orange|concentrate|frozen|punch|drink|mango|beverage|pineapple|cocktail|organic|50|trop50|tangerine|banana|cooler|crystals|peach|sunny|simply','Coca-Cola|Coca-Cola|2 L|coca','Potato chips|Lays potato chips|235 g|lay|baked|kettle|stax|poppables|multi|variety|wavy|oven|reduced']
+ .map(row=>{const [name,want,amount,must,...not]=row.split('|');return {name,want,amount,must:new RegExp(must.replace('/','|'),'i'),not:not.length?new RegExp(not.join('|'),'i'):null}})
+// Each store's best price for one item, cheapest first, with how far above the cheapest it is.
+function headToHead(found){
+ const mid=found.map(r=>r.cost).sort((a,b)=>a-b)[found.length>>1]||0,best=new Map()
+ // Far below the usual price is nearly always a smaller or different thing.
+ for(const r of found)if(r.cost>=mid*.38&&!(best.get(r.store)?.cost<=r.cost))best.set(r.store,r)
+ const sorted=[...best.values()].sort((a,b)=>a.cost-b.cost),usual=sorted[sorted.length>>1]?.cost,rows=sorted.filter(r=>r.cost<=usual*2.3)
+ return rows.map(r=>({...r,over:r.cost/rows[0].cost-1}))
+}
+// What the same basket comes to at each store. Only items that every ranked store has are added up,
+// so stores missing too many are left out rather than shrinking the basket to a few things.
+function basketTotals(lists,least=20){
+ const has=new Map()
+ for(const rows of lists)for(const r of rows)has.set(r.store,(has.get(r.store)||0)+1)
+ for(let need=Math.ceil(lists.length*.7);need<=lists.length;need++){
+  const names=[...has].filter(([,n])=>n>=need).map(([s])=>s),common=lists.filter(rows=>names.every(s=>rows.some(r=>r.store===s)))
+  if(names.length<2)break
+  if(common.length<Math.min(least,lists.length))continue
+  const stores=names.map(store=>({store,total:common.reduce((n,rows)=>n+rows.find(r=>r.store===store).cost,0)})).sort((a,b)=>a.total-b.total)
+  return {n:common.length,stores:stores.map(s=>({...s,over:s.total/stores[0].total-1})),left:[...has].filter(([s,n])=>n>=10&&!names.includes(s)).map(([s])=>s)}
+ }
+ return {n:0,stores:[],left:[]}
+}
+// Two stores side by side, on the items both have.
+function storePair(lists,a,b){
+ let one=0,two=0,n=0
+ for(const rows of lists){const x=rows.find(r=>r.store===a),y=rows.find(r=>r.store===b);if(x&&y){one+=x.cost;two+=y.cost;n++}}
+ return {n,one,two,over:one?two/one-1:0}
+}
+// Evens a pack out to the amount compared, or null when it is too far from it.
+function evenPrice(m,price,need){
+ if(!(price>0))return null
+ if(need.lb)return m?.unit==='g'?Math.round((m.size?price/m.size:m.rate)*453.59237):null
+ if(!m)return need.unit==='each'&&need.one===1?price:null
+ if(!m.size||m.unit!==need.unit)return null
+ const total=need.one*need.packs,share=m.size/total,piece=(m.container||m.size)/need.one
+ return share>=.72&&share<=1.4&&(m.unit==='each'||piece>=.7)?Math.round(price/share):null
+}
+// Top 30 end.
+let topFound=null,topStarted=false,topTimer,topAll=false,topA='',topB='',topOpen=new Set()
+function topRows(item){
+ const lb=item.amount==='/lb',need=lb?{unit:'g',one:453.59237,packs:1,lb}:sizeOf({name:item.amount,price:1}),found=[]
+ for(const x of answersFor(item.want)){
+  const name=x.name.toLowerCase()
+  if(x.away||shipsOnly.has(x.store)||prefs.skip.includes(x.store)||notFood.has(x.aisle)||!item.must.test(name)||item.not?.test(name)||lb&&!byWeight(x)||!within(x.store,x.online||x.ref))continue
+  const cost=evenPrice(unitInfoFor(x),x.price,need)
+  if(cost)found.push({x,store:x.store,cost})
+ }
+ return headToHead(found)
+}
+
+// Worked out a few items at a time, so the page stays quick to scroll and type in.
+function startTop(){
+ clearTimeout(topTimer)
+ if(holding||!topStarted||view!=='list'){topFound=null;return}
+ const found=[],step=()=>{
+  const until=performance.now()+24
+  while(found.length<topItems.length&&performance.now()<until)found.push(topRows(topItems[found.length]))
+  if(found.length<topItems.length){topTimer=setTimeout(step,30);return}
+  topFound=found;drawTop()
+ }
+ topTimer=setTimeout(step,300)
+}
+const percent=n=>n<.005?'Cheapest':'+'+Math.round(n*100)+'%'
+const topName=t=>t.name+', '+(t.amount==='/lb'?'per lb':t.amount==='1 ct'?'each':t.amount==='12 ct'?'12 pack':t.amount)
+function drawTop(){
+ const lists=topFound||[],{n:shared,stores:ranked,left}=basketTotals(lists),names=[...ranked.map(s=>s.store),...left].sort()
+ $('topPick').hidden=!ranked.length
+ if(!lists.length||!ranked.length){$('topSaid').textContent=lists.length?'Not enough prices for this area yet.':'Comparing prices…';$('topStores').replaceChildren();$('topList').replaceChildren();return}
+ if(!names.includes(topA))topA=''
+ if(!names.includes(topB)||topB===topA)topB=''
+ $('topA').replaceChildren(new Option('All stores',''),...names.map(n=>new Option(n,n)));$('topA').value=topA
+ $('topB').replaceChildren(new Option('the cheapest store',''),...names.filter(n=>n!==topA).map(n=>new Option(n,n)));$('topB').value=topB;$('topB').disabled=!topA
+ // Instacart often charges more than the shelf, so say which stores lean on it.
+ const viaInstacart=store=>{const own=lists.flat().filter(r=>r.store===store);return own.filter(r=>r.x.ref?.instacart).length>own.length/2}
+ const caution=names=>{const via=names.filter(viaInstacart);return via.length?[el('small','','Most '+via.join(' and ')+' prices here are from Instacart, which can be higher than in the store.')]:[]}
+ const pair=topA&&topB&&storePair(lists,topA,topB),mine=ranked.find(s=>s.store===topA)
+ if(pair?.n){
+  const dear=pair.over>0?topB:topA,cheap=pair.over>0?topA:topB,more=Math.max(pair.one,pair.two)/Math.min(pair.one,pair.two)-1
+  $('topSaid').replaceChildren(el('b','',more<.005?topA+' and '+topB+' cost about the same':dear+' costs '+Math.round(more*100)+'% more than '+cheap),
+   el('small','','The '+pair.n+' items both stores have come to '+money(pair.one)+' at '+topA+' and '+money(pair.two)+' at '+topB+'.'),...caution([topA,topB]))
+ }else if(mine)$('topSaid').replaceChildren(el('b','',mine===ranked[0]?topA+' is the cheapest overall':topA+' costs '+Math.round(mine.over*100)+'% more than '+ranked[0].store),el('small','','The same '+shared+' items come to '+money(mine.total)+(mine===ranked[0]?'.':', against '+money(ranked[0].total)+' at '+ranked[0].store+'.')),...caution([topA]))
+ else $('topSaid').replaceChildren(el('small','','Total for the '+shared+' items every store here has a price for. Tap a store to follow it below.'))
+ const most=Math.max(...ranked.map(s=>s.over),.01),shown=topAll?ranked:ranked.slice(0,6)
+ if(mine&&!shown.includes(mine))shown.push(mine)
+ $('topStores').hidden=!!pair||!!topA&&!mine
+ $('topStores').replaceChildren(...shown.map(s=>{
+  const b=act('',()=>{topA=topA===s.store?'':s.store;topB='';drawTop()},'topStore'+(s===mine?' on':'')),bar=el('i'),fill=el('u')
+  fill.style.width=s.over/most*100+'%';bar.append(fill);b.setAttribute('aria-pressed',s===mine)
+  b.append(el('span','',s.store),el('b','',percent(s.over)),bar,el('small','',money(s.total)+(viaInstacart(s.store)?' · mostly Instacart prices':'')))
+  return b
+ }),...(ranked.length>6&&shown.length<ranked.length?[act('Show all '+ranked.length+' stores',()=>{topAll=true;drawTop()},'tiny')]:[]),...(left.length?[el('small','','Not ranked, too few of these items: '+left.join(', ')+'.')]:[]))
+ let rows=lists.map((r,i)=>({t:topItems[i],r})).filter(({r})=>r.length>1)
+ if(pair)rows=rows.filter(({r})=>[topA,topB].every(n=>r.some(x=>x.store===n)))
+ const axis=el('div','topAxis');axis.setAttribute('aria-hidden','true');axis.append(...['Cheapest','+50%','+100% or more'].map(t=>el('span','',t)))
+ const few=topMore?rows:rows.slice(0,10)
+ $('topList').replaceChildren(axis,...few.map(({t,r})=>topLine(t,r)),...(rows.length>10?[act(topMore?'Show fewer':'Show all '+rows.length+' items',()=>{topMore=!topMore;drawTop()},'tiny')]:[]),
+  el('small','','Each store’s lowest price for the item, store brand or name brand, sale prices included. Packs of nearly the same size are evened out to the size shown.'+(lists.flat().some(r=>r.x.ref?.instacart)?' Instacart prices can be higher than in the store.':'')))
+ fillPhotos()
+}
+// One item on a price line: a dot for each store, further right the more it costs.
+function topLine(t,rows){
+ const key=topName(t),open=topOpen.has(key),box=el('div','topItem'),a=rows.find(r=>r.store===topA),b=rows.find(r=>r.store===topB),low=rows[0],high=rows.at(-1)
+ const head=act('',()=>{open?topOpen.delete(key):topOpen.add(key);drawTop()},'topHead');head.setAttribute('aria-expanded',open)
+ const gap=a&&b?Math.max(a.cost,b.cost)/Math.min(a.cost,b.cost)-1:a?a.over:high.over
+ head.append(el('b','',key),el('b','gap',a&&b?(gap<.005?'Same price':(a.cost>b.cost?topA:topB)+' +'+Math.round(gap*100)+'%'):a?percent(gap):topA?'No price':'up to '+percent(gap)))
+ const line=el('span','topTrack'),dot=(r,cls)=>{const d=el('i',cls);d.style.left=Math.min(1,r.over)*100+'%';d.title=r.store+' '+money(r.cost)+', '+percent(r.over).toLowerCase();return d}
+ line.setAttribute('aria-hidden','true')
+ line.append(...rows.filter(r=>r!==a&&r!==b).reverse().map(r=>dot(r,!topA&&r===low?'low':'')),...(a?[dot(a,'a')]:[]),...(b?[dot(b,'b')]:[]))
+ const ends=el('span','topEnds'),said=(r,cls)=>{const s=el('span',cls);if(cls)s.append(el('i'));s.append(r.store+' ',el('b','',money(r.cost)));return s}
+ ends.append(...(a&&b?[said(a,'a'),said(b,'b')]:a&&a!==low?[said(low,''),said(a,'a')]:[said(low,a?'a':'low'),said(high,'')]))
+ head.append(line,ends);box.append(head)
+ if(open){
+  const list=el('div','shops')
+  for(const r of rows){
+   const l=el('div','line row'),text=el('div','grow'),cost=el('div','topCost')
+   text.append(el('b','',r.store),fromBadge(r.x),el('span','name',r.x.name))
+   if(Math.abs(r.cost-r.x.price)>1&&!(r.x.sold==='lb'))text.append(el('small','',money(r.x.price)+(packLabel(r.x)?' for '+packLabel(r.x):'')))
+   cost.append(el('b','',money(r.cost)),el('small','',percent(r.over)));l.append(photoBox(r.x),text,cost);list.append(l)
+  }
+  const size=t.amount==='/lb'||t.amount==='1 ct'?null:sizeOf({name:t.amount,price:1}),pct=/ (\d%)|, (\d%)/.exec(t.name),item={want:t.want,size,...(pct&&{flavour:pct[1]||pct[2]})},on=basketLine(item)
+  const add=act(on?'On your list':'+ Add to my list',()=>{if(!basketLine(item)){basket.push({...item,n:1});keepRecent(t.want);saveBasket();say('Added '+itemName(item)+'.');drawTop()}},'tiny');add.disabled=!!on
+  list.append(add);box.append(list)
+ }
+ return box
+}
+let topMore=false
+$('topA').onchange=e=>{topA=e.target.value;if(!topA)topB='';drawTop()}
+$('topB').onchange=e=>{topB=e.target.value;drawTop()}
+new IntersectionObserver((seen,watch)=>{if(!seen.some(s=>s.isIntersecting))return;watch.disconnect();topStarted=true;drawTop();startTop()},{rootMargin:'600px'}).observe($('top'))
 function pricesChanged(){
+ startTop()
  answers=new Map();brandFlavours=new Map();compared=new Map()
  clearTimeout(answerTimer)
  if(basket.length)answerTimer=setTimeout(()=>{drawBasket();refreshOrder()},200)
@@ -2003,7 +2157,7 @@ function setPrefs(patch){
  Object.assign(prefs,patch)
  try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}
  compared=new Map();answers=new Map()
- drawPrefs();drawBasket();refreshOrder();renderNeeds()
+ drawPrefs();drawBasket();refreshOrder();renderNeeds();startTop()
 }
 // These two ship to Alberta and BC but have no store here to walk into.
 const shipsOnly=new Set(['Healthy Planet','Well.ca'])
@@ -2371,6 +2525,7 @@ function go(name){
  for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==view
  for(const b of document.querySelectorAll('[data-go]')){b.classList.toggle('on',b.dataset.go===view);b.setAttribute('aria-current',b.dataset.go===view?'page':'false')}
  document.body.classList.toggle('totalled',view==='list'&&basket.length>0)
+ if(name==='list'&&!topFound)startTop()
  track()
 }
 function reveal(id){

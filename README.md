@@ -292,3 +292,7 @@ python3 backend/import_instacart.py part1.xlsx part2.xlsx
 - Instacart lists a 24-pack as "355 ml". The importer works out the pack from the unit prices at every store. When it cannot tell, the size is left out rather than guessed.
 - The workbooks give no collection date, so the date is the day the workbook was made.
 - The Instacart mark comes from Simple Icons (CC0). It belongs to Instacart, which does not sponsor or endorse this app.
+## Store comparison
+
+The home screen compares 30 everyday items across every store in the chosen area. `topItems` in `index.html` lists each item with its search, amount, and the words it must and must not contain. Each store's lowest matching price counts, packs of nearly the same size are evened out to one amount, and prices far from the usual are left out as a different product. Stores are ranked by the total for the items all of them have, and a store missing too many is named but not ranked. `test/top.mjs` covers the sums.
+
